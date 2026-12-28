@@ -31,6 +31,30 @@ class Post extends Model {
     ->update(['status'=>'published','published_at'=>now()]);
   } catch (\Throwable) { return 0; }
  }
+ /**
+  * One-time boot ensure: flag the latest published posts breaking+featured+
+  * slider until at least 2 exist, so blog Breaking section/ticker show on
+  * installs seeded before flags existed. Guarded by a setting so an admin
+  * who later unflags everything is not overridden.
+  */
+ public static function ensureBreakingSeeded(): int {
+  try {
+   $schema = \Illuminate\Support\Facades\Schema::class;
+   if (!$schema::hasTable('posts') || !$schema::hasColumn('posts','is_breaking')
+       || !$schema::hasTable('settings')) return 0;
+   if (Setting::get('breaking_seeded') !== null) return 0;
+   $have = static::published()->where('is_breaking',true)->count();
+   if ($have >= 2) { Setting::set('breaking_seeded',now()->toDateTimeString()); return 0; }
+   $need = 2 - $have;
+   $posts = static::published()->where('is_breaking',false)
+    ->latest('published_at')->take($need)->get();
+   foreach ($posts as $p)
+    $p->update(['is_breaking'=>true,'is_featured'=>true,'is_slider'=>true]);
+   if ($posts->count() >= $need)
+    Setting::set('breaking_seeded',now()->toDateTimeString());
+   return $posts->count();
+  } catch (\Throwable) { return 0; }
+ }
  public function imageUrl(): ?string {
   if (!$this->featured_image) return null;
   return str_starts_with($this->featured_image,'images/') || str_starts_with($this->featured_image,'http')

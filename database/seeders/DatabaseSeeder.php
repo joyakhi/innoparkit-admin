@@ -103,7 +103,9 @@ class DatabaseSeeder extends Seeder {
     'subcategory_id'=>$sub ? $cats[$sub]->id : null,
     'author_id'=>($authors[$email] ?? $sa)->id,
     'featured_image'=>$img,'image_description'=>$imgDesc,'keywords'=>$keywords,
-    'status'=>'published','pageviews'=>0,'published_at'=>now()->subDays($i+1)]);
+    'status'=>'published','pageviews'=>0,'published_at'=>now()->subDays($i+1),
+    // First two samples power Breaking section/ticker; first four the slider.
+    'is_breaking'=>$i<2,'is_featured'=>$i<4,'is_slider'=>$i<4,'is_recommended'=>$i<3]);
    foreach (array_slice(array_map('trim',explode(',',$keywords)),0,3) as $tagName)
     $post->tags()->attach(Tag::firstOrCreate(['slug'=>Str::slug($tagName)],['name'=>$tagName])->id);
   }

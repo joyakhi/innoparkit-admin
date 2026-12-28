@@ -17,14 +17,17 @@
 @if($navOn)
 <style>
 .ipb-nav{background:#0f172a;color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(2,6,23,.25)}
-.ipb-nav-in{max-width:1240px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;gap:.4rem}
-.ipb-nav .brand{font-weight:800;color:#fff;text-decoration:none;padding:.7rem .4rem .7rem 0;white-space:nowrap}
+.ipb-nav-in{max-width:1240px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.ipb-nav .brand{font-weight:800;color:#fff;text-decoration:none;padding:.7rem .4rem .7rem 0;white-space:nowrap;flex:none}
 .ipb-nav .brand span{color:#38bdf8}
-.ipb-nav .links{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none;flex:1;align-items:center}
+/* Links take their own full-width row and wrap — never truncated.
+   (Previously one nowrap scroll row with hidden scrollbar cut links off
+   after 'Social' at desktop width with no visible way to reach them.) */
+.ipb-nav .links{display:flex;gap:.15rem;flex-wrap:wrap;flex:1 1 100%;order:3;min-width:0;align-items:center;padding-bottom:.35rem}
 .ipb-nav .links a{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:.88rem;padding:.7rem .65rem;white-space:nowrap;border-bottom:3px solid transparent}
 .ipb-nav .links a:hover,.ipb-nav .links a.on{color:#fff;border-bottom-color:#38bdf8}
 .ipb-nav .links a.hot{color:#fca5a5}
-.ipb-nav form{display:flex;align-items:center;gap:.3rem;flex:none}
+.ipb-nav form{display:flex;align-items:center;gap:.3rem;flex:none;margin-left:auto;order:2}
 .ipb-nav input{background:#1e293b;border:1px solid #334155;color:#fff;border-radius:999px;padding:.35rem .8rem;font-size:.85rem;width:9rem}
 .ipb-nav input::placeholder{color:#94a3b8}
 .ipb-nav button{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:.4rem .8rem;cursor:pointer;font-weight:700}
@@ -33,7 +36,9 @@
 .ipb-nav-ticker b{background:#fff;color:#dc2626;padding:.1rem .55rem;border-radius:999px;font-size:.72rem;text-transform:uppercase;white-space:nowrap}
 .ipb-nav-ticker .track{display:flex;gap:2.2rem;overflow-x:auto;scrollbar-width:none}
 .ipb-nav-ticker a{color:#fff;text-decoration:none;font-weight:600;font-size:.88rem;white-space:nowrap}
-@media(max-width:640px){.ipb-nav input{width:6.5rem}.ipb-nav .brand{font-size:.92rem}}
+@media(max-width:640px){.ipb-nav input{width:6.5rem}.ipb-nav .brand{font-size:.92rem}
+.ipb-nav .links{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:.55rem}
+.ipb-nav .links a{padding:.55rem .55rem;font-size:.84rem;flex:none}}
 </style>
 <div class="ipb-nav"><div class="ipb-nav-in">
  <a class="brand" href="{{ route('blog.index') }}">InnoPark <span>News</span></a>

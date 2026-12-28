@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider {
    \App\Models\Menu::ensureDefaults();
    \App\Models\Widget::ensureDefaults();
    \App\Models\Post::publishDue();
+   \App\Models\Post::ensureBreakingSeeded();
    // One-time: remove seeded demo pageview counts, start real counting from 0.
    if (Schema::hasTable('page_views') && Schema::hasTable('settings')
        && \App\Models\Setting::get('real_views_started') === null) {
