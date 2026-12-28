@@ -89,9 +89,10 @@ class MergedSiteTest extends TestCase {
  }
  public function test_settings_custom_code_maintenance_and_social(): void {
   $admin = $this->user('admin@innoparkit.com');
-  $this->actingAs($admin)->get('/admin/settings')->assertOk()
-   ->assertSee('Custom Code Before')->assertSee('Header Code')->assertSee('Footer Code')
-   ->assertSee('Maintenance Mode')->assertSee('Social Media Settings');
+  $this->actingAs($admin)->get('/admin/settings?tab=codes')->assertOk()
+   ->assertSee('Custom Code Before')->assertSee('Header Code')->assertSee('Footer Code');
+  $this->actingAs($admin)->get('/admin/settings?tab=maintenance')->assertOk()->assertSee('Maintenance Mode');
+  $this->actingAs($admin)->get('/admin/settings?tab=social')->assertOk()->assertSee('Social Media Settings');
   $this->actingAs($admin)->put('/admin/settings',[
    'app_name'=>'InnoPark IT','timezone'=>'Asia/Dhaka',
    'footer_about'=>'Footer about test text','copyright'=>'Copyright test 2026',
@@ -146,7 +147,8 @@ class MergedSiteTest extends TestCase {
   $admin = $this->user('admin@innoparkit.com');
   $this->actingAs($admin)->get('/admin/settings')->assertOk()
    ->assertSee('1. General')->assertSee('2. Logo & Branding')->assertSee('6. Ads / AdSense')
-   ->assertSee('9. Maintenance Mode')->assertSee('10. Integrations')
+   ->assertSee('9. Maintenance Mode')->assertSee('10. Integrations');
+  $this->actingAs($admin)->get('/admin/settings?tab=integrations')->assertOk()
    ->assertSee('Google reCAPTCHA')->assertSee('Facebook Comments')->assertSee('Cookies Warning');
   $this->actingAs($admin)->put('/admin/settings',[
    'app_name'=>'InnoPark IT','cookies_warning_enabled'=>'1',

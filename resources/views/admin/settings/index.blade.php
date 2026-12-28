@@ -14,12 +14,14 @@
 @endphp
 <div class="flex flex-wrap gap-2 mb-5">
  @foreach($tabs as $key=>$label)
- <button type="button" data-tab="{{ $key }}" class="settings-tab btn {{ $loop->first ? 'btn-primary' : 'btn-ghost' }} !py-2">{{ $label }}</button>
+ <a href="{{ route('admin.settings.index',['tab'=>$key]) }}" data-tab="{{ $key }}" class="settings-tab btn {{ ($activeTab??'general')===$key ? 'btn-primary' : 'btn-ghost' }} !py-2" style="text-decoration:none">{{ $label }}</a>
  @endforeach
 </div>
 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="card p-6 max-w-3xl">
  @csrf @method('PUT')
+ <input type="hidden" name="_tab" value="{{ $activeTab??'general' }}">
 
+ @if(($activeTab??'general')==='general')
  <div data-panel="general" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">General Settings</h2><p class="text-sm text-slate-600 dark:text-slate-400">Site name, timezone and footer text.</p></div>
   <div><label class="label">Application Name *</label><input name="app_name" value="{{ old('app_name',$settings['app_name']??'') }}" required class="input">
@@ -40,8 +42,10 @@
    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Copyright line at the very bottom of the site.</p></div>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="logo" class="settings-panel hidden space-y-5">
+ @if(($activeTab??'general')==='logo')
+ <div data-panel="logo" class="settings-panel active space-y-5">
   <div><h2 class="font-bold text-lg">Logo & Branding</h2><p class="text-sm text-slate-600 dark:text-slate-400">Upload logo, footer logo and favicon.</p></div>
   <div><label class="label">Logo (180×50 recommended)</label>
    <img src="{{ !empty($settings['logo'])?asset('storage/'.$settings['logo']):asset('images/logo.svg') }}" class="h-16 rounded-2xl object-contain border border-slate-200 dark:border-slate-700 mb-2" alt="Current logo">
@@ -54,8 +58,10 @@
    <input type="file" name="favicon" accept="image/*,.ico" class="input">@error('favicon')<p class="text-rose-600 text-sm">{{ $message }}</p>@enderror</div>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="contact" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='contact')
+ <div data-panel="contact" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Contact Settings</h2><p class="text-sm text-slate-600 dark:text-slate-400">How visitors reach you — shown in footer and contact page.</p></div>
   <div><label class="label">Address</label><input name="contact_address" value="{{ old('contact_address',$settings['contact_address']??'') }}" class="input"></div>
   <div class="grid sm:grid-cols-2 gap-4">
@@ -71,8 +77,10 @@
    Show Contact Info in Footer</label>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="social" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='social')
+ <div data-panel="social" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Social Media Settings</h2><p class="text-sm text-slate-600 dark:text-slate-400">Profile URLs shown as links in the footer. Leave empty to hide.</p></div>
   @foreach($socialFields as $key=>$label)
   <div><label class="label">{{ $label }} URL</label>
@@ -81,8 +89,10 @@
   @endforeach
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="codes" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='codes')
+ <div data-panel="codes" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Custom Codes</h2><p class="text-sm text-slate-600 dark:text-slate-400">Analytics, verification and other scripts added to every frontend page.</p></div>
   <div><label class="label">Custom Code Before &lt;/head&gt;</label>
    <textarea name="custom_code_before_head" rows="4" class="input font-mono text-xs" placeholder="Analytics, verification meta tags, etc.">{{ old('custom_code_before_head',$settings['custom_code_before_head']??'') }}</textarea></div>
@@ -92,14 +102,18 @@
    <textarea name="custom_code_footer" rows="4" class="input font-mono text-xs" placeholder="Code added before the closing body tag">{{ old('custom_code_footer',$settings['custom_code_footer']??'') }}</textarea></div>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="ads" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='ads')
+ <div data-panel="ads" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Ads / AdSense</h2>
   <p class="text-sm text-slate-600 dark:text-slate-400">Ad banners and the AdSense activation code are managed on the Ad Spaces page — 11 spaces (Header, Index, Post Details, Posts, Sidebar, In-Article), desktop and mobile.</p></div>
   <a href="{{ route('admin.ad-spaces.index') }}" class="btn btn-primary !px-6 !py-3">Open Ad Spaces</a>
  </div>
+ @endif
 
- <div data-panel="email" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='email')
+ <div data-panel="email" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Email / SMTP</h2><p class="text-sm text-slate-600 dark:text-slate-400">Outgoing mail server settings. Password is stored securely and never shown back.</p></div>
   <div class="grid sm:grid-cols-2 gap-4">
    <div><label class="label">SMTP Host</label><input name="smtp_host" value="{{ old('smtp_host',$settings['smtp_host']??'') }}" class="input" placeholder="mail.example.com"></div>
@@ -111,8 +125,10 @@
   </div>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="font" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='font')
+ <div data-panel="font" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Font & Appearance</h2><p class="text-sm text-slate-600 dark:text-slate-400">Frontend typography.</p></div>
   <div><label class="label">Primary Font</label>
    <input name="font_primary" value="{{ old('font_primary',$settings['font_primary']??'Inter') }}" class="input" placeholder="Inter"></div>
@@ -120,8 +136,10 @@
    <input type="number" name="font_size" min="10" max="32" value="{{ old('font_size',$settings['font_size']??'16') }}" class="input"></div>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="maintenance" class="settings-panel hidden space-y-4">
+ @if(($activeTab??'general')==='maintenance')
+ <div data-panel="maintenance" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">Maintenance Mode</h2><p class="text-sm text-slate-600 dark:text-slate-400">When enabled, visitors see the maintenance page. Admins can still sign in and work.</p></div>
   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
    <input type="checkbox" name="maintenance_mode" value="1" @checked(($settings['maintenance_mode']??'0')==='1') class="w-4 h-4">
@@ -130,8 +148,10 @@
   <div><label class="label">Maintenance Description</label><textarea name="maintenance_description" rows="3" class="input">{{ old('maintenance_description',$settings['maintenance_description']??'') }}</textarea></div>
   {!! $saveBtn !!}
  </div>
+ @endif
 
- <div data-panel="integrations" class="settings-panel hidden space-y-6">
+ @if(($activeTab??'general')==='integrations')
+ <div data-panel="integrations" class="settings-panel active space-y-6">
   <div><h2 class="font-bold text-lg">Integrations</h2><p class="text-sm text-slate-600 dark:text-slate-400">reCAPTCHA, Facebook Comments and Cookies warning.</p></div>
   <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
    <legend class="font-bold px-2">Google reCAPTCHA</legend>
@@ -158,30 +178,6 @@
   </fieldset>
   {!! $saveBtn !!}
  </div>
+ @endif
 </form>
-<script>
-/* Settings tabs: one click shows exactly that panel (class + inline display
-   fallback, so no stylesheet can hide every panel again). */
-(function(){
- var last=0;
- function show(key){
-  document.querySelectorAll('.settings-panel').forEach(function(p){
-   var on=p.dataset.panel===key;
-   p.classList.toggle('hidden',!on);
-   p.classList.toggle('active',on);
-   p.style.setProperty('display',on?'block':'none','important');
-  });
-  document.querySelectorAll('.settings-tab').forEach(function(b){
-   b.className='settings-tab btn '+(b.dataset.tab===key?'btn-primary':'btn-ghost')+' !py-2';
-  });
- }
- document.addEventListener('click',function(e){
-  var btn=e.target.closest?e.target.closest('.settings-tab'):null;
-  if(!btn)return;
-  var now=Date.now(); if(now-last<300)return; last=now;
-  e.preventDefault(); show(btn.dataset.tab);
- });
- show('general');
-})();
-</script>
 @endsection

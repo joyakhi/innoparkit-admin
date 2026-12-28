@@ -4,7 +4,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class SettingsRequest extends FormRequest {
  public function authorize(): bool { return true; }
  public function rules(): array { return [
-  'app_name'=>['required','string','max:255'],'app_description'=>['nullable','string','max:1000'],
+  'app_name'=>['required_if:_tab,general','nullable','string','max:255'],'_tab'=>['nullable','string','max:32'],'app_description'=>['nullable','string','max:1000'],
   'contact_email'=>['nullable','email'],'website_url'=>['nullable','url'],
   'logo'=>['nullable',new \App\Rules\AnyImage],
   'footer_logo'=>['nullable',new \App\Rules\AnyImage],

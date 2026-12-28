@@ -9,15 +9,12 @@ class AdminChromeTest extends TestCase {
   $this->seed();
   $admin = User::where('email','admin@innoparkit.com')->first();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['data-adm-action="sidebar-toggle"','data-adm-action="theme-toggle"',
-   'data-adm-action="dropdown" data-adm-target="profileMenu"','id="themeToggle"','id="profileMenu"',
-   'dropdown-menu.open','adm-icon-sun','adm-icon-moon','localStorage.setItem','aria-expanded',
-   route('admin.profile'), route('logout')] as $needle)
+  foreach (['id="admSidebarToggle"','for="admSidebarToggle"','id="themeToggle"',
+   route('admin.theme.toggle'),'id="profileMenu"','adm-profile-details',
+   '#admSidebarToggle:checked ~ #sidebar',route('admin.profile'),route('logout')] as $needle)
    $this->assertStringContainsString($needle,$html,$needle);
-  $this->assertStringNotContainsString('class="dropdown-menu hidden',$html);
-  $this->assertStringNotContainsString('onclick="adm',$html);
-  $this->assertStringNotContainsString('window.admToggle',$html);
-  $this->assertSame(1,substr_count($html,"document.addEventListener('click', onAdmChromeClick)"));
+  $this->assertStringNotContainsString('data-adm-action',$html);
+  $this->assertStringNotContainsString('onAdmChromeClick',$html);
  }
  public function test_theme_persists_to_db(): void {
   $this->seed();

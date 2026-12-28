@@ -26,6 +26,18 @@ class ProfileController extends Controller {
  public function theme(Request $request) {
   $request->validate(['theme'=>['required','in:light,dark']]);
   auth()->user()->update(['theme'=>$request->theme]);
-  return response()->json(['theme'=>$request->theme]);
+  return response()->json(['theme'=>$request->theme])
+   ->cookie('theme',$request->theme,60*24*365,'/',null,$request->secure(),false,false,'lax');
+ }
+ /* No-JS theme toggle: plain link, server flips cookie + DB, redirects back.
+    One press = one server roundtrip = guaranteed visual change. */
+ public function toggleTheme(Request $request) {
+  $current = in_array($request->cookie('theme'),['dark','light'],true)
+   ? $request->cookie('theme')
+   : (auth()->user()->theme === 'dark' ? 'dark' : 'light');
+  $next = $current === 'dark' ? 'light' : 'dark';
+  auth()->user()->update(['theme'=>$next]);
+  return redirect()->back(fallback: route('admin.dashboard'))
+   ->cookie('theme',$next,60*24*365,'/',null,$request->secure(),false,false,'lax');
  }
 }

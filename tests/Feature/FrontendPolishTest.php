@@ -45,24 +45,16 @@ class FrontendPolishTest extends TestCase {
  public function test_admin_dark_toggle_instant_html_and_body(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['function applyTheme(dark, persist)','el.classList.toggle(\'dark\', dark)',
-   'void body.offsetHeight','colorScheme',
-   "important(body, 'background-color', dark ? '#020617' : '#f1f5f9')",
-   'body.dark .card','html.dark,body.dark'] as $n)
+  foreach ([route('admin.theme.toggle'),'id="themeToggle"','html:not(.dark)','html.dark'] as $n)
    $this->assertStringContainsString($n,$html,$n);
  }
 
  public function test_admin_sidebar_one_click_and_groups(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['data-adm-action="sidebar-toggle"','event.stopPropagation()','adm-sidebar-open',
-   'id="sidebarOverlay" data-adm-action="sidebar-close"','data-adm-action="group-toggle"',
-   'adm-group-items','touch-action:manipulation','pointer-events:none',
-   'aria-controls="sidebar"',
-   "important(sidebar, 'transform', sidebarOpen ? 'translateX(0)' : 'translateX(-105%)')"] as $n)
+  foreach (['id="admSidebarToggle"','for="admSidebarToggle"','#admSidebarToggle:checked ~ #sidebar',
+   'adm-group-items','touch-action:manipulation','pointer-events:none'] as $n)
    $this->assertStringContainsString($n,$html,$n);
-  // One delegated document click listener; no inline chrome handlers.
-  $this->assertSame(1,substr_count($html,"document.addEventListener('click', onAdmChromeClick)"));
-  $this->assertStringNotContainsString('onclick="adm',$html);
+  $this->assertStringNotContainsString('data-adm-action',$html);
  }
 }

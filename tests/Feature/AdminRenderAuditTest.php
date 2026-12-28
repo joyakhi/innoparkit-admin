@@ -62,9 +62,13 @@ class AdminRenderAuditTest extends TestCase {
   $this->assertStringNotContainsString('.settings-panel{display:none}', $html);
   foreach (['general','logo','contact','social','codes','ads','email','font','maintenance','integrations'] as $tab) {
    $this->assertStringContainsString('data-tab="'.$tab.'"', $html, "tab $tab");
-   $this->assertStringContainsString('data-panel="'.$tab.'"', $html, "panel $tab");
+   $this->assertStringContainsString('tab='.$tab, $html, "tab link $tab");
   }
-  $this->assertStringContainsString("show('general')", $html);
+  // Only the selected panel is rendered server-side (no JS hiding).
+  $this->assertStringNotContainsString('data-panel="logo"', $html);
+  $logo = $this->actingAs($admin)->get(route('admin.settings.index',['tab'=>'logo']))->assertOk()->getContent();
+  $this->assertStringContainsString('data-panel="logo"', $logo);
+  $this->assertStringContainsString('Footer Logo', $logo);
   $this->assertStringContainsString('Application Name', $html);
  }
 
@@ -82,10 +86,8 @@ class AdminRenderAuditTest extends TestCase {
    'html:not(.dark) .adm-main input','html:not(.dark) table th','html:not(.dark) table td',
    'html:not(.dark) .btn-ghost','background:#ffffff!important',
    'html.dark .card','html.dark .adm-main',
-   // pre-paint toggles both ways; JS repaints every surface inline
-   "classList.toggle('dark',t==='dark')",
-   "'.card,.adm-card,.dropdown-menu,.settings-panel,.adm-mode,table,.adm-table'",
-   "document.querySelectorAll('input,select,textarea')",
+   // no-JS: server toggle link + checkbox sidebar
+   'id="admSidebarToggle"','#admSidebarToggle:checked ~ #sidebar',
   ] as $needle) $this->assertStringContainsString($needle, $html, $needle);
   // Cookie dark renders dark even if DB says light.
   $admin->update(['theme' => 'light']);

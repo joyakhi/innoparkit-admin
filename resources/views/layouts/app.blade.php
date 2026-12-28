@@ -12,24 +12,18 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title','Dashboard') · {{ \App\Models\Setting::get('app_name','Innopark IT') }}</title>
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
-<script>
-/* Pre-paint theme only. All interaction lives in admin-chrome-js. */
-(function(){try{var t=(document.cookie.match(/(?:^|; )theme=(dark|light)/)||[])[1]||localStorage.getItem('theme')||'{{ $admTheme }}';
-/* Toggle BOTH ways: a light choice must remove a server-rendered dark class. */
-document.documentElement.classList.toggle('dark',t==='dark');
-document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
-</script>
 @vite(['resources/css/app.css','resources/js/app.js'])
 @include('layouts.admin-css')
 </head>
 <body class="{{ $admTheme === 'dark' ? 'dark' : '' }}" data-theme="{{ $admTheme }}" data-theme-url="{{ route('admin.theme') }}" data-csrf-token="{{ csrf_token() }}">
-<div id="sidebarOverlay" data-adm-action="sidebar-close" aria-hidden="true"></div>
+<input type="checkbox" id="admSidebarToggle" class="adm-sidebar-checkbox" aria-label="Toggle sidebar">
+<label for="admSidebarToggle" id="sidebarOverlay" aria-hidden="true"></label>
 <aside id="sidebar">
  <a href="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:.7rem;padding:0 1.25rem;min-height:64px;border-bottom:1px solid var(--adm-line);text-decoration:none;color:var(--adm-ink);flex:none">
   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="Logo" style="width:36px;height:36px;border-radius:.7rem;object-fit:contain;flex:none">
   <span style="font-weight:800;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ \App\Models\Setting::get('app_name','Innopark IT') }}</span>
  </a>
- <button type="button" id="sidebarClose" data-adm-action="sidebar-close" aria-label="Close sidebar" class="adm-sidebar-close">✕</button>
+ <label for="admSidebarToggle" id="sidebarClose" aria-label="Close sidebar" class="adm-sidebar-close">✕</label>
  <nav style="flex:1;overflow-y:auto;padding:.6rem .7rem 1rem">
   @php
    $pendingComments = 0;
@@ -87,7 +81,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   @foreach($groups as $group=>$items)
    @php $visible = collect($items)->filter(fn($i)=>auth()->user()->can($i[3])); @endphp
    @if($visible->isNotEmpty())
-   <button type="button" class="adm-group adm-group-btn" data-adm-action="group-toggle" aria-expanded="true">{{ $group }}<span class="adm-group-chev" aria-hidden="true">▾</span></button><div class="adm-group-items">
+   <div class="adm-group">{{ $group }}</div><div class="adm-group-items">
    @foreach($visible as [$route,$label,$path,$perm])
    <a href="{{ route($route) }}" class="navlink {{ request()->routeIs(str_replace('.index','.*',$route))||request()->routeIs($route)?'active':'' }}">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $path }}"/></svg>
@@ -100,7 +94,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
    </div>
    @endif
   @endforeach
-  <button type="button" class="adm-group adm-group-btn" data-adm-action="group-toggle" aria-expanded="true">Website<span class="adm-group-chev" aria-hidden="true">▾</span></button><div class="adm-group-items">
+  <div class="adm-group">Website</div><div class="adm-group-items">
   <a href="{{ route('home') }}" target="_blank" rel="noopener" class="navlink">
    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
    <span>View Website</span></a>
@@ -112,8 +106,8 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </aside>
 <div class="adm-main-wrap">
  <header class="adm-topbar">
-  <button type="button" id="sidebarToggle" data-adm-action="sidebar-toggle" aria-expanded="false" aria-controls="sidebar" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle sidebar">
-   <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <label for="admSidebarToggle" id="sidebarToggle" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle sidebar" title="Menu">
+   <svg style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></label>
   <nav style="font-size:.9rem;color:var(--adm-mut)" class="hidden sm:block">
    <a href="{{ route('admin.dashboard') }}" style="color:inherit;text-decoration:none">Home</a>
    <span style="margin:0 .3rem">/</span>
@@ -126,15 +120,19 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   <a href="{{ route('admin.comments.index',['status'=>'pending']) }}" class="btn btn-ghost btn-sm" style="margin-left:auto" title="Pending comments">
    💬 <span class="adm-badge-count" style="margin:0">{{ $pendingComments }}</span></a>
   @endif
-  <button type="button" id="themeToggle" data-adm-action="theme-toggle" aria-pressed="false" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle dark mode" style="{{ $pendingComments>0?'':'margin-left:auto' }}">
-   <svg class="adm-icon-moon" style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg><svg class="adm-icon-sun" style="width:20px;height:20px;display:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
-  <div class="relative">
-   <button type="button" data-adm-action="dropdown" data-adm-target="profileMenu" aria-haspopup="true" aria-expanded="false" style="display:flex;align-items:center;gap:.55rem;background:none;border:none;cursor:pointer;color:var(--adm-ink);padding:.25rem">
+  <a href="{{ route('admin.theme.toggle') }}" id="themeToggle" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle dark mode" title="{{ $admTheme==='dark' ? 'Switch to light mode' : 'Switch to dark mode' }}" style="{{ $pendingComments>0?'':'margin-left:auto' }}">
+   @if($admTheme==='dark')
+   <svg class="adm-icon-sun" style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+   @else
+   <svg class="adm-icon-moon" style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+   @endif</a>
+  <details class="relative adm-profile-details">
+   <summary style="display:flex;align-items:center;gap:.55rem;cursor:pointer;color:var(--adm-ink);padding:.25rem;list-style:none;min-height:48px">
     <span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span>
     <span class="hidden sm:block" style="text-align:left;line-height:1.25">
      <span style="display:block;font-size:.9rem;font-weight:700">{{ auth()->user()->name }}</span>
      <span style="display:block;font-size:.75rem;color:var(--adm-mut)">{{ auth()->user()->email }}</span></span>
-   </button>
+   </summary>
    <div id="profileMenu" class="dropdown-menu" style="position:absolute;right:0;top:calc(100% + .5rem);z-index:80;width:230px;padding:.5rem">
     <div style="padding:.5rem .75rem;border-bottom:1px solid var(--adm-line);margin-bottom:.35rem">
      <p style="font-weight:700;font-size:.9rem;margin:0">{{ auth()->user()->name }}</p>
@@ -144,7 +142,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
     <a href="{{ route('admin.profile') }}#password" class="navlink">Change Password</a>
     <form method="POST" action="{{ route('logout') }}">@csrf<button class="navlink" style="color:#e11d48">Logout</button></form>
    </div>
-  </div>
+  </details>
  </header>
  <main class="adm-main">
   @if(session('success'))<div style="margin-bottom:1rem;border-radius:.9rem;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:.8rem 1rem;font-size:.92rem;font-weight:600">{{ session('success') }}</div>@endif
@@ -152,5 +150,4 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   @yield('content')
  </main>
 </div>
-@include('layouts.admin-chrome-js')
 </body></html>

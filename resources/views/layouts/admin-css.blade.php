@@ -322,4 +322,32 @@ html.dark .adm-card,html.dark .settings-panel,html.dark .adm-mode{
  background:#0f172a!important;color:#f1f5f9!important;border-color:#1e293b!important}
 html.dark table th{background:#0b1e33!important;color:#a8b6c8!important;border-color:#1e293b!important}
 html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
+
+/* ===== NO-JS chrome (final word): checkbox sidebar, server theme, details menu =====
+   Works with JavaScript completely disabled. One press = guaranteed. */
+.adm-sidebar-checkbox{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#sidebarToggle,#sidebarClose{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#themeToggle{text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.adm-profile-details summary::-webkit-details-marker{display:none}
+.adm-profile-details .dropdown-menu{display:none}
+.adm-profile-details[open] .dropdown-menu{display:block!important}
+@media(max-width:1023px){
+ #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;
+  transition:transform .3s ease,visibility 0s linear .3s!important;z-index:95!important}
+ #admSidebarToggle:checked ~ #sidebar{transform:none!important;visibility:visible!important;
+  transition:transform .3s ease,visibility 0s!important;box-shadow:0 0 60px rgba(2,6,23,.4)}
+ #sidebarOverlay{display:none!important}
+ #admSidebarToggle:checked ~ #sidebarOverlay{display:block!important;position:fixed;inset:0;
+  background:rgba(2,6,23,.55);z-index:94!important;cursor:pointer}
+ .adm-main-wrap{padding-left:0!important}
+}
+@media(min-width:1024px){
+ #sidebar{transform:none!important;visibility:visible!important;transition:transform .3s ease!important}
+ .adm-main-wrap{padding-left:264px!important;transition:padding-left .3s ease}
+ #admSidebarToggle:checked ~ #sidebar{transform:translateX(-105%)!important;visibility:hidden!important}
+ #admSidebarToggle:checked ~ .adm-main-wrap{padding-left:0!important}
+ #sidebarOverlay{display:none!important}
+ .adm-sidebar-close{display:none!important}
+}
+.settings-panel{display:block}
 </style>

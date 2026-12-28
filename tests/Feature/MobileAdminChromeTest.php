@@ -14,12 +14,10 @@ class MobileAdminChromeTest extends TestCase {
    'min-width:48px!important','min-height:48px!important','z-index:90',
    '#sidebarToggle svg,#themeToggle svg','pointer-events:none',
    // double-fire debounce: one press = one toggle
-   'lastActionAt','if (now - (lastActionAt[key] || 0) < 350) return false',
-   'data-adm-action="sidebar-toggle"','data-adm-action="theme-toggle"',
-   // no innerWidth branch that can no-op on phones reporting large width
-   "matchMedia('(min-width:1024px)')",
+   'id="admSidebarToggle"','for="admSidebarToggle"',
+   '#admSidebarToggle:checked ~ #sidebar',
    // off-canvas open wins over any stale rule at phone width
-   'body.adm-sidebar-open #sidebar,#sidebar.open','transform:none!important',
+   '#admSidebarToggle:checked ~ #sidebar{transform:none!important','transform:none!important',
    'translateX(-105%)!important','width:min(300px,86vw)!important',
    // explicit close button inside the sidebar
    'id="sidebarClose"','adm-sidebar-close',
