@@ -15,33 +15,51 @@ window.admApplyTheme=function(dark){
  document.documentElement.style.colorScheme=dark?'dark':'light';
  if(document.body)void document.body.offsetHeight; /* force reflow: repaint now, not after reload */
 };
-window.admToggleTheme=function(){
+/* Mobile in-app browsers can double-fire a tap (touch + synthetic click):
+   a toggle firing twice in <300ms cancels itself out and looks broken.
+   Debounce every chrome toggle so one press = one toggle. */
+window.__admLastTap={};
+window.admDebounce=function(key){
+ var now=Date.now();
+ if(now-(window.__admLastTap[key]||0)<300)return true;
+ window.__admLastTap[key]=now;return false;
+};
+window.admToggleTheme=function(ev){
+ if(ev){ev.preventDefault();ev.stopPropagation();}
+ if(window.admDebounce('theme'))return;
  var dark=!document.documentElement.classList.contains('dark');
  window.admApplyTheme(dark);
  try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
  try{document.cookie='theme='+(dark?'dark':'light')+';path=/;max-age=31536000;SameSite=Lax';}catch(e){}
  var b=document.getElementById('themeToggle');
  if(b){b.setAttribute('aria-pressed',dark?'true':'false');
-  b.querySelector('.adm-icon-moon').style.display=dark?'none':'block';
-  b.querySelector('.adm-icon-sun').style.display=dark?'block':'none';}
+  var moon=b.querySelector('.adm-icon-moon'),sun=b.querySelector('.adm-icon-sun');
+  if(moon)moon.style.display=dark?'none':'block';
+  if(sun)sun.style.display=dark?'block':'none';}
  try{fetch('{{ route('admin.theme') }}',{method:'POST',
   headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Content-Type':'application/json','Accept':'application/json'},
   body:JSON.stringify({theme:dark?'dark':'light'})}).catch(function(){});}catch(e){}
 };
 window.admToggleMenu=function(id,btn){
+ if(window.admDebounce('menu-'+id))return;
  var m=document.getElementById(id);if(!m)return;
  var open=m.classList.toggle('open');
  if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
 };
 window.admToggleSidebar=function(ev){
  if(ev){ev.preventDefault();ev.stopPropagation();}
+ if(window.admDebounce('sidebar'))return;
  var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
  if(!sb)return;
- if(window.innerWidth>=1024){document.body.classList.toggle('adm-collapsed');return;}
+ /* Always toggle the open classes (mobile off-canvas). Do NOT branch on
+    innerWidth alone: phone in-app browsers / desktop-site mode can report
+    a large width, which used to make the press do nothing visible. */
  var open=!document.body.classList.contains('adm-sidebar-open');
  document.body.classList.toggle('adm-sidebar-open',open);
  sb.classList.toggle('open',open);
  if(ov)ov.classList.toggle('show',open);
+ if(window.matchMedia&&window.matchMedia('(min-width:1024px)').matches)
+  document.body.classList.toggle('adm-collapsed',!open);
  var btn=document.getElementById('sidebarToggle');
  if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
 };
@@ -88,6 +106,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="Logo" style="width:36px;height:36px;border-radius:.7rem;object-fit:contain;flex:none">
   <span style="font-weight:800;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ \App\Models\Setting::get('app_name','Innopark IT') }}</span>
  </a>
+ <button type="button" id="sidebarClose" onclick="admCloseSidebar()" aria-label="Close sidebar" class="adm-sidebar-close">✕</button>
  <nav style="flex:1;overflow-y:auto;padding:.6rem .7rem 1rem">
   @php
    $pendingComments = 0;
@@ -170,7 +189,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </aside>
 <div class="adm-main-wrap">
  <header class="adm-topbar">
-  <button type="button" id="sidebarToggle" onclick="admToggleSidebar(event)" aria-expanded="false" aria-controls="sidebar" class="btn btn-ghost btn-sm" aria-label="Toggle sidebar" style="padding:.45rem .6rem">
+  <button type="button" id="sidebarToggle" onclick="admToggleSidebar(event)" aria-expanded="false" aria-controls="sidebar" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle sidebar">
    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <nav style="font-size:.9rem;color:var(--adm-mut)" class="hidden sm:block">
    <a href="{{ route('admin.dashboard') }}" style="color:inherit;text-decoration:none">Home</a>
@@ -184,7 +203,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <a href="{{ route('admin.comments.index',['status'=>'pending']) }}" class="btn btn-ghost btn-sm" style="margin-left:auto" title="Pending comments">
    💬 <span class="adm-badge-count" style="margin:0">{{ $pendingComments }}</span></a>
   @endif
-  <button type="button" id="themeToggle" onclick="admToggleTheme()" aria-pressed="false" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode" style="padding:.45rem .6rem;{{ $pendingComments>0?'':'margin-left:auto' }}">
+  <button type="button" id="themeToggle" onclick="admToggleTheme(event)" aria-pressed="false" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle dark mode" style="{{ $pendingComments>0?'':'margin-left:auto' }}">
    <svg class="adm-icon-moon" style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg><svg class="adm-icon-sun" style="width:20px;height:20px;display:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
   <div class="relative">
    <button type="button" data-dropdown="profileMenu" aria-haspopup="true" aria-expanded="false" onclick="admToggleMenu('profileMenu',this)" style="display:flex;align-items:center;gap:.55rem;background:none;border:none;cursor:pointer;color:var(--adm-ink);padding:.25rem">

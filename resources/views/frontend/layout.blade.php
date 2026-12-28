@@ -42,7 +42,7 @@ body{margin:0;background:#fff;color:#0f172a;min-height:100vh;display:flex;flex-d
 .dark body{background:#020617;color:#f1f5f9}
 img{max-width:100%}
 .ip-header{position:sticky;top:0;z-index:60;transition:transform .35s ease;will-change:transform}
-html.ip-header-hidden .ip-header{transform:translateY(-100%)}
+html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;pointer-events:none}
 .ip-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e2e8f0;backdrop-filter:blur(8px)}
 .dark .ip-header{background:rgba(2,6,23,.96);border-bottom-color:#1e293b}
 .ip-header-in{max-width:80rem;margin:0 auto;padding:0 1rem;height:64px;display:flex;align-items:center;gap:1rem}
@@ -100,23 +100,35 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)}
 @media(max-width:1024px){.ip-footer-in{grid-template-columns:1fr 1fr 1fr;gap:1.7rem 1.6rem;padding:2.3rem 1rem 1.7rem;
  grid-template-areas:"brand brand services" "links contact stay"}}
 @media(max-width:639px){
- .ip-footer{margin-top:2.4rem}
- .ip-footer-in{grid-template-columns:1fr 1fr;gap:1.35rem 1.2rem;padding:1.7rem 1rem 1.25rem;
+ /* Simplified phone footer (360–430px): brand row, services|links,
+    contact|stay — balanced 2-col, no orphan, no overflow. */
+ .ip-footer{margin-top:2.4rem;overflow:hidden}
+ .ip-footer-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:1.25rem 1rem;padding:1.6rem 1rem 1.2rem;
   grid-template-areas:"brand brand" "services links" "contact stay"}
- .ip-footer-brand p{font-size:.83rem;line-height:1.55;margin-top:.5rem;max-width:34rem}
- .ip-footer h4{font-size:.88rem;margin-bottom:.7rem;padding-bottom:.4rem}
- .ip-footer ul{gap:.32rem;font-size:.83rem}
- .ip-footer ul a{padding:.22rem 0}
- .ip-footer-contact li{gap:.45rem;font-size:.83rem}
- .ip-footer-contact .ic{width:1.2rem;height:1.2rem;font-size:.7rem}
- .ip-footer-stay p{font-size:.83rem;line-height:1.55;margin-top:0}
- .ip-footer-cta{width:100%;margin-top:.7rem;padding:.55rem .6rem;font-size:.84rem}
+ .ip-footer-in>*{min-width:0}
+ .ip-footer-brand p{font-size:.85rem;line-height:1.55;margin-top:.5rem}
+ .ip-footer h4{font-size:.9rem;margin-bottom:.65rem;padding-bottom:.4rem}
+ .ip-footer ul{gap:.3rem;font-size:.85rem}
+ .ip-footer ul a{padding:.28rem 0;overflow-wrap:break-word}
+ .ip-footer-contact li{gap:.45rem;font-size:.85rem;min-width:0}
+ .ip-footer-contact li>*{min-width:0}
+ .ip-footer-contact a{overflow-wrap:anywhere;word-break:break-word}
+ .ip-footer-contact .ic{width:1.2rem;height:1.2rem;font-size:.7rem;flex:none}
+ .ip-footer-stay p{font-size:.85rem;line-height:1.55;margin-top:0}
+ .ip-footer-cta{width:100%;box-sizing:border-box;margin-top:.7rem;
+  padding:.6rem .5rem;font-size:.85rem;text-align:center;white-space:normal}
  .ip-socials{margin-top:.7rem;gap:.35rem}
- .ip-socials a{font-size:.7rem;padding:.3rem .6rem;min-height:30px;display:inline-flex;align-items:center}
- .ip-footer-bottom-in{padding:.75rem 1rem;flex-direction:column;gap:.3rem;text-align:center;justify-content:center;font-size:.75rem}
- .ip-footer-bottom nav{gap:1rem}.ip-footer-bottom nav a{padding:.3rem .2rem}}
-@media(max-width:380px){.ip-footer-in{gap:1.15rem .9rem;padding:1.5rem .85rem 1.1rem}
- .ip-footer ul,.ip-footer-contact li,.ip-footer-stay p{font-size:.8rem}}
+ .ip-socials a{font-size:.72rem;padding:.35rem .65rem;min-height:32px;
+  display:inline-flex;align-items:center}
+ .ip-footer-bottom-in{padding:.85rem 1rem 1rem;flex-direction:column;
+  gap:.45rem;text-align:center;justify-content:center;align-items:center;
+  font-size:.78rem;line-height:1.5}
+ .ip-footer-bottom nav{gap:.4rem 1.1rem;flex-wrap:wrap;justify-content:center}
+ .ip-footer-bottom nav a{padding:.35rem .25rem;min-height:32px;
+  display:inline-flex;align-items:center}}
+@media(max-width:380px){.ip-footer-in{gap:1.1rem .85rem;padding:1.45rem .85rem 1.05rem}
+ .ip-footer ul,.ip-footer-contact li,.ip-footer-stay p,.ip-footer-brand p{font-size:.82rem}}
 .ip-wa{position:fixed;right:18px;bottom:18px;z-index:999;width:56px;height:56px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(34,197,94,.45);text-decoration:none;animation:ip-wa-pulse 2.4s infinite}
 .ip-wa:hover{background:#16a34a}
 .ip-wa svg{width:30px;height:30px;display:block}
@@ -376,14 +388,25 @@ document.getElementById('mobileMenuBtn')?.addEventListener('click',function(){va
  function setHeaderH(){var bar=header.querySelector('.ip-header-in');
   document.documentElement.style.setProperty('--ip-header-h',((bar?bar.offsetHeight:64)+1)+'px');}
  setHeaderH();window.addEventListener('resize',setHeaderH,{passive:true});
- var lastY=window.scrollY||0,ticking=false;
+ /* Accumulate distance from an anchor: gradual / smooth scrolling moves
+    only a few px per frame, so per-frame delta never crossed the old
+    threshold and the header never hid (desktop or mobile). */
+ var anchorY=window.scrollY||0,lastY=anchorY,ticking=false;
  function onScroll(){
   ticking=false;
-  var y=window.scrollY||0,delta=y-lastY;
+  var y=window.scrollY||document.documentElement.scrollTop||0;
   var menuOpen=document.querySelector('.ip-mobile-menu.open,.ip-user.open');
-  if(menuOpen||y<100||delta<-5){document.documentElement.classList.remove('ip-header-hidden');}
-  else if(delta>5&&y>180){document.documentElement.classList.add('ip-header-hidden');}
-  if(Math.abs(delta)>2)lastY=y;
+  if(menuOpen||y<90){
+   document.documentElement.classList.remove('ip-header-hidden');
+   anchorY=y;
+  }else if(y>anchorY+50&&y>140){
+   document.documentElement.classList.add('ip-header-hidden');
+   anchorY=y;
+  }else if(y<anchorY-30){
+   document.documentElement.classList.remove('ip-header-hidden');
+   anchorY=y;
+  }
+  lastY=y;
  }
  window.addEventListener('scroll',function(){
   if(!ticking){ticking=true;requestAnimationFrame(onScroll);}

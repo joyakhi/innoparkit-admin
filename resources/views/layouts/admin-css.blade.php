@@ -234,4 +234,44 @@ body.adm-sidebar-open #sidebarOverlay{display:block;pointer-events:auto}
 .adm-group-items{display:block}
 .adm-group-items.collapsed{display:none}
 @media(prefers-reduced-motion:reduce){body,.card,#sidebar,.adm-topbar{transition:none}}
+
+/* ===== Mobile chrome hardening (Joy phone: sidebar/dark press did nothing) =====
+   Big 48px tap targets, highest stacking in the topbar, taps land on the
+   button itself (icon never intercepts), nothing can cover them. */
+.adm-chrome-btn,#sidebarToggle,#themeToggle{
+ min-width:48px!important;min-height:48px!important;width:48px;height:48px;
+ padding:0!important;display:inline-flex;align-items:center;justify-content:center;
+ position:relative;z-index:90;pointer-events:auto;flex:none;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sidebarToggle svg,#themeToggle svg{width:24px;height:24px;pointer-events:none;flex:none}
+.adm-topbar{flex-wrap:nowrap}
+.adm-topbar>*{flex:none}
+.adm-sidebar-close{display:none}
+@media(max-width:1023px){
+ /* off-canvas: closed fully off-screen, open fully on-screen — !important
+    so no stale/compiled rule can keep it translated away */
+ #sidebar{left:0!important;width:min(300px,86vw)!important;z-index:95!important;
+  transform:translateX(-105%)!important;visibility:hidden;
+  transition:transform .3s ease,visibility 0s linear .3s}
+ body.adm-sidebar-open #sidebar,#sidebar.open{
+  transform:none!important;visibility:visible;
+  transition:transform .3s ease,visibility 0s;
+  box-shadow:0 0 60px rgba(2,6,23,.4)}
+ #sidebarOverlay{z-index:94!important}
+ .adm-topbar{z-index:60!important;padding:.4rem .6rem;gap:.45rem}
+ .adm-sidebar-close{display:flex;position:absolute;top:8px;right:8px;
+  width:48px;height:48px;min-width:48px;min-height:48px;z-index:96;
+  align-items:center;justify-content:center;border:none;border-radius:.8rem;
+  background:var(--adm-soft);color:var(--adm-ink);font-size:1.15rem;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+}
+@media(max-width:767px){
+ /* keep the topbar uncrowded at phone width: breadcrumb + search hidden
+    by media query directly, not utility classes */
+ .adm-topbar nav,.adm-topbar form{display:none!important}
+}
+@media(min-width:1024px){
+ #sidebar{visibility:visible}
+ body.adm-collapsed #sidebar{transform:translateX(-105%)!important;visibility:hidden}
+}
 </style>
