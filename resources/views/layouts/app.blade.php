@@ -6,11 +6,12 @@
 <title>@yield('title','Dashboard') · {{ \App\Models\Setting::get('app_name','Innopark IT') }}</title>
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
 <script>
-(function(){try{var t=localStorage.getItem('theme')||'{{ auth()->user()?->theme ?? 'light' }}';
+(function(){try{var t=localStorage.getItem('theme')||(document.cookie.match(/(?:^|; )theme=(dark|light)/)||[])[1]||'{{ auth()->user()?->theme ?? 'light' }}';
 if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();
 window.admToggleTheme=function(){
  var dark=document.documentElement.classList.toggle('dark');
  try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
+ try{document.cookie='theme='+(dark?'dark':'light')+';path=/;max-age=31536000;SameSite=Lax';}catch(e){}
  var b=document.getElementById('themeToggle');
  if(b){b.setAttribute('aria-pressed',dark?'true':'false');
   b.querySelector('.adm-icon-moon').style.display=dark?'none':'block';

@@ -41,7 +41,10 @@ path,url,key=sys.argv[1],sys.argv[2],sys.argv[3]
 s=open(path).read()
 for k,v in {'APP_NAME':'"InnoPark IT"','APP_ENV':'production','APP_KEY':key,'APP_DEBUG':'false',
             'APP_URL':url,'DB_CONNECTION':'sqlite','SESSION_DRIVER':'file','CACHE_STORE':'file',
-            'QUEUE_CONNECTION':'sync','MAIL_MAILER':'log'}.items():
+            'QUEUE_CONNECTION':'sync','MAIL_MAILER':'log',
+            'APP_DEPLOY_VERSION':__import__('time').strftime('%Y%m%d%H%M%S'),
+            'SESSION_PATH':(__import__('urllib.parse',fromlist=['urlparse']).urlparse(url).path.rstrip('/') or '/'),
+            'SESSION_SECURE_COOKIE':'true' if url.startswith('https') else 'false'}.items():
     s=re.sub(rf'^{k}=.*$',f'{k}={v}',s,flags=re.M) if re.search(rf'^{k}=',s,re.M) else s+f'\n{k}={v}\n'
 open(path,'w').write(s)
 PY

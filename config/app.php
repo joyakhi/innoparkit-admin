@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'deploy_version' => env('APP_DEPLOY_VERSION', 'dev'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

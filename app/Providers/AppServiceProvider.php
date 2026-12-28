@@ -14,6 +14,9 @@ class AppServiceProvider extends ServiceProvider {
   if (!is_file(public_path('build/manifest.json')) && is_file(base_path('build/manifest.json'))) {
    $this->app->usePublicPath(base_path());
   }
+  if (!env('SESSION_PATH')) {
+   config(['session.path' => self::sessionPathForAppUrl((string) config('app.url'))]);
+  }
  }
  public function boot(): void {
   Gate::policy(User::class, UserPolicy::class);
@@ -22,7 +25,31 @@ class AppServiceProvider extends ServiceProvider {
   // Super Admin automatically has every dotted permission; policy abilities
   // (delete/update/...) still run so Super Admin protection cannot be bypassed.
   Gate::before(fn ($user, $ability) => $user->hasRole('Super Admin') && str_contains($ability,'.') ? true : null);
+  $this->clearStaleCachesOncePerDeploy();
   $this->ensureHomepageSchema();
+ }
+ /**
+  * Extract-overwrite deploys keep old compiled Blade views whose mtime is
+  * newer than the extracted .blade.php files, so stale views keep serving
+  * (old header, old admin CSS). Clear view/config/route caches once per
+  * deploy version stamp (APP_DEPLOY_VERSION written by deploy.sh).
+  */
+ public function clearStaleCachesOncePerDeploy(): void {
+  try {
+   $version = (string) config('app.deploy_version', 'dev');
+   $stamp = storage_path('framework/.deploy-version');
+   if (is_file($stamp) && trim((string) @file_get_contents($stamp)) === $version) return;
+   foreach (['view:clear','config:clear','route:clear'] as $cmd) {
+    try { Artisan::call($cmd); } catch (\Throwable) {}
+   }
+   @file_put_contents($stamp, $version);
+  } catch (\Throwable) {}
+ }
+ /** Session cookie must cover the APP_URL subpath (e.g. /admin) so the
+  *  frontend homepage and admin share one login. */
+ public static function sessionPathForAppUrl(?string $appUrl): string {
+  $path = $appUrl ? parse_url($appUrl, PHP_URL_PATH) : null;
+  return ($path && $path !== '/') ? rtrim($path, '/') : '/';
  }
  /**
   * Shared hosting has no terminal and a deploy extract may not overwrite
