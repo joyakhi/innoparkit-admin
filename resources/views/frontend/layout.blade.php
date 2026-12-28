@@ -14,9 +14,9 @@
 {!! \App\Models\Setting::get('custom_code_header','') !!}
 <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
  <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2 sm:gap-6">
-  <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0 min-w-0">
-   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="InnoPark IT" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
-   <span class="font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap">InnoPark <span class="text-sky-700 dark:text-sky-400">IT</span></span>
+  <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0" style="display:flex;align-items:center;gap:10px;flex:none;overflow:visible">
+   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="InnoPark IT" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0" style="width:34px;height:34px;flex:none;display:block">
+   <span class="font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap" style="white-space:nowrap;padding-left:2px;overflow:visible">InnoPark <span class="text-sky-700 dark:text-sky-400">IT</span></span>
   </a>
   <nav class="hidden md:flex items-center gap-1 text-sm font-medium ml-4">
    @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
@@ -44,8 +44,8 @@
 <footer class="bg-slate-950 text-slate-300 mt-16">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-4">
   <div>
-   <div class="flex items-center gap-2.5 mb-3"><img src="{{ asset('images/logo.svg') }}" alt="InnoPark IT" class="w-9 h-9 rounded-xl">
-   <span class="font-extrabold text-lg text-white">InnoPark <span class="text-sky-400">IT</span></span></div>
+   <div class="flex items-center gap-2.5 mb-3" style="display:flex;align-items:center;gap:10px"><img src="{{ asset('images/logo.svg') }}" alt="InnoPark IT" class="w-9 h-9 rounded-xl" style="width:36px;height:36px;flex:none;display:block">
+   <span class="font-extrabold text-lg text-white" style="white-space:nowrap;padding-left:2px">InnoPark <span class="text-sky-400">IT</span></span></div>
    <p class="text-sm text-slate-400">{{ \App\Models\Setting::get('footer_about','Transforming your digital dreams into reality since 2023.') }}</p>
    @php $socials = collect(['Facebook'=>'social_facebook','X'=>'social_x','Instagram'=>'social_instagram','LinkedIn'=>'social_linkedin','YouTube'=>'social_youtube','Pinterest'=>'social_pinterest','Telegram'=>'social_telegram','WhatsApp'=>'social_whatsapp','Reddit'=>'social_reddit','Discord'=>'social_discord','TikTok'=>'social_tiktok','GitHub'=>'social_github'])->map(fn($k)=>\App\Models\Setting::get($k))->filter(); @endphp
    @if($socials->isNotEmpty())<div class="flex flex-wrap gap-2 mt-4">@foreach($socials as $label=>$url)<a href="{{ $url }}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 hover:bg-sky-600 text-slate-200">{{ $label }}</a>@endforeach</div>@endif

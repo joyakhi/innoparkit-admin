@@ -11,10 +11,10 @@
     <a href="{{ route('contact') }}" class="btn btn-primary !px-6 !py-3">Start Your Project</a>
     <a href="{{ route('services') }}" class="btn !px-6 !py-3 bg-white/10 text-white hover:bg-white/20">Explore Services</a>
    </div>
-   <div class="mt-10 flex gap-8 text-sm">
-    <div><p class="text-2xl font-extrabold text-white">2023</p><p class="text-slate-400">Founded</p></div>
-    <div><p class="text-2xl font-extrabold text-white">2–10</p><p class="text-slate-400">Team members</p></div>
-    <div><p class="text-2xl font-extrabold text-white">9+</p><p class="text-slate-400">Service areas</p></div>
+   <div class="mt-10 grid grid-cols-3 gap-4 sm:gap-8 text-sm max-w-md" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:28rem;margin-top:2.5rem">
+    <div class="text-center sm:text-left" style="text-align:center;padding:0 4px"><p class="text-2xl font-extrabold text-white" style="margin:0">2023</p><p class="text-slate-400" style="display:block;margin:4px 0 0">Founded</p></div>
+    <div class="text-center sm:text-left" style="text-align:center;padding:0 4px"><p class="text-2xl font-extrabold text-white" style="margin:0">2–10</p><p class="text-slate-400" style="display:block;margin:4px 0 0">Team members</p></div>
+    <div class="text-center sm:text-left" style="text-align:center;padding:0 4px"><p class="text-2xl font-extrabold text-white" style="margin:0">9+</p><p class="text-slate-400" style="display:block;margin:4px 0 0">Service areas</p></div>
    </div>
   </div>
   <div class="grid grid-cols-2 gap-4">
