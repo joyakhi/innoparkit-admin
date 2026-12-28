@@ -6,11 +6,11 @@
   <h1>Our Services</h1>
   <p class="ip-page-sub">Everything your business needs to look great and work smarter online.</p></div>
  <div class="ip-pgrid">
-  @foreach($services as [$name,$desc,$icon])
+  @foreach($services as $svc)
   <div class="ip-pcard ip-svc-row">
-   <span class="ip-svc-ico"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg></span>
-   <div><h2>{{ $name }}</h2><p>{{ $desc }}</p></div>
-   <a href="{{ route('contact',['subject'=>$name]) }}" class="ip-btn2 ip-btn2-p">Get a Quote</a>
+   <span class="ip-svc-ico"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $svc->iconPath() }}"/></svg></span>
+   <div><h2>{{ $svc->title }}</h2><p>{{ $svc->description }}</p></div>
+   <a href="{{ route('contact',['subject'=>$svc->title]) }}" class="ip-btn2 ip-btn2-p">Get a Quote</a>
   </div>
   @endforeach
  </div>

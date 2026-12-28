@@ -12,7 +12,7 @@
    </select></div>
  </div>
  @if($selected)
- <p class="text-sm text-slate-600 dark:text-slate-400">For each banner choose <strong>one</strong> option: <strong>Option A</strong> — paste Ad Code, <em>or</em> <strong>Option B</strong> — Ad URL + image (cropped to the Ad Size below). You never need both.</p>
+ <p class="text-sm text-slate-600 dark:text-slate-400">For each banner choose <strong>one</strong> option only: <strong>Option A</strong> — paste Ad Code, <em>or</em> <strong>Option B</strong> — Ad URL + image. Saving one option automatically clears the other. Choose <strong>None</strong> to show no ad.</p>
  <form method="POST" novalidate enctype="multipart/form-data" action="{{ route('admin.ad-spaces.update',$selected) }}" class="space-y-6">
   @csrf @method('PUT')
   @foreach([['desktop','Desktop Banner (displayed on screens larger than 992px)'],['mobile','Mobile Banner (displayed on screens smaller than 992px)']] as [$device,$heading])
@@ -26,13 +26,16 @@
      <input type="number" name="{{ $device }}_height" value="{{ old($device.'_height',$selected->{$device.'_height'}) }}" class="input" placeholder="Height" data-ad-height>
     </div>
    </div>
-   <div class="rounded-xl border-2 border-sky-200 dark:border-sky-900 p-4 space-y-2">
-    <p class="font-bold text-sm">Option A — Paste Ad Code</p>
+   @php $mode = trim((string)$selected->{$device.'_code'})!=='' ? 'code' : ($selected->{$device.'_image'} ? 'image' : 'none'); @endphp
+   <div class="adm-mode" data-mode-box="code">
+    <label class="adm-mode-head"><input type="radio" name="{{ $device }}_mode" value="code" data-mode-radio @checked($mode==='code')>
+     Option A — Only Ad Code <span class="badge">image + URL will be cleared</span></label>
     <label class="label" for="{{ $device }}_code">Ad Code</label>
     <textarea id="{{ $device }}_code" name="{{ $device }}_code" rows="5" class="input font-mono text-xs" placeholder="Paste ad script / HTML code here — no URL or image needed">{{ old($device.'_code',$selected->{$device.'_code'}) }}</textarea>
    </div>
-   <div class="rounded-xl border-2 border-emerald-200 dark:border-emerald-900 p-4 space-y-3">
-    <p class="font-bold text-sm">Option B — Ad URL + Image <span class="font-normal text-slate-500">(Create Ad Code — no code needed)</span></p>
+   <div class="adm-mode" data-mode-box="image">
+    <label class="adm-mode-head"><input type="radio" name="{{ $device }}_mode" value="image" data-mode-radio @checked($mode==='image')>
+     Option B — Only Image + URL <span class="badge">ad code will be cleared</span></label>
     <div><label class="label" for="{{ $device }}_url">Ad URL</label>
      <input id="{{ $device }}_url" type="text" inputmode="url" name="{{ $device }}_url" value="{{ old($device.'_url',$selected->{$device.'_url'}) }}" class="input" placeholder="https://example.com"></div>
     <div><label class="label" for="{{ $device }}_image">Select Image</label>
@@ -54,10 +57,20 @@
       <p class="text-xs text-center text-slate-500 mt-1" data-ad-preview-note>No image yet — choose an image to preview the exact banner.</p>
      </div>
     </div>
+    @if($selected->{$device.'_image'})
+    <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+     <img src="{{ str_starts_with($selected->{$device.'_image'},'images/') ? asset($selected->{$device.'_image'}) : asset('storage/'.$selected->{$device.'_image'}) }}" alt="Current ad image" style="max-width:220px;max-height:90px;object-fit:contain;border:1px solid var(--adm-line);border-radius:.6rem">
+     <label class="adm-check" style="color:#e11d48"><input type="checkbox" name="{{ $device }}_remove_image" value="1" data-remove-image> Remove image</label>
+    </div>
+    @endif
     <input type="hidden" name="{{ $device }}_crop_x" value="" data-ad-crop-x>
     <input type="hidden" name="{{ $device }}_crop_y" value="" data-ad-crop-y>
     <input type="hidden" name="{{ $device }}_crop_w" value="" data-ad-crop-w>
     <input type="hidden" name="{{ $device }}_crop_h" value="" data-ad-crop-h>
+   </div>
+   <div class="adm-mode" data-mode-box="none">
+    <label class="adm-mode-head"><input type="radio" name="{{ $device }}_mode" value="none" data-mode-radio @checked($mode==='none')>
+     None — show no ad <span class="badge badge-rose">clears code, image &amp; URL</span></label>
    </div>
   </fieldset>
   @endforeach
@@ -76,6 +89,19 @@
 </div>
 <script>
 document.querySelectorAll('[data-ad-banner]').forEach(function(root){
+ var radios=root.querySelectorAll('[data-mode-radio]');
+ function paintMode(){
+  var cur=root.querySelector('[data-mode-radio]:checked');
+  root.querySelectorAll('[data-mode-box]').forEach(function(box){
+   var on=cur&&box.dataset.modeBox===cur.value;
+   box.classList.toggle('on',!!on);box.classList.toggle('off',!on);});
+ }
+ radios.forEach(function(r){r.addEventListener('change',paintMode);});paintMode();
+ var rm=root.querySelector('[data-remove-image]');
+ if(rm)rm.addEventListener('change',function(){
+  var canvas=root.querySelector('[data-ad-canvas]');
+  if(rm.checked&&canvas){canvas.dataset.existing='';var ctx=canvas.getContext('2d');ctx&&ctx.clearRect(0,0,canvas.width,canvas.height);}
+ });
  var file=root.querySelector('[data-ad-file]'),canvas=root.querySelector('[data-ad-canvas]'),
      fit=root.querySelector('[data-ad-fit]'),zoom=root.querySelector('[data-ad-zoom]'),
      wIn=root.querySelector('[data-ad-width]'),hIn=root.querySelector('[data-ad-height]'),

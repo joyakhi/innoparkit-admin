@@ -35,8 +35,8 @@ class PortfolioController extends Controller {
   $data = $request->validate(['title'=>'required|string|max:200',
    'category'=>'required|in:Graphics,Video,Web,App','description'=>'nullable|string|max:1000',
    'url'=>'nullable|url|max:500','sort_order'=>'nullable|integer|min:0',
-   'image'=>'nullable|image|max:5120']);
-  if ($request->hasFile('image')) $data['image'] = $request->file('image')->store('portfolio','public');
+   'image'=>['nullable',new \App\Rules\AnyImage]]);
+  if ($request->hasFile('image')) $data['image'] = \App\Services\ImageUpload::store($request->file('image'),'portfolio');
   else unset($data['image']);
   return $data;
  }

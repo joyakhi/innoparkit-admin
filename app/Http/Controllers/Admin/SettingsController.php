@@ -33,7 +33,7 @@ class SettingsController extends Controller {
    if ($request->hasFile($file)) {
     $old = Setting::get($file);
     if ($old) Storage::disk('public')->delete($old);
-    Setting::set($file, $request->file($file)->store('branding','public'));
+    Setting::set($file, \App\Services\ImageUpload::store($request->file($file),'branding'));
    }
   }
   ActivityLog::record('settings.updated','Updated application settings');

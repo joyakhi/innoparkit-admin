@@ -1,7 +1,9 @@
 <?php
-use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, DashboardController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SeoToolsController, SettingsController, TestimonialController, UserController};
+use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, CommentController, DashboardController, FaqController, GalleryController, HomepageController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SeoToolsController, ServiceController, SettingsController, SliderController, TestimonialController, UserController, WriterApplicationController, NavigationController, PageController, WidgetController, PollController, SystemToolsController, RewardController};
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Frontend\{BlogController, HomeController};
+use App\Http\Controllers\WriterController;
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
 // Public frontend: tech solution company + blog
@@ -14,9 +16,19 @@ Route::post('/newsletter',[HomeController::class,'subscribe'])->name('newsletter
 Route::get('/blog',[BlogController::class,'index'])->name('blog.index');
 Route::get('/blog/category/{category:slug}',[BlogController::class,'category'])->name('blog.category');
 Route::get('/blog/tag/{tag:slug}',[BlogController::class,'tag'])->name('blog.tag');
+Route::get('/rss',[SiteController::class,'rss'])->name('rss');
+Route::get('/news-sitemap.xml',[SiteController::class,'newsSitemap'])->name('news-sitemap');
+Route::get('/page/{page:slug}',[SiteController::class,'page'])->name('page.show');
+Route::post('/poll/{poll}/vote',[SiteController::class,'votePoll'])->name('poll.vote')->middleware('throttle:30,1');
+Route::get('/cron/publish-scheduled',[SiteController::class,'publishScheduled'])->name('cron.publish-scheduled');
 Route::get('/sitemap.xml',[SeoToolsController::class,'serveSitemap'])->name('sitemap');
 Route::get('/cron/update-sitemap',[SeoToolsController::class,'cronSitemap'])->name('cron.sitemap');
+Route::get('/become-a-writer',[WriterController::class,'apply'])->name('writer.apply');
+Route::post('/become-a-writer',[WriterController::class,'storeApplication'])->name('writer.apply.store')->middleware('throttle:5,1');
+Route::get('/blog/author/{user}',[WriterController::class,'author'])->name('blog.author');
 Route::get('/blog/{post:slug}',[BlogController::class,'show'])->name('blog.show');
+Route::post('/blog/{post:slug}/comments',[BlogController::class,'storeComment'])->name('blog.comments.store')->middleware('throttle:5,1');
+Route::post('/blog/{post:slug}/react',[BlogController::class,'react'])->name('blog.react')->middleware('throttle:30,1');
 
 Route::middleware('guest')->group(function () {
  Route::get('/login',[AuthController::class,'showLogin'])->name('login');
@@ -30,7 +42,38 @@ Route::middleware('auth')->group(function () {
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::prefix('admin')->name('admin.')->group(function () {
   Route::get('/',[DashboardController::class,'index'])->name('dashboard');
-  Route::resource('posts',PostController::class)->except('show');
+  Route::resource('posts',PostController::class);
+  Route::post('posts/{post}/approve',[PostController::class,'approve'])->name('posts.approve');
+  Route::get('deleted-posts',[PostController::class,'deleted'])->name('posts.deleted');
+  Route::post('deleted-posts/{id}/restore',[PostController::class,'restore'])->name('posts.restore');
+  Route::delete('deleted-posts/{id}',[PostController::class,'forceDelete'])->name('posts.force-delete');
+  Route::get('bulk-upload',[PostController::class,'bulkForm'])->name('posts.bulk');
+  Route::post('bulk-upload',[PostController::class,'bulkStore'])->name('posts.bulk.store');
+  Route::get('navigation',[NavigationController::class,'index'])->name('navigation.index');
+  Route::post('navigation',[NavigationController::class,'store'])->name('navigation.store');
+  Route::put('navigation',[NavigationController::class,'update'])->name('navigation.update');
+  Route::delete('navigation/{menu}',[NavigationController::class,'destroy'])->name('navigation.destroy');
+  Route::resource('pages',PageController::class)->except('show');
+  Route::get('widgets',[WidgetController::class,'index'])->name('widgets.index');
+  Route::put('widgets',[WidgetController::class,'update'])->name('widgets.update');
+  Route::resource('polls',PollController::class)->except('show');
+  Route::get('rewards',[RewardController::class,'index'])->name('rewards.index');
+  Route::put('rewards/settings',[RewardController::class,'updateSettings'])->name('rewards.settings');
+  Route::post('rewards/payout',[RewardController::class,'payout'])->name('rewards.payout');
+  Route::get('rss-feeds',[SystemToolsController::class,'rss'])->name('rss.index');
+  Route::put('rss-feeds',[SystemToolsController::class,'updateRss'])->name('rss.update');
+  Route::get('google-news',[SystemToolsController::class,'googleNews'])->name('google-news.index');
+  Route::put('google-news',[SystemToolsController::class,'updateGoogleNews'])->name('google-news.update');
+  Route::get('cache-system',[SystemToolsController::class,'cache'])->name('cache.index');
+  Route::post('cache-system/clear',[SystemToolsController::class,'clearCache'])->name('cache.clear');
+  Route::get('storage',[SystemToolsController::class,'storage'])->name('storage.index');
+  Route::get('backup/download',[SystemToolsController::class,'backup'])->name('backup.download');
+  Route::get('writer-applications',[WriterApplicationController::class,'index'])->name('writer-applications.index');
+  Route::get('writer-applications/{application}',[WriterApplicationController::class,'show'])->name('writer-applications.show');
+  Route::post('writer-applications/{application}/approve',[WriterApplicationController::class,'approve'])->name('writer-applications.approve');
+  Route::post('writer-applications/{application}/reject',[WriterApplicationController::class,'reject'])->name('writer-applications.reject');
+  Route::resource('gallery',GalleryController::class)->only(['index','store','destroy']);
+  Route::get('gallery-picker',[GalleryController::class,'picker'])->name('gallery.picker');
   Route::resource('categories',CategoryController::class)->except('show');
   Route::get('ad-spaces',[AdSpaceController::class,'index'])->name('ad-spaces.index');
   Route::put('ad-spaces/adsense',[AdSpaceController::class,'updateAdsense'])->name('ad-spaces.adsense');
@@ -39,6 +82,16 @@ Route::middleware('auth')->group(function () {
   Route::resource('portfolio',PortfolioController::class)->except('show');
   Route::resource('testimonials',TestimonialController::class)->except('show');
   Route::resource('newsletter',NewsletterController::class)->only(['index','destroy']);
+  Route::get('homepage',[HomepageController::class,'index'])->name('homepage.index');
+  Route::put('homepage',[HomepageController::class,'update'])->name('homepage.update');
+  Route::resource('sliders',SliderController::class)->except('show');
+  Route::resource('services',ServiceController::class)->except('show');
+  Route::resource('faqs',FaqController::class)->except('show');
+  Route::get('comments',[CommentController::class,'index'])->name('comments.index');
+  Route::post('comments/{comment}/approve',[CommentController::class,'approve'])->name('comments.approve');
+  Route::post('comments/{comment}/unapprove',[CommentController::class,'unapprove'])->name('comments.unapprove');
+  Route::delete('comments/{comment}',[CommentController::class,'destroy'])->name('comments.destroy');
+  Route::put('comments-settings',[CommentController::class,'settings'])->name('comments.settings');
   Route::resource('users',UserController::class);
   Route::post('users/{user}/toggle',[UserController::class,'toggle'])->name('users.toggle');
   Route::post('users-bulk',[UserController::class,'bulk'])->name('users.bulk');

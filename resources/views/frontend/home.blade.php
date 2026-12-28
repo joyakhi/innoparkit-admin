@@ -201,29 +201,23 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 {{-- ===== Premium hero slider ===== --}}
 <section class="ip-hero" id="ipHero" aria-roledescription="carousel" aria-label="InnoPark IT highlights">
  <div class="ip-slides">
-  @php $slides=[
-   ['Web & App Development','Transforming your <span class="ip-grad">digital dreams</span> into reality','Fast, modern websites and mobile apps built to win customers — designed, developed and supported by one team in Kishoreganj, Bangladesh.','linear-gradient(135deg,#020617,#082f49 55%,#0c2a4d)'],
-   ['Graphics & Video','Designs people <span class="ip-grad">remember</span>, videos people watch','Branding, logos, social media creatives and professional video editing that make your business look world-class.','linear-gradient(135deg,#0b0620,#2e1065 55%,#082f49)'],
-   ['AI Solutions','Practical <span class="ip-grad">AI for your business</span>, built today','AI chatbots, automation and custom AI features that save time, answer customers and grow sales — without the hype.','linear-gradient(135deg,#02141a,#064e3b 55%,#082f49)'],
-   ['E-Commerce & Software','Your store, <span class="ip-grad">selling while you sleep</span>','E-commerce platforms and custom software — HR, education and business systems tailored exactly to how you work.','linear-gradient(135deg,#170a02,#7c2d12 50%,#082f49)'],
-  ]; @endphp
-  @foreach($slides as $i=>[$badge,$title,$text,$bg])
+  @foreach($slides as $i=>$slide)
   <article class="ip-slide {{ $i===0?'active':'' }}" aria-hidden="{{ $i===0?'false':'true' }}">
-   <div class="ip-slide-bg" style="background:{{ $bg }}"></div>
+   <div class="ip-slide-bg" style="background:{{ $slide->gradient() }}"></div>
+   @if($slide->imageUrl())<img src="{{ $slide->imageUrl() }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35">@endif
    <svg class="ip-hero-art" viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle cx="100" cy="100" r="78" stroke="rgba(56,189,248,.5)" stroke-width="1"/><circle cx="100" cy="100" r="55" stroke="rgba(129,140,248,.5)" stroke-width="1"/><circle cx="100" cy="100" r="32" stroke="rgba(52,211,153,.6)" stroke-width="1"/><circle cx="178" cy="100" r="5" fill="#38bdf8"/><circle cx="100" cy="45" r="4" fill="#818cf8"/><circle cx="68" cy="100" r="4" fill="#34d399"/></svg>
    <div class="ip-wrap ip-slide-in">
-    <span class="ip-badge">InnoPark IT · {{ $badge }}</span>
-    @if($i===0)<h1>{!! $title !!}</h1>@else<h2>{!! $title !!}</h2>@endif
-    <p>{{ $text }}</p>
+    @if($slide->badge)<span class="ip-badge">{{ \App\Models\Setting::get('app_name','InnoPark IT') }} · {{ $slide->badge }}</span>@endif
+    @php $headlineHtml = preg_replace('/\{(.+?)\}/','<span class="ip-grad">$1</span>', e($slide->headline)); @endphp
+    @if($i===0)<h1>{!! $headlineHtml !!}</h1>@else<h2>{!! $headlineHtml !!}</h2>@endif
+    @if($slide->description)<p>{{ $slide->description }}</p>@endif
     <div class="ip-cta">
-     <a href="{{ route('contact') }}" class="ip-btn ip-btn-p">Start Your Project →</a>
-     <a href="{{ route('services') }}" class="ip-btn ip-btn-g">Explore Services</a>
+     @if($slide->cta1_text)<a href="{{ $slide->cta1_link ?: route('contact') }}" class="ip-btn ip-btn-p">{{ $slide->cta1_text }}</a>@endif
+     @if($slide->cta2_text)<a href="{{ $slide->cta2_link ?: route('services') }}" class="ip-btn ip-btn-g">{{ $slide->cta2_text }}</a>@endif
     </div>
     @if($i===0)
     <div class="ip-stats">
-     <div class="ip-stat"><b>2023</b><span>Founded</span></div>
-     <div class="ip-stat"><b>2–10</b><span>Team members</span></div>
-     <div class="ip-stat"><b>9+</b><span>Service areas</span></div>
+     @for($n=1;$n<=3;$n++)<div class="ip-stat"><b>{{ $settings['home_stat'.$n.'_value'] ?? '' }}</b><span>{{ $settings['home_stat'.$n.'_label'] ?? '' }}</span></div>@endfor
     </div>
     @endif
    </div>
@@ -237,60 +231,59 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 </section>
 
 {{-- ===== Services ===== --}}
-<section class="ip-sec"><div class="ip-wrap">
- <div class="ip-center ip-reveal"><span class="ip-eyebrow">What We Do</span>
-  <h2 class="ip-h2">Our Services</h2>
-  <p class="ip-sub">From a logo to a full software platform — everything your business needs online, under one roof.</p></div>
+@if($sections['services']['enabled'])<section class="ip-sec"><div class="ip-wrap">
+ <div class="ip-center ip-reveal">@if($sections['services']['eyebrow'])<span class="ip-eyebrow">{{ $sections['services']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['services']['heading'] }}</h2>
+  @if($sections['services']['subheading'])<p class="ip-sub">{{ $sections['services']['subheading'] }}</p>@endif</div>
  <div class="ip-grid ip-grid-3">
-  @foreach($services as [$name,$desc,$icon])
+  @foreach($services as $svc)
   <div class="ip-card ip-reveal">
-   <span class="ip-ico"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg></span>
-   <h3>{{ $name }}</h3><p>{{ $desc }}</p>
+   <span class="ip-ico"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $svc->iconPath() }}"/></svg></span>
+   <h3>{{ $svc->title }}</h3><p>{{ $svc->description }}</p>
    <a href="{{ route('services') }}" class="ip-more">Learn more →</a>
   </div>
   @endforeach
  </div>
-</div></section>
+</div></section>@endif
 
 {{-- ===== About / why us ===== --}}
-<section class="ip-sec ip-soft"><div class="ip-wrap ip-split">
- <div class="ip-reveal"><span class="ip-eyebrow">About Us</span>
-  <h2 class="ip-h2">About InnoPark IT</h2>
-  <p class="ip-sub" style="margin-left:0">Founded in 2023 in Kishoreganj, Dhaka, Bangladesh, InnoPark IT is a small, focused team of designers, developers and editors helping businesses go digital — with honest advice, modern technology and designs people remember.</p>
+@if($sections['about']['enabled'])<section class="ip-sec ip-soft"><div class="ip-wrap ip-split">
+ <div class="ip-reveal">@if($sections['about']['eyebrow'])<span class="ip-eyebrow">{{ $sections['about']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['about']['heading'] }}</h2>
+  <p class="ip-sub" style="margin-left:0">{{ $settings['home_about_text'] ?? '' }}</p>
   <div style="margin-top:1.8rem"><a href="{{ route('about') }}" class="ip-btn ip-btn-p">More About Us</a></div>
  </div>
  <div class="ip-grid ip-grid-2" style="margin-top:0">
-  @foreach([['Creative first','Design-led thinking in every project, from branding to software UI.'],['End-to-end','Design, development, content and support under one roof.'],['Honest pricing','Clear quotes, no hidden costs, made for growing businesses.'],['Ongoing support','We stay with you after launch — updates, fixes and growth.']] as [$t,$d])
-  <div class="ip-card ip-reveal"><h3>{{ $t }}</h3><p>{{ $d }}</p></div>
-  @endforeach
+  @for($n=1;$n<=4;$n++)
+  @if(!empty($settings['home_about_card'.$n.'_title']))
+  <div class="ip-card ip-reveal"><h3>{{ $settings['home_about_card'.$n.'_title'] }}</h3><p>{{ $settings['home_about_card'.$n.'_text'] ?? '' }}</p></div>
+  @endif
+  @endfor
  </div>
-</div></section>
+</div></section>@endif
 
 {{-- ===== AI services ===== --}}
-<section class="ip-sec ip-dark"><div class="ip-wrap">
- <div class="ip-center ip-reveal"><span class="ip-eyebrow">AI Services</span>
-  <h2 class="ip-h2">AI Solutions for Your Business</h2>
-  <p class="ip-sub">Practical AI that saves time and wins customers — built and supported by our team.</p></div>
+@if($sections['ai']['enabled'])<section class="ip-sec ip-dark"><div class="ip-wrap">
+ <div class="ip-center ip-reveal">@if($sections['ai']['eyebrow'])<span class="ip-eyebrow">{{ $sections['ai']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['ai']['heading'] }}</h2>
+  @if($sections['ai']['subheading'])<p class="ip-sub">{{ $sections['ai']['subheading'] }}</p>@endif</div>
  <div class="ip-grid ip-grid-4">
-  @foreach([['AI Chatbot Development','Customer-support and sales chatbots for your website, Facebook page and WhatsApp.'],
-   ['AI Automation','Automate replies, reports, data entry and repetitive workflows.'],
-   ['AI Customization','Custom AI features trained around your products, documents and processes.'],
-   ['AI Video & Graphics','AI-assisted video editing, product photos and ad creatives at speed.']] as [$t,$d])
-  <div class="ip-glass ip-reveal"><h3>{{ $t }}</h3><p>{{ $d }}</p>
-   <a href="{{ route('contact',['subject'=>'AI Services: '.$t]) }}">Ask about this →</a></div>
-  @endforeach
+  @for($n=1;$n<=4;$n++)
+  @if(!empty($settings['home_ai_card'.$n.'_title']))
+  <div class="ip-glass ip-reveal"><h3>{{ $settings['home_ai_card'.$n.'_title'] }}</h3><p>{{ $settings['home_ai_card'.$n.'_text'] ?? '' }}</p>
+   <a href="{{ route('contact',['subject'=>'AI Services: '.$settings['home_ai_card'.$n.'_title']]) }}">Ask about this →</a></div>
+  @endif
+  @endfor
  </div>
-</div></section>
+</div></section>@endif
 
 {{-- ===== Quote calculator + counters ===== --}}
-<section class="ip-sec" id="quote"><div class="ip-wrap ip-split" style="align-items:start">
- <div class="ip-reveal"><span class="ip-eyebrow">Instant Quote</span>
-  <h2 class="ip-h2">Instant Quote Calculator</h2>
-  <p class="ip-sub" style="margin-left:0">Pick a service and options to see an estimated price range. Final quote depends on your exact requirements.</p>
+@if($sections['quote']['enabled'])<section class="ip-sec" id="quote"><div class="ip-wrap ip-split" style="align-items:start">
+ <div class="ip-reveal">@if($sections['quote']['eyebrow'])<span class="ip-eyebrow">{{ $sections['quote']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['quote']['heading'] }}</h2>
+  @if($sections['quote']['subheading'])<p class="ip-sub" style="margin-left:0">{{ $sections['quote']['subheading'] }}</p>@endif
   <div class="ip-counts">
-   <div class="ip-count"><b><span data-count="3">0</span>+</b><span>Years since 2023</span></div>
-   <div class="ip-count"><b><span data-count="50">0</span>+</b><span>Projects delivered</span></div>
-   <div class="ip-count"><b><span data-count="9">0</span>+</b><span>Service areas</span></div>
+   @for($n=1;$n<=3;$n++)<div class="ip-count"><b><span data-count="{{ (int)($settings['home_counter'.$n.'_value'] ?? 0) }}">0</span>+</b><span>{{ $settings['home_counter'.$n.'_label'] ?? '' }}</span></div>@endfor
   </div>
  </div>
  <div class="ip-card ip-reveal">
@@ -315,14 +308,14 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
    <b id="quoteResult">—</b></div>
   <a id="quoteCta" href="{{ route('contact') }}" class="ip-btn ip-btn-p" style="width:100%;justify-content:center;box-sizing:border-box">Get Exact Quote</a>
  </div>
-</div></section>
+</div></section>@endif
 
-@if($portfolio->isNotEmpty())
+@if($sections['portfolio']['enabled'] && $portfolio->isNotEmpty())
 {{-- ===== Portfolio ===== --}}
 <section class="ip-sec ip-soft"><div class="ip-wrap">
- <div class="ip-center ip-reveal"><span class="ip-eyebrow">Portfolio</span>
-  <h2 class="ip-h2">Our Portfolio</h2>
-  <p class="ip-sub">Recent work across graphics, video, web and apps.</p></div>
+ <div class="ip-center ip-reveal">@if($sections['portfolio']['eyebrow'])<span class="ip-eyebrow">{{ $sections['portfolio']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['portfolio']['heading'] }}</h2>
+  @if($sections['portfolio']['subheading'])<p class="ip-sub">{{ $sections['portfolio']['subheading'] }}</p>@endif</div>
  <div class="ip-filters">
   @foreach(['All','Graphics','Video','Web','App'] as $f)
   <button type="button" data-filter="{{ $f }}" class="ip-filter portfolio-filter {{ $f==='All'?'active':'' }}">{{ $f }}</button>
@@ -340,12 +333,12 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 </div></section>
 @endif
 
-@if($latest->isNotEmpty())
+@if($sections['blog']['enabled'] && $latest->isNotEmpty())
 {{-- ===== Blog ===== --}}
 <section class="ip-sec"><div class="ip-wrap">
  <div class="ip-reveal" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between">
-  <div><span class="ip-eyebrow">Blog</span><h2 class="ip-h2">Latest from the Blog</h2>
-  <p class="ip-sub" style="margin-left:0">Tech news, reviews and guides from the InnoPark IT team.</p></div>
+  <div>@if($sections['blog']['eyebrow'])<span class="ip-eyebrow">{{ $sections['blog']['eyebrow'] }}</span>@endif<h2 class="ip-h2">{{ $sections['blog']['heading'] }}</h2>
+  @if($sections['blog']['subheading'])<p class="ip-sub" style="margin-left:0">{{ $sections['blog']['subheading'] }}</p>@endif</div>
   <a href="{{ route('blog.index') }}" class="ip-btn ip-btn-o">View All Posts</a>
  </div>
  <div class="ip-grid ip-grid-3">
@@ -365,23 +358,23 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 @endif
 
 {{-- ===== CTA band ===== --}}
-<section class="ip-sec" style="padding-top:0"><div class="ip-wrap">
+@if($sections['cta']['enabled'])<section class="ip-sec" style="padding-top:0"><div class="ip-wrap">
  <div class="ip-cta-band ip-reveal">
-  <h2>Have a project in mind?</h2>
-  <p>Tell us about it — we usually reply within one business day.</p>
+  <h2>{{ $sections['cta']['heading'] }}</h2>
+  @if($sections['cta']['subheading'])<p>{{ $sections['cta']['subheading'] }}</p>@endif
   <div class="ip-cta" style="justify-content:center">
    <a href="{{ route('contact') }}" class="ip-btn" style="background:#fff;color:#0369a1">Contact Us</a>
    <a href="mailto:info@innoparkit.com" class="ip-btn ip-btn-g">info@innoparkit.com</a>
    <a href="tel:+8801712916848" class="ip-btn ip-btn-g">+8801712-916848</a>
   </div>
  </div>
-</div></section>
+</div></section>@endif
 
-@if($testimonials->isNotEmpty())
+@if($sections['testimonials']['enabled'] && $testimonials->isNotEmpty())
 {{-- ===== Testimonials ===== --}}
 <section class="ip-sec" style="padding-top:0"><div class="ip-wrap">
- <div class="ip-center ip-reveal"><span class="ip-eyebrow">Testimonials</span>
-  <h2 class="ip-h2">What Clients Say</h2></div>
+ <div class="ip-center ip-reveal">@if($sections['testimonials']['eyebrow'])<span class="ip-eyebrow">{{ $sections['testimonials']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['testimonials']['heading'] }}</h2></div>
  <div class="ip-grid ip-grid-3">
   @foreach($testimonials as $t)
   <figure class="ip-card ip-reveal" style="margin:0">
@@ -395,21 +388,20 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 @endif
 
 {{-- ===== FAQ + newsletter ===== --}}
-<section class="ip-sec" style="padding-top:0"><div class="ip-wrap">
- <div class="ip-center ip-reveal"><span class="ip-eyebrow">FAQ</span>
-  <h2 class="ip-h2">Frequently Asked Questions</h2></div>
+@if($sections['faq']['enabled'] || $sections['newsletter']['enabled'])<section class="ip-sec" style="padding-top:0"><div class="ip-wrap">
+ @if($sections['faq']['enabled'])
+ <div class="ip-center ip-reveal">@if($sections['faq']['eyebrow'])<span class="ip-eyebrow">{{ $sections['faq']['eyebrow'] }}</span>@endif
+  <h2 class="ip-h2">{{ $sections['faq']['heading'] }}</h2></div>
  <div class="ip-faq">
-  @foreach([['How much does a website cost?','It depends on pages and features. Use the Instant Quote calculator above for a range, then contact us for an exact quote — no hidden costs.'],
-   ['How long does a project take?','A logo or social media pack takes days, a business website 1–3 weeks, and custom software or apps are planned in milestones with you.'],
-   ['Do you work with clients outside Bangladesh?','Yes — we work remotely with clients in the US, UK, Australia, Canada and beyond, with clear English communication.'],
-   ['Can you add AI features to my existing site?','Yes. We build AI chatbots, automation and custom AI features that integrate with your current website or workflow.'],
-   ['What support do you offer after launch?','Updates, fixes and growth support packages are available for every project we deliver.']] as [$q,$a])
-  <details class="ip-reveal"><summary>{{ $q }}<span style="color:#0284c7">+</span></summary><p>{{ $a }}</p></details>
+  @foreach($faqs as $faq)
+  <details class="ip-reveal"><summary>{{ $faq->question }}<span style="color:#0284c7">+</span></summary><p>{{ $faq->answer }}</p></details>
   @endforeach
  </div>
+ @endif
+ @if($sections['newsletter']['enabled'])
  <div class="ip-news ip-reveal">
-  <h3 style="font-size:1.35rem;font-weight:800;margin:0;color:var(--ink)">Join Our Newsletter</h3>
-  <p style="color:var(--mut);margin:.6rem 0 0">Tech tips, offers and new blog posts — once in a while, no spam.</p>
+  <h3 style="font-size:1.35rem;font-weight:800;margin:0;color:var(--ink)">{{ $sections['newsletter']['heading'] }}</h3>
+  @if($sections['newsletter']['subheading'])<p style="color:var(--mut);margin:.6rem 0 0">{{ $sections['newsletter']['subheading'] }}</p>@endif
   @if(session('success'))<p style="color:#059669;font-weight:700;margin-top:.8rem">{{ session('success') }}</p>@endif
   <form method="POST" action="{{ route('newsletter.subscribe') }}">
    @csrf
@@ -417,7 +409,8 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
    <button class="ip-btn ip-btn-p" style="justify-content:center">Subscribe</button>
   </form>
  </div>
-</div></section>
+ @endif
+</div></section>@endif
 </div>
 <script>
 (function(){
@@ -486,4 +479,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  });
 })();
 </script>
+<section style="max-width:1240px;margin:0 auto;padding:0 1rem 2.5rem">
+ <div style="max-width:560px">@include('frontend.poll',['pollWhere'=>'homepage'])</div>
+</section>
 @endsection

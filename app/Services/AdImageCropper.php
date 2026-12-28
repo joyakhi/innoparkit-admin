@@ -31,8 +31,9 @@ class AdImageCropper
         $raw = file_get_contents($file->getRealPath());
         $src = $raw !== false ? @imagecreatefromstring($raw) : false;
         if ($src === false) {
-            // Not decodable by GD (e.g. SVG): store untouched.
-            return $file->store('ads', 'public');
+            // Not decodable by GD (svg/avif/heic/tiff): store original via
+            // ImageUpload (any image type accepted, gallery-registered).
+            return ImageUpload::store($file, 'ads');
         }
 
         $sw = imagesx($src);
@@ -82,6 +83,8 @@ class AdImageCropper
 
         $path = 'ads/'.Str::random(24).'.'.$ext;
         Storage::disk('public')->put($path, $binary);
+        try { \App\Models\Media::firstOrCreate(['path'=>$path],
+            ['name'=>$file->getClientOriginalName(),'mime'=>$mime,'size'=>strlen($binary)]); } catch (\Throwable) {}
 
         return $path;
     }

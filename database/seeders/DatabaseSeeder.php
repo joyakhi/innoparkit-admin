@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\{Permission, Role};
 use Spatie\Permission\PermissionRegistrar;
 class DatabaseSeeder extends Seeder {
- public static array $modules = ['dashboard','users','roles','permissions','settings','profile','reports','activity-logs','posts','categories','ads','messages','portfolio','testimonials','newsletter','seo'];
+ public static array $modules = ['dashboard','users','roles','permissions','settings','profile','reports','activity-logs','posts','categories','ads','messages','portfolio','testimonials','newsletter','seo','homepage','comments','gallery','writer','writers'];
  public static array $actions = ['view','create','edit','delete','manage'];
  public function run(): void {
   app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -19,7 +19,9 @@ class DatabaseSeeder extends Seeder {
   $admin = Role::firstOrCreate(['name'=>'Admin']);
   $admin->syncPermissions($all->reject(fn($p)=>str_starts_with($p->name,'permissions.'))); // Admin: all except permission management
   $editor = Role::firstOrCreate(['name'=>'Editor']);
-  $editor->syncPermissions(['dashboard.view','users.view','profile.view','profile.edit','reports.view','activity-logs.view','posts.view','posts.create','posts.edit','posts.delete','categories.view','messages.view']);
+  $editor->syncPermissions(['dashboard.view','users.view','profile.view','profile.edit','reports.view','activity-logs.view','posts.view','posts.create','posts.edit','posts.delete','categories.view','messages.view','homepage.view','homepage.create','homepage.edit','comments.view','comments.edit','gallery.view','gallery.create','gallery.edit']);
+  $writer = Role::firstOrCreate(['name'=>'Writer']);
+  $writer->syncPermissions(['dashboard.view','profile.view','profile.edit','posts.view','posts.create','posts.edit','posts.delete','categories.view','gallery.view','gallery.create','writer.view','writer.create','writer.edit']);
   $viewer = Role::firstOrCreate(['name'=>'Viewer']);
   $viewer->syncPermissions(['dashboard.view','profile.view']);
   $sa = User::updateOrCreate(['email'=>env('SUPER_ADMIN_EMAIL','admin@innoparkit.com')],[
@@ -52,6 +54,7 @@ class DatabaseSeeder extends Seeder {
    'facebook_comments_enabled'=>'0','facebook_app_id'=>'','cookies_warning_enabled'=>'0',
    'cookies_text'=>'We use cookies to improve your experience on our site.','cookies_button_text'=>'Accept','cookies_button_url'=>''] as $k=>$v)
    if (Setting::get($k) === null) Setting::set($k,$v);
+  \App\Support\HomepageDefaults::ensureSeeded();
   $this->seedBlog($sa);
   $this->seedAdSpaces();
   $this->seedPortfolioTestimonials();
@@ -100,7 +103,7 @@ class DatabaseSeeder extends Seeder {
     'subcategory_id'=>$sub ? $cats[$sub]->id : null,
     'author_id'=>($authors[$email] ?? $sa)->id,
     'featured_image'=>$img,'image_description'=>$imgDesc,'keywords'=>$keywords,
-    'status'=>'published','pageviews'=>(int)$views,'published_at'=>now()->subDays($i+1)]);
+    'status'=>'published','pageviews'=>0,'published_at'=>now()->subDays($i+1)]);
    foreach (array_slice(array_map('trim',explode(',',$keywords)),0,3) as $tagName)
     $post->tags()->attach(Tag::firstOrCreate(['slug'=>Str::slug($tagName)],['name'=>$tagName])->id);
   }

@@ -213,9 +213,17 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    <span class="ip-brand-name">InnoPark <span>IT</span></span>
   </a>
   <nav class="ip-nav">
-   @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
-   <a href="{{ route($r) }}" class="{{ request()->routeIs($r) || ($r==='blog.index' && request()->routeIs('blog.*')) ? 'ip-active' : '' }}">{{ $l }}</a>
-   @endforeach
+   @php $mainMenu = \App\Models\Menu::items('main'); @endphp
+   @if($mainMenu->isNotEmpty())
+    @foreach($mainMenu as $mi)
+    <a href="{{ str_starts_with($mi->url,'http') ? $mi->url : url($mi->url) }}"
+     class="{{ request()->path()===trim($mi->url,'/') || ($mi->url==='/blog' && request()->routeIs('blog.*')) || ($mi->url==='/' && request()->routeIs('home')) ? 'ip-active' : '' }}">{{ $mi->label }}</a>
+    @endforeach
+   @else
+    @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
+    <a href="{{ route($r) }}" class="{{ request()->routeIs($r) || ($r==='blog.index' && request()->routeIs('blog.*')) ? 'ip-active' : '' }}">{{ $l }}</a>
+    @endforeach
+   @endif
   </nav>
   <div class="ip-header-right">
    <button class="ip-icon-btn" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')" aria-label="Toggle dark mode">
@@ -227,9 +235,13 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
   </div>
  </div>
  <nav id="mobileMenu" class="ip-mobile-menu">
-  @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
-  <a href="{{ route($r) }}">{{ $l }}</a>
-  @endforeach
+  @if($mainMenu->isNotEmpty())
+   @foreach($mainMenu as $mi)<a href="{{ str_starts_with($mi->url,'http') ? $mi->url : url($mi->url) }}">{{ $mi->label }}</a>@endforeach
+  @else
+   @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
+   <a href="{{ route($r) }}">{{ $l }}</a>
+   @endforeach
+  @endif
   <a href="{{ route('login') }}">Admin Login</a>
   <a href="{{ route('contact') }}" class="ip-quote">Get a Quote</a>
  </nav>
@@ -255,7 +267,10 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    <ul><li><a href="{{ route('home') }}">Home</a></li><li><a href="{{ route('services') }}">Services</a></li><li><a href="{{ route('about') }}">About Us</a></li>
    <li><a href="{{ route('blog.index') }}">Blog</a></li>
    <li><a href="{{ route('contact') }}">Contact</a></li>
-   <li><a href="{{ route('login') }}">Admin Login</a></li></ul></div>
+   <li><a href="{{ route('login') }}">Admin Login</a></li>
+   @php try { $footerPages=\App\Models\Page::where('is_published',true)->where('show_in_footer',true)->orderBy('sort_order')->get(); } catch (\Throwable) { $footerPages=collect(); } @endphp
+   @foreach($footerPages as $fp)<li><a href="{{ route('page.show',$fp->slug) }}">{{ $fp->title }}</a></li>@endforeach
+   </ul></div>
   <div><h4>Contact</h4>
    @if(\App\Models\Setting::get('show_contact_in_footer','1') === '1')
    <ul>

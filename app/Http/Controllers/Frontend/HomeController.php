@@ -1,9 +1,12 @@
 <?php
 namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
-use App\Models\{ContactMessage, NewsletterSubscriber, PortfolioItem, Post, Testimonial};
+use App\Models\{ContactMessage, Faq, NewsletterSubscriber, PortfolioItem, Post, Service, Setting, Slider, Testimonial};
+use App\Support\HomepageDefaults;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 class HomeController extends Controller {
+ /** Legacy fallback (services page + tests) — DB services take over when seeded. */
  public static array $services = [
   ['Graphics Design','UI design, branding, logo, social media creatives and packaging that make your brand unforgettable.','M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'],
   ['Video Editing','Professional video editing for YouTube, social media, ads and corporate films.','M23 7l-7 5 7 5V7zM14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z'],
@@ -15,14 +18,41 @@ class HomeController extends Controller {
   ['AI Customization','AI chatbots, automation and custom AI features integrated into your product or workflow.','M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8'],
   ['IT Consulting','Honest technology advice, architecture planning and digital transformation guidance.','M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z'],
  ];
+ private function dbServices() {
+  if (Schema::hasTable('services')) {
+   $rows = Service::where('is_active',true)->orderBy('sort_order')->get();
+   if ($rows->isNotEmpty()) return $rows;
+  }
+  return collect(self::$services)->map(fn($s,$i)=>new Service([
+   'title'=>$s[0],'description'=>$s[1],'icon'=>array_keys(Service::$icons)[$i] ?? 'code','sort_order'=>$i]));
+ }
  public function home() {
-  $latest = Post::published()->with(['category','author'])->latest('published_at')->take(6)->get();
+  HomepageDefaults::ensureSeeded();
+  $slides = Schema::hasTable('sliders')
+   ? Slider::where('is_active',true)->orderBy('sort_order')->get() : collect();
+  if ($slides->isEmpty()) $slides = collect(HomepageDefaults::slides())->map(fn($s,$i)=>new Slider($s+[
+   'cta1_text'=>'Start Your Project →','cta1_link'=>'/contact','cta2_text'=>'Explore Services','cta2_link'=>'/services','sort_order'=>$i]));
+  $faqs = Schema::hasTable('faqs') ? Faq::where('is_active',true)->orderBy('sort_order')->get() : collect();
+  if ($faqs->isEmpty()) $faqs = collect(HomepageDefaults::faqs())->map(fn($f)=>new Faq(['question'=>$f[0],'answer'=>$f[1]]));
+  $sections = [];
+  foreach (array_keys(HomepageDefaults::$sections) as $k) $sections[$k] = HomepageDefaults::section($k);
+  $latest = collect();
+  try {
+   if (\Illuminate\Support\Facades\Schema::hasColumn('posts','is_featured'))
+    $latest = Post::published()->where('is_featured',true)
+     ->with(['category','subcategory','author'])->latest('published_at')->take(6)->get();
+  } catch (\Throwable) {}
+  if ($latest->count() < 6) $latest = $latest->concat(
+   Post::published()->whereNotIn('id',$latest->pluck('id'))
+    ->with(['category','subcategory','author'])->latest('published_at')
+    ->take(6-$latest->count())->get());
   $portfolio = PortfolioItem::orderBy('sort_order')->get();
   $testimonials = Testimonial::orderBy('sort_order')->get();
-  return view('frontend.home',['services'=>self::$services,'latest'=>$latest,
-   'portfolio'=>$portfolio,'testimonials'=>$testimonials]);
+  return view('frontend.home',['services'=>$this->dbServices(),'slides'=>$slides,'faqs'=>$faqs,
+   'sections'=>$sections,'latest'=>$latest,'portfolio'=>$portfolio,'testimonials'=>$testimonials,
+   'settings'=>Setting::allKeyed()]);
  }
- public function services() { return view('frontend.services',['services'=>self::$services]); }
+ public function services() { return view('frontend.services',['services'=>$this->dbServices()]); }
  public function about() { return view('frontend.about'); }
  public function contact(Request $request) {
   return view('frontend.contact',['prefillSubject'=>$request->query('subject',''),

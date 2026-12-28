@@ -1,7 +1,8 @@
 <?php
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
-use App\Models\{ActivityLog, User};
+use App\Models\{ActivityLog, Comment, ContactMessage, Post, Slider, User};
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\{Permission, Role};
 class DashboardController extends Controller {
@@ -17,6 +18,15 @@ class DashboardController extends Controller {
    'activities'=>ActivityLog::with('user')->latest()->take(8)->get(),
    'chart'=>$chart,'maxChart'=>max(1,$chart->max('total')),
    'roleCounts'=>Role::withCount('users')->get(),
+   'totalPosts'=>Schema::hasTable('posts')?Post::count():0,
+   'pendingComments'=>Schema::hasTable('comments')?Comment::where('status','pending')->count():0,
+   'totalMessages'=>Schema::hasTable('contact_messages')?ContactMessage::count():0,
+   'activeSlides'=>Schema::hasTable('sliders')?Slider::where('is_active',true)->count():0,
+   'viewsToday'=>\App\Models\PageView::countSince(now()->toDateString()),
+   'viewsWeek'=>\App\Models\PageView::countSince(now()->subDays(6)->toDateString()),
+   'viewsTotal'=>Schema::hasTable('posts')?(int)Post::sum('pageviews'):0,
+   'topPosts'=>Schema::hasTable('posts')
+     ? Post::published()->orderByDesc('pageviews')->take(5)->get() : collect(),
   ]);
  }
 }

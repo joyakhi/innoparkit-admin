@@ -6,9 +6,9 @@ class SettingsRequest extends FormRequest {
  public function rules(): array { return [
   'app_name'=>['required','string','max:255'],'app_description'=>['nullable','string','max:1000'],
   'contact_email'=>['nullable','email'],'website_url'=>['nullable','url'],
-  'logo'=>['nullable','image','mimes:png,jpg,jpeg,svg,webp','max:2048'],
-  'footer_logo'=>['nullable','image','mimes:png,jpg,jpeg,svg,webp','max:2048'],
-  'favicon'=>['nullable','image','mimes:png,ico,svg','max:512'],
+  'logo'=>['nullable',new \App\Rules\AnyImage],
+  'footer_logo'=>['nullable',new \App\Rules\AnyImage],
+  'favicon'=>['nullable',new \App\Rules\AnyImage],
   'custom_code_before_head'=>['nullable','string'],'custom_code_header'=>['nullable','string'],'custom_code_footer'=>['nullable','string'],
   'timezone'=>['nullable','string','max:64'],'footer_about'=>['nullable','string','max:1000'],
   'copyright'=>['nullable','string','max:255'],'maintenance_mode'=>['nullable','boolean'],

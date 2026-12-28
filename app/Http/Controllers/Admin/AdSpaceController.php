@@ -4,6 +4,7 @@ use App\Http\Controllers\Controller;
 use App\Models\{ActivityLog, AdSpace, Setting};
 use App\Services\AdImageCropper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 class AdSpaceController extends Controller {
  public function index(Request $request) {
   abort_unless(auth()->user()->can('ads.view'),403);
@@ -29,8 +30,10 @@ class AdSpaceController extends Controller {
    'mobile_width'=>'nullable|integer|min:0|max:2000','mobile_height'=>'nullable|integer|min:0|max:2000',
    'desktop_code'=>'nullable|string','mobile_code'=>'nullable|string',
    'desktop_url'=>'nullable|url|max:500','mobile_url'=>'nullable|url|max:500',
-   'desktop_image'=>'nullable|image|max:5120','mobile_image'=>'nullable|image|max:5120',
+   'desktop_image'=>['nullable',new \App\Rules\AnyImage],'mobile_image'=>['nullable',new \App\Rules\AnyImage],
    'desktop_fit'=>'nullable|in:crop,contain','mobile_fit'=>'nullable|in:crop,contain',
+   'desktop_mode'=>'nullable|in:code,image,none','mobile_mode'=>'nullable|in:code,image,none',
+   'desktop_remove_image'=>'nullable|boolean','mobile_remove_image'=>'nullable|boolean',
    'desktop_crop_x'=>'nullable|numeric|min:0|max:1','desktop_crop_y'=>'nullable|numeric|min:0|max:1',
    'desktop_crop_w'=>'nullable|numeric|min:0|max:1','desktop_crop_h'=>'nullable|numeric|min:0|max:1',
    'mobile_crop_x'=>'nullable|numeric|min:0|max:1','mobile_crop_y'=>'nullable|numeric|min:0|max:1',
@@ -51,6 +54,29 @@ class AdSpaceController extends Controller {
     $h = (int)($data["{$d}_height"] ?? $adSpace->{"{$d}_height"} ?: 90);
     $data["{$d}_image"] = $cropper->store($request->file("{$d}_image"), $w, $h, $fit, $crop);
    } else unset($data["{$d}_image"]);
+  }
+  // EITHER only Ad Code OR only image+URL (Joy): the chosen mode wins and
+  // the other side is cleared, so an old image never lingers behind code.
+  foreach (['desktop','mobile'] as $d) {
+   $mode = $data["{$d}_mode"] ?? null;
+   $removeImage = !empty($data["{$d}_remove_image"]);
+   unset($data["{$d}_mode"], $data["{$d}_remove_image"]);
+   if (!$mode) { // infer for older forms/tests
+    if (!empty($data["{$d}_code"])) $mode='code';
+    elseif ($request->hasFile("{$d}_image") || !empty($data["{$d}_url"])) $mode='image';
+   }
+   $clearImage = function () use (&$data,$adSpace,$d) {
+    $old = $adSpace->{"{$d}_image"};
+    if ($old && !str_starts_with($old,'images/')) Storage::disk('public')->delete($old);
+    $data["{$d}_image"] = null;
+   };
+   if ($mode === 'code') { $data["{$d}_url"] = null; $clearImage(); }
+   elseif ($mode === 'image') {
+    $data["{$d}_code"] = null;
+    if ($removeImage && !$request->hasFile("{$d}_image")) $clearImage();
+   } elseif ($mode === 'none') {
+    $data["{$d}_code"] = null; $data["{$d}_url"] = null; $clearImage();
+   } elseif ($removeImage) $clearImage();
   }
   $adSpace->update($data);
   ActivityLog::create(['user_id'=>auth()->id(),'action'=>'ads.updated','description'=>"Ad space updated: {$adSpace->name}"]);

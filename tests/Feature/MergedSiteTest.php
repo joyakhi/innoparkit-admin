@@ -49,7 +49,7 @@ class MergedSiteTest extends TestCase {
   ])->assertRedirect(route('admin.posts.index'));
   $this->get('/blog/'.$post->slug)->assertNotFound();
   $this->actingAs($editor)->delete('/admin/posts/'.$post->id)->assertRedirect();
-  $this->assertDatabaseMissing('posts',['id'=>$post->id]);
+  $this->assertSoftDeleted('posts',['id'=>$post->id]);
  }
  public function test_ad_spaces_admin_and_frontend_rendering(): void {
   $this->assertSame(11,AdSpace::count());
