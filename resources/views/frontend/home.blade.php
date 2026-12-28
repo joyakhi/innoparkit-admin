@@ -1,27 +1,27 @@
 @extends('frontend.layout')
 @section('title','Tech Solutions, Graphics, Video, Web & App Development')
 @section('content')
-<section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-sky-950 to-slate-900 text-white">
+<section class="relative overflow-hidden bg-slate-950 bg-gradient-to-br from-slate-950 via-sky-950 to-slate-900 text-white" style="background-color:#020617;background-image:linear-gradient(to bottom right,#020617,#082f49,#0f172a);color:#fff">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-2 gap-12 items-center">
   <div>
    <span class="badge !bg-sky-500/20 !text-sky-300 mb-5">InnoPark IT · Since 2023 · Kishoreganj, Bangladesh</span>
-   <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">Transforming your <span class="text-sky-400">digital dreams</span> into reality</h1>
+   <h1 class="text-white text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">Transforming your <span class="text-sky-400">digital dreams</span> into reality</h1>
    <p class="mt-5 text-lg text-slate-300 max-w-xl">Graphics design, video editing, web &amp; app development, custom software and e-commerce solutions — one creative technology team for your whole digital journey.</p>
    <div class="mt-8 flex flex-wrap gap-3">
     <a href="{{ route('contact') }}" class="btn btn-primary !px-6 !py-3">Start Your Project</a>
     <a href="{{ route('services') }}" class="btn !px-6 !py-3 bg-white/10 text-white hover:bg-white/20">Explore Services</a>
    </div>
    <div class="mt-10 flex gap-8 text-sm">
-    <div><p class="text-2xl font-extrabold">2023</p><p class="text-slate-400">Founded</p></div>
-    <div><p class="text-2xl font-extrabold">2–10</p><p class="text-slate-400">Team members</p></div>
-    <div><p class="text-2xl font-extrabold">9+</p><p class="text-slate-400">Service areas</p></div>
+    <div><p class="text-2xl font-extrabold text-white">2023</p><p class="text-slate-400">Founded</p></div>
+    <div><p class="text-2xl font-extrabold text-white">2–10</p><p class="text-slate-400">Team members</p></div>
+    <div><p class="text-2xl font-extrabold text-white">9+</p><p class="text-slate-400">Service areas</p></div>
    </div>
   </div>
   <div class="grid grid-cols-2 gap-4">
    @foreach(array_slice($services,0,4) as [$name,$desc,$icon])
    <div class="rounded-2xl bg-white/5 border border-white/10 p-5 backdrop-blur">
     <svg class="w-8 h-8 text-sky-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
-    <h3 class="font-semibold">{{ $name }}</h3><p class="text-xs text-slate-400 mt-1 line-clamp-3">{{ $desc }}</p>
+    <h3 class="font-semibold text-white">{{ $name }}</h3><p class="text-xs text-slate-400 mt-1 line-clamp-3">{{ $desc }}</p>
    </div>
    @endforeach
   </div>
@@ -30,7 +30,7 @@
 <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
  <div class="text-center max-w-2xl mx-auto mb-10">
   <h2 class="text-3xl font-extrabold">Our Services</h2>
-  <p class="text-slate-500 dark:text-slate-400 mt-2">From a logo to a full software platform — everything your business needs online.</p>
+  <p class="text-slate-600 dark:text-slate-400 mt-2">From a logo to a full software platform — everything your business needs online.</p>
  </div>
  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
   @foreach($services as [$name,$desc,$icon])
@@ -38,7 +38,7 @@
    <span class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-400 flex items-center justify-center mb-4">
     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg></span>
    <h3 class="font-bold text-lg">{{ $name }}</h3>
-   <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{{ $desc }}</p>
+   <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">{{ $desc }}</p>
    <a href="{{ route('services') }}" class="text-sm font-medium text-sky-700 dark:text-sky-400 mt-3 inline-block">Learn more →</a>
   </div>
   @endforeach
@@ -53,13 +53,13 @@
   </div>
   <div class="grid sm:grid-cols-2 gap-4">
    @foreach([['Creative first','Design-led thinking in every project, from branding to software UI.'],['End-to-end','Design, development, content and support under one roof.'],['Honest pricing','Clear quotes, no hidden costs, made for growing businesses.'],['Ongoing support','We stay with you after launch — updates, fixes and growth.']] as [$t,$d])
-   <div class="card p-5"><h3 class="font-bold">{{ $t }}</h3><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{{ $d }}</p></div>
+   <div class="card p-5"><h3 class="font-bold">{{ $t }}</h3><p class="text-sm text-slate-600 dark:text-slate-400 mt-1">{{ $d }}</p></div>
    @endforeach
   </div>
  </div>
 </section>
 
-<section class="bg-slate-950 text-white">
+<section class="bg-slate-950 text-white" style="background-color:#020617;color:#fff">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
   <div class="text-center max-w-2xl mx-auto mb-10">
    <span class="badge !bg-sky-500/20 !text-sky-300">AI Services</span>
@@ -145,7 +145,7 @@
 <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
  <div class="flex items-end justify-between mb-8">
   <div><h2 class="text-3xl font-extrabold">Latest from the Blog</h2>
-  <p class="text-slate-500 dark:text-slate-400 mt-1">Tech news, reviews and guides from the InnoPark IT team.</p></div>
+  <p class="text-slate-600 dark:text-slate-400 mt-1">Tech news, reviews and guides from the InnoPark IT team.</p></div>
   <a href="{{ route('blog.index') }}" class="btn btn-ghost shrink-0">View All Posts</a>
  </div>
  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -154,7 +154,7 @@
 </section>
 @endif
 <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-4">
- <div class="rounded-3xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white p-8 sm:p-12 text-center">
+ <div class="rounded-3xl bg-sky-600 bg-gradient-to-r from-sky-600 to-indigo-600 text-white" style="background-color:#0284c7;background-image:linear-gradient(to right,#0284c7,#4f46e5);color:#fff" p-8 sm:p-12 text-center">
   <h2 class="text-3xl font-extrabold">Have a project in mind?</h2>
   <p class="mt-2 text-sky-100">Tell us about it — we usually reply within one business day.</p>
   <div class="mt-6 flex flex-wrap justify-center gap-3">

@@ -13,21 +13,21 @@
 <body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors" style="font-family:'{{ \App\Models\Setting::get('font_primary','Inter') }}',ui-sans-system,system-ui,sans-serif;font-size:{{ (int) \App\Models\Setting::get('font_size','16') }}px">
 {!! \App\Models\Setting::get('custom_code_header','') !!}
 <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
- <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-6">
-  <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
-   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="InnoPark IT" class="w-9 h-9 rounded-xl">
-   <span class="font-extrabold text-lg tracking-tight">InnoPark <span class="text-sky-700 dark:text-sky-400">IT</span></span>
+ <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2 sm:gap-6">
+  <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0 min-w-0">
+   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="InnoPark IT" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
+   <span class="font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap">InnoPark <span class="text-sky-700 dark:text-sky-400">IT</span></span>
   </a>
   <nav class="hidden md:flex items-center gap-1 text-sm font-medium ml-4">
    @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
    <a href="{{ route($r) }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 {{ request()->routeIs($r) || ($r==='blog.index' && request()->routeIs('blog.*')) ? 'text-sky-700 dark:text-sky-400' : '' }}">{{ $l }}</a>
    @endforeach
   </nav>
-  <div class="ml-auto flex items-center gap-2">
+  <div class="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
    <button onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')" class="btn btn-ghost !px-2" aria-label="Toggle dark mode">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
    <a href="{{ route('contact') }}" class="btn btn-primary hidden sm:inline-flex">Get a Quote</a>
-   <a href="{{ route('login') }}" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:text-sky-400">Admin Login</a>
+   <a href="{{ route('login') }}" class="hidden min-[420px]:inline text-sm font-medium whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:text-sky-400">Admin Login</a>
    <button id="mobileMenuBtn" class="btn btn-ghost !px-2 md:hidden" aria-label="Menu">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
@@ -36,6 +36,7 @@
   @foreach([['home','Home'],['services','Services'],['blog.index','Blog'],['about','About'],['contact','Contact']] as [$r,$l])
   <a href="{{ route($r) }}" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">{{ $l }}</a>
   @endforeach
+  <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Admin Login</a>
  </nav>
 </header>
 <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full"><x-ad-space space-key="header" /></div>
