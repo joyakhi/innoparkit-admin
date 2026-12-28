@@ -1,0 +1,31 @@
+<?php
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+class ProfileController extends Controller {
+ public function show() { return view('admin.profile',['user'=>auth()->user()->load('roles')]); }
+ public function update(Request $request) {
+  $user = auth()->user();
+  $data = $request->validate(['name'=>['required','string','max:255'],
+   'email'=>['required','email',Rule::unique('users','email')->ignore($user->id)]]);
+  $user->update($data);
+  ActivityLog::record('profile.updated','Updated own profile',$user);
+  return back()->with('success','Profile updated.');
+ }
+ public function password(Request $request) {
+  $request->validate(['current_password'=>['required','current_password'],
+   'password'=>['required','confirmed',Password::min(8)]]);
+  auth()->user()->update(['password'=>Hash::make($request->password)]);
+  ActivityLog::record('profile.password','Changed own password');
+  return back()->with('success','Password changed.');
+ }
+ public function theme(Request $request) {
+  $request->validate(['theme'=>['required','in:light,dark']]);
+  auth()->user()->update(['theme'=>$request->theme]);
+  return response()->json(['theme'=>$request->theme]);
+ }
+}
