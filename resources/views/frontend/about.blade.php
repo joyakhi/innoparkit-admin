@@ -1,21 +1,24 @@
 @extends('frontend.layout')
 @section('title','About Us')
 @section('content')
-<section class="max-w-4xl mx-auto px-4 sm:px-6 py-14">
- <h1 class="text-4xl font-extrabold">About InnoPark IT</h1>
- <p class="mt-5 text-lg text-slate-600 dark:text-slate-300">InnoPark IT was founded in <strong>2023</strong> in <strong>Kishoreganj, Dhaka, Bangladesh</strong>. We are a compact team of 2–10 designers, developers and editors with one goal: transforming your digital dreams into reality.</p>
- <p class="mt-4 text-slate-600 dark:text-slate-300">We started as a technology solutions studio — graphics design, video editing, web and app development — and grew into custom software, e-commerce, HR &amp; education management systems, WordPress development, AI customization and IT consulting. Our blog shares the tech news, reviews and guides we learn from every day.</p>
- <div class="grid sm:grid-cols-3 gap-4 mt-10">
-  <div class="card p-5 text-center"><p class="text-3xl font-extrabold text-sky-700 dark:text-sky-400">2023</p><p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Founded</p></div>
-  <div class="card p-5 text-center"><p class="text-3xl font-extrabold text-sky-700 dark:text-sky-400">2–10</p><p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Team members</p></div>
-  <div class="card p-5 text-center"><p class="text-3xl font-extrabold text-sky-700 dark:text-sky-400">Kishoreganj</p><p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Dhaka, Bangladesh</p></div>
+<div class="ip-page"><section class="ip-page-wrap ip-page-narrow">
+ <div class="ip-page-head left"><span class="ip-eyebrow2">About Us</span>
+  <h1>About InnoPark IT</h1></div>
+ <p class="ip-prose">InnoPark IT was founded in <strong>2023</strong> in <strong>Kishoreganj, Dhaka, Bangladesh</strong>. We are a compact team of 2–10 designers, developers and editors with one goal: transforming your digital dreams into reality.</p>
+ <p class="ip-prose" style="margin-top:1rem">We started as a technology solutions studio — graphics design, video editing, web and app development — and grew into custom software, e-commerce, HR &amp; education management systems, WordPress development, AI customization and IT consulting. Our blog shares the tech news, reviews and guides we learn from every day.</p>
+ <div class="ip-stat3">
+  <div class="ip-pcard"><b>2023</b><span>Founded</span></div>
+  <div class="ip-pcard"><b>2–10</b><span>Team members</span></div>
+  <div class="ip-pcard"><b>Kishoreganj</b><span>Dhaka, Bangladesh</span></div>
  </div>
- <div class="card p-6 mt-8">
-  <h2 class="font-bold text-xl mb-3">Get in touch</h2>
-  <p class="text-sm text-slate-600 dark:text-slate-300">Email: <a class="text-sky-700 dark:text-sky-400" href="mailto:info@innoparkit.com">info@innoparkit.com</a><br>
-  Phone: <a class="text-sky-700 dark:text-sky-400" href="tel:+8801712916848">+8801712-916848</a><br>
-  Location: Kishoreganj, Dhaka, Bangladesh</p>
-  <a href="{{ route('contact') }}" class="btn btn-primary mt-5">Contact Us</a>
+ <div class="ip-pcard">
+  <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 .8rem;color:var(--ink)">Get in touch</h2>
+  <div class="ip-info-list" style="margin-top:0">
+   <div class="ip-info"><div><b>Email</b><a href="mailto:info@innoparkit.com">info@innoparkit.com</a></div></div>
+   <div class="ip-info"><div><b>Phone</b><a href="tel:+8801712916848">+8801712-916848</a></div></div>
+   <div class="ip-info"><div><b>Location</b><span class="v">Kishoreganj, Dhaka, Bangladesh</span></div></div>
+  </div>
+  <a href="{{ route('contact') }}" class="ip-btn2 ip-btn2-p" style="margin-top:1.1rem">Contact Us</a>
  </div>
-</section>
+</section></div>
 @endsection

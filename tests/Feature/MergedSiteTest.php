@@ -159,4 +159,21 @@ class MergedSiteTest extends TestCase {
   $this->get('/blog/'.$post->slug)->assertOk()->assertSee('fb-comments',false);
   $this->actingAs($admin)->get('/admin/settings')->assertOk()->assertDontSee('secret-key-test');
  }
+
+ public function test_frontend_responsive_self_contained_css(): void {
+  // Homepage: compact mobile hero, 2-col service cards, compact footer
+  $this->get('/')->assertOk()
+   ->assertSee('ip-slide-in{padding:2rem 0 3.4rem}',false)
+   ->assertSee('.ip-grid-3{grid-template-columns:repeat(2,1fr)}',false)
+   ->assertSee('.ip-footer-in{grid-template-columns:1fr 1fr',false)
+   ->assertSee('ip-wa',false)->assertDontSee('class="max-w-7xl',false);
+  foreach (['/services','/about','/contact','/blog'] as $url) {
+   $this->get($url)->assertOk()->assertSee('ip-page',false)
+    ->assertSee('.ip-page-wrap{padding:1.6rem .9rem 2.2rem}',false)
+    ->assertDontSee('class="card ',false)->assertDontSee('btn btn-primary',false);
+  }
+  $post = Post::published()->firstOrFail();
+  $this->get('/blog/'.$post->slug)->assertOk()->assertSee('ip-article',false)
+   ->assertSee('ip-byline',false)->assertDontSee('class="card ',false);
+ }
 }

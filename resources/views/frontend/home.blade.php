@@ -129,6 +129,71 @@
 .ip-news input{flex:1}
 html.ip-anim .ip-reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
 html.ip-anim .ip-reveal.in{opacity:1;transform:none}
+
+/* ===== Mobile/tablet compact redesign (Joy: hero shorter, cards smaller) ===== */
+@media(max-width:1024px){
+ .ip-sec{padding:3.2rem 0}.ip-h2{font-size:2.1rem}
+ .ip-slides{min-height:480px}.ip-slide-in{padding:3.6rem 0 4.6rem}
+ .ip-slide h1,.ip-slide h2{font-size:2.7rem}.ip-slide p{font-size:1.02rem}
+}
+@media(max-width:639px){
+ .ip-sec{padding:2.1rem 0}
+ .ip-h2{font-size:1.55rem;margin-top:.55rem}
+ .ip-sub{font-size:.92rem;margin-top:.55rem;line-height:1.55}
+ .ip-eyebrow{font-size:.7rem;padding:.28rem .75rem}
+ .ip-btn{padding:.72rem 1.15rem;font-size:.92rem;min-height:44px}
+ /* Hero: compact 420-480px */
+ .ip-slides{min-height:0}
+ .ip-slide-in{padding:2rem 0 3.4rem}
+ .ip-badge{font-size:.72rem;padding:.32rem .8rem}
+ .ip-slide h1,.ip-slide h2{font-size:1.72rem;line-height:1.14;margin-top:.85rem}
+ .ip-slide p{font-size:.94rem;line-height:1.55;margin-top:.75rem}
+ .ip-cta{gap:.55rem;margin-top:1.25rem}
+ .ip-cta .ip-btn{flex:1;justify-content:center;padding:.72rem .6rem}
+ .ip-stats{gap:.55rem;margin-top:1.4rem;max-width:none}
+ .ip-stat{padding:.6rem .25rem;border-radius:.8rem}
+ .ip-stat b{font-size:1.1rem}.ip-stat span{font-size:.68rem}
+ .ip-dots{bottom:1rem}.ip-dot{width:.55rem;height:.55rem}.ip-dot.active{width:1.7rem}
+ /* Grids + cards compact; services 2-col */
+ .ip-grid{gap:.7rem;margin-top:1.6rem}
+ .ip-grid-3{grid-template-columns:repeat(2,1fr)}
+ .ip-grid-4{grid-template-columns:repeat(2,1fr)}
+ .ip-grid-2{grid-template-columns:repeat(2,1fr)}
+ .ip-card{padding:1rem;border-radius:1.05rem}
+ .ip-card:hover{transform:none}
+ .ip-ico{width:2.5rem;height:2.5rem;border-radius:.8rem;margin-bottom:.65rem}
+ .ip-ico svg{width:1.25rem;height:1.25rem}
+ .ip-card h3{font-size:.95rem;line-height:1.3}
+ .ip-card p{font-size:.82rem;line-height:1.5;margin-top:.4rem}
+ .ip-more{font-size:.82rem;margin-top:.6rem;padding:.25rem 0}
+ .ip-glass{padding:1rem;border-radius:1.05rem}
+ .ip-glass h3{font-size:.95rem}.ip-glass p{font-size:.82rem;line-height:1.5}
+ .ip-glass a{font-size:.82rem;margin-top:.6rem}
+ .ip-split{gap:1.6rem}
+ .ip-counts{gap:.6rem;margin-top:1.3rem}
+ .ip-count{padding:.85rem .3rem;border-radius:.95rem}
+ .ip-count b{font-size:1.2rem}.ip-count span{font-size:.7rem}
+ .ip-field{margin-bottom:.75rem}.ip-input{padding:.7rem .85rem;font-size:.95rem;min-height:44px}
+ .ip-quote-out{padding:.9rem}.ip-quote-out b{font-size:1.35rem}
+ .ip-filters{gap:.45rem;margin:1.4rem 0 1.2rem}
+ .ip-filter{padding:.5rem 1rem;font-size:.86rem;min-height:40px}
+ .ip-work-in{padding:.9rem}.ip-tag{font-size:.7rem;padding:.2rem .6rem}
+ .ip-post-in{padding:.95rem;gap:.45rem}.ip-post h3{font-size:.98rem}
+ .ip-meta{font-size:.75rem}
+ .ip-cta-band{border-radius:1.3rem;padding:1.9rem 1.1rem}
+ .ip-cta-band h2{font-size:1.45rem}.ip-cta-band p{font-size:.92rem}
+ .ip-cta-band .ip-cta .ip-btn{flex:1 1 100%}
+ .ip-stars{font-size:.95rem}.ip-quote-txt{font-size:.94rem}
+ .ip-faq{gap:.6rem;margin-top:1.6rem}
+ .ip-faq details{padding:.95rem 1.05rem;border-radius:.95rem}
+ .ip-faq summary{font-size:.94rem;min-height:40px;align-items:center}
+ .ip-news{padding:1.5rem 1.05rem;border-radius:1.2rem;margin-top:1.5rem}
+ .ip-news h3{font-size:1.15rem!important}
+}
+@media(max-width:380px){
+ .ip-slide h1,.ip-slide h2{font-size:1.5rem}
+ .ip-card h3{font-size:.9rem}.ip-card p{font-size:.79rem}
+}
 @media(prefers-reduced-motion:reduce){.ip-slide *{animation:none!important;opacity:1!important;transform:none!important}html.ip-anim .ip-reveal{opacity:1;transform:none;transition:none}}
 </style>
 <script>document.documentElement.classList.add('ip-anim');</script>
@@ -300,7 +365,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 @endif
 
 {{-- ===== CTA band ===== --}}
-<section style="padding:0 0 4.5rem"><div class="ip-wrap">
+<section class="ip-sec" style="padding-top:0"><div class="ip-wrap">
  <div class="ip-cta-band ip-reveal">
   <h2>Have a project in mind?</h2>
   <p>Tell us about it — we usually reply within one business day.</p>
