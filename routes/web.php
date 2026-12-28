@@ -1,8 +1,21 @@
 <?php
-use App\Http\Controllers\Admin\{ActivityLogController, DashboardController, PermissionController, ProfileController, RoleController, SettingsController, UserController};
+use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, DashboardController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SettingsController, TestimonialController, UserController};
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Frontend\{BlogController, HomeController};
 use Illuminate\Support\Facades\Route;
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'admin.dashboard' : 'login'));
+
+// Public frontend: tech solution company + blog
+Route::get('/',[HomeController::class,'home'])->name('home');
+Route::get('/services',[HomeController::class,'services'])->name('services');
+Route::get('/about',[HomeController::class,'about'])->name('about');
+Route::get('/contact',[HomeController::class,'contact'])->name('contact');
+Route::post('/contact',[HomeController::class,'sendMessage'])->name('contact.send')->middleware('throttle:10,1');
+Route::post('/newsletter',[HomeController::class,'subscribe'])->name('newsletter.subscribe')->middleware('throttle:10,1');
+Route::get('/blog',[BlogController::class,'index'])->name('blog.index');
+Route::get('/blog/category/{category:slug}',[BlogController::class,'category'])->name('blog.category');
+Route::get('/blog/tag/{tag:slug}',[BlogController::class,'tag'])->name('blog.tag');
+Route::get('/blog/{post:slug}',[BlogController::class,'show'])->name('blog.show');
+
 Route::middleware('guest')->group(function () {
  Route::get('/login',[AuthController::class,'showLogin'])->name('login');
  Route::post('/login',[AuthController::class,'login']);
@@ -15,6 +28,15 @@ Route::middleware('auth')->group(function () {
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::prefix('admin')->name('admin.')->group(function () {
   Route::get('/',[DashboardController::class,'index'])->name('dashboard');
+  Route::resource('posts',PostController::class)->except('show');
+  Route::resource('categories',CategoryController::class)->except('show');
+  Route::get('ad-spaces',[AdSpaceController::class,'index'])->name('ad-spaces.index');
+  Route::put('ad-spaces/adsense',[AdSpaceController::class,'updateAdsense'])->name('ad-spaces.adsense');
+  Route::put('ad-spaces/{adSpace}',[AdSpaceController::class,'update'])->name('ad-spaces.update');
+  Route::resource('messages',MessageController::class)->only(['index','show','destroy']);
+  Route::resource('portfolio',PortfolioController::class)->except('show');
+  Route::resource('testimonials',TestimonialController::class)->except('show');
+  Route::resource('newsletter',NewsletterController::class)->only(['index','destroy']);
   Route::resource('users',UserController::class);
   Route::post('users/{user}/toggle',[UserController::class,'toggle'])->name('users.toggle');
   Route::post('users-bulk',[UserController::class,'bulk'])->name('users.bulk');

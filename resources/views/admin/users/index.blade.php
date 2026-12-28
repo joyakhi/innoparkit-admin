@@ -17,7 +17,7 @@
  <tbody>@forelse($users as $user)<tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
   <td class="td"><input type="checkbox" class="row-check" name="ids[]" value="{{ $user->id }}"></td>
   <td class="td"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold">{{ strtoupper(substr($user->name,0,1)) }}</span>
-   <div><p class="font-medium">{{ $user->name }}</p><p class="text-xs text-slate-500">{{ $user->email }}</p></div></div></td>
+   <div><p class="font-medium">{{ $user->name }}</p><p class="text-xs text-slate-600 dark:text-slate-400">{{ $user->email }}</p></div></div></td>
   <td class="td">@foreach($user->roles as $r)<span class="badge mr-1">{{ $r->name }}</span>@endforeach</td>
   <td class="td"><span class="badge {{ $user->is_active?'!bg-emerald-100 !text-emerald-700 dark:!bg-emerald-900 dark:!text-emerald-300':'!bg-rose-100 !text-rose-700 dark:!bg-rose-900 dark:!text-rose-300' }}">{{ $user->is_active?'Active':'Inactive' }}</span></td>
   <td class="td">{{ $user->created_at->format('M j, Y') }}</td>
@@ -26,7 +26,7 @@
    @can('update',$user)<a href="{{ route('admin.users.edit',$user) }}" class="btn btn-ghost !px-2.5 !py-1.5 text-xs">Edit</a>@endcan
    @can('delete',$user)<button type="submit" form="del-{{ $user->id }}" class="btn btn-danger !px-2.5 !py-1.5 text-xs">Delete</button>@endcan
   </div></td></tr>
- @empty<tr><td colspan="6" class="td text-center py-10 text-slate-500">No users found.</td></tr>@endforelse</tbody></table></div>
+ @empty<tr><td colspan="6" class="td text-center py-10 text-slate-600 dark:text-slate-400">No users found.</td></tr>@endforelse</tbody></table></div>
 <div class="flex flex-wrap gap-2 mt-4 items-center">
  <select name="action" class="input !w-auto"><option value="activate">Activate</option><option value="deactivate">Deactivate</option><option value="delete">Delete</option></select>
  <button class="btn btn-ghost">Apply to selected</button></div>

@@ -5,7 +5,9 @@ use Illuminate\Support\Facades\Cache;
 class Setting extends Model {
  protected $fillable = ['key','value'];
  public static function get(string $key, $default = null) {
-  return Cache::rememberForever("setting.$key", fn () => static::where('key',$key)->value('value') ?? $default);
+  try {
+   return Cache::rememberForever("setting.$key", fn () => static::where('key',$key)->value('value') ?? $default);
+  } catch (\Throwable) { return $default; }
  }
  public static function set(string $key, $value): void {
   static::updateOrCreate(['key'=>$key], ['value'=>$value]);

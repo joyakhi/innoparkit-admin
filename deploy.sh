@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Build a flattened deployment zip for shared hosting (cPanel) where the app
+# root is web-accessible (e.g. cbmacademybd.com/admin): public/ contents are
+# flattened beside index.php. Permissions are baked into the zip so no manual
+# chmod is needed after extraction.
+set -euo pipefail
+cd "$(dirname "$0")"
+APP_URL="${APP_URL:-https://cbmacademybd.com/admin}"
+OUT="${OUT:-innoparkit-admin-deploy.zip}"
+STAGE="$(mktemp -d)/admin"
+mkdir -p "$STAGE"
+
+echo "==> Building frontend assets"
+npm run build
+
+echo "==> Assembling flattened app in $STAGE"
+cp -r app bootstrap config database resources routes vendor artisan composer.json composer.lock "$STAGE/"
+cp -r public/. "$STAGE/"
+mkdir -p "$STAGE/storage/app/public" "$STAGE/storage/framework/cache/data" \
+         "$STAGE/storage/framework/sessions" "$STAGE/storage/framework/views" \
+         "$STAGE/storage/logs" "$STAGE/bootstrap/cache"
+# Point index.php at flattened paths
+sed -i "s|__DIR__.'/../vendor/autoload.php'|__DIR__.'/vendor/autoload.php'|; \
+        s|__DIR__.'/../bootstrap/app.php'|__DIR__.'/bootstrap/app.php'|; \
+        s|__DIR__.'/../storage/framework/maintenance.php'|__DIR__.'/storage/framework/maintenance.php'|" \
+        "$STAGE/index.php"
+# Protect app files now that app root is web-accessible
+cat >> "$STAGE/.htaccess" <<'HT'
+
+<FilesMatch "^\.env|composer\.(json|lock)|artisan$">
+    Require all denied
+</FilesMatch>
+RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|vendor)/ - [F,L]
+HT
+# Production .env (fresh APP_KEY unless provided)
+cp .env.example "$STAGE/.env"
+APP_KEY="${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)}"
+python3 - "$STAGE/.env" "$APP_URL" "$APP_KEY" <<'PY'
+import re,sys
+path,url,key=sys.argv[1],sys.argv[2],sys.argv[3]
+s=open(path).read()
+for k,v in {'APP_NAME':'"InnoPark IT"','APP_ENV':'production','APP_KEY':key,'APP_DEBUG':'false',
+            'APP_URL':url,'DB_CONNECTION':'sqlite','SESSION_DRIVER':'file','CACHE_STORE':'file',
+            'QUEUE_CONNECTION':'sync','MAIL_MAILER':'log'}.items():
+    s=re.sub(rf'^{k}=.*$',f'{k}={v}',s,flags=re.M) if re.search(rf'^{k}=',s,re.M) else s+f'\n{k}={v}\n'
+open(path,'w').write(s)
+PY
+# Seeded SQLite database ships with the app
+[ -f database/database.sqlite ] && cp database/database.sqlite "$STAGE/database/database.sqlite"
+
+echo "==> Setting permissions (folders 755, files 644, storage/cache 775, sqlite 664)"
+find "$STAGE" -type d -exec chmod 755 {} +
+find "$STAGE" -type f -exec chmod 644 {} +
+chmod -R 775 "$STAGE/storage" "$STAGE/bootstrap/cache"
+[ -f "$STAGE/database/database.sqlite" ] && chmod 664 "$STAGE/database/database.sqlite"
+
+echo "==> Zipping to $OUT"
+rm -f "$OUT"
+(cd "$(dirname "$STAGE")" && zip -qr "$OLDPWD/$OUT" admin -x 'admin/storage/logs/*')
+ls -lh "$OUT"
+echo "Done. Upload $OUT to the domain folder in cPanel File Manager and extract."

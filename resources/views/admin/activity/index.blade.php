@@ -8,5 +8,5 @@
   <td class="td"><span class="badge">{{ $log->action }}</span></td><td class="td">{{ $log->description }}</td>
   <td class="td">{{ $log->user?->name ?? 'System' }}</td><td class="td">{{ $log->ip_address ?? '—' }}</td>
   <td class="td">{{ $log->created_at->format('M j, Y H:i') }}</td></tr>
- @empty<tr><td colspan="5" class="td text-center py-10 text-slate-500">No activity yet.</td></tr>@endforelse</tbody></table></div>
+ @empty<tr><td colspan="5" class="td text-center py-10 text-slate-600 dark:text-slate-400">No activity yet.</td></tr>@endforelse</tbody></table></div>
 <div class="mt-4">{{ $logs->links() }}</div>@endsection

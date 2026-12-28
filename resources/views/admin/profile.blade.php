@@ -5,7 +5,7 @@
   <h2 class="font-semibold">Account Settings</h2>
   <div><label class="label">Name</label><input name="name" value="{{ old('name',$user->name) }}" required class="input"></div>
   <div><label class="label">Email</label><input type="email" name="email" value="{{ old('email',$user->email) }}" required class="input"></div>
-  <p class="text-sm text-slate-500">Roles: {{ $user->getRoleNames()->join(', ') ?: 'None' }}</p>
+  <p class="text-sm text-slate-600 dark:text-slate-400">Roles: {{ $user->getRoleNames()->join(', ') ?: 'None' }}</p>
   <button class="btn btn-primary">Save profile</button></form>
  <form id="password" method="POST" action="{{ route('admin.profile.password') }}" class="card p-6 space-y-4">@csrf @method('PUT')
   <h2 class="font-semibold">Change Password</h2>

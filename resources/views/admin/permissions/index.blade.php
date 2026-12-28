@@ -14,5 +14,5 @@
    @can('update',$p)<a href="{{ route('admin.permissions.edit',$p) }}" class="btn btn-ghost !px-2.5 !py-1.5 text-xs">Edit</a>@endcan
    @can('delete',$p)<form method="POST" action="{{ route('admin.permissions.destroy',$p) }}" data-confirm="Delete permission {{ $p->name }}?">@csrf @method('DELETE')<button class="btn btn-danger !px-2.5 !py-1.5 text-xs">Delete</button></form>@endcan
   </div></td></tr>
- @empty<tr><td colspan="4" class="td text-center py-10 text-slate-500">No permissions found.</td></tr>@endforelse</tbody></table></div>
+ @empty<tr><td colspan="4" class="td text-center py-10 text-slate-600 dark:text-slate-400">No permissions found.</td></tr>@endforelse</tbody></table></div>
 <div class="mt-4">{{ $permissions->links() }}</div>@endsection
