@@ -196,4 +196,42 @@ html.dark .btn-ghost{background:#0b1e33;color:#f1f5f9;border-color:#1e293b}
 html.dark .navlink{color:#a8b6c8}html.dark .navlink:hover{background:#0b1e33;color:#f1f5f9}
 html.dark select option{color:#f1f5f9;background:#0f172a}
 html.dark input::placeholder,html.dark textarea::placeholder{color:#94a3b8;opacity:1}
+
+/* ===== Instant dark repaint + one-click sidebar (live fix) ===== */
+html{color-scheme:light}
+html.dark,body.dark{color-scheme:dark;--adm-bg:#020617;--adm-card:#0f172a;--adm-ink:#f1f5f9;--adm-mut:#a8b6c8;--adm-line:#1e293b;--adm-soft:#0b1e33}
+body,.card,#sidebar,.adm-topbar,.dropdown-menu,.input,.adm-input,.btn-ghost,.navlink,.th,.td{
+ transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+#sidebar{transition:transform .3s ease,background-color .25s ease,color .25s ease}
+body.dark{background:#020617!important;color:#f1f5f9!important}
+body.dark .card,body.dark #sidebar,body.dark .adm-topbar,body.dark .dropdown-menu{
+ background:#0f172a!important;color:#f1f5f9!important;border-color:#1e293b!important}
+body.dark .bg-white,body.dark .bg-slate-50,body.dark .bg-slate-100,body.dark .bg-slate-200{background:#0f172a!important}
+body.dark .input,body.dark .adm-input,body.dark .adm-main input,body.dark .adm-main select,body.dark .adm-main textarea{
+ background:#0b1220!important;color:#f1f5f9!important;border-color:#1e293b!important}
+body.dark .text-slate-700,body.dark .text-slate-800,body.dark .text-slate-900{color:#f1f5f9!important}
+body.dark .text-slate-400,body.dark .text-slate-500,body.dark .text-slate-600{color:#94a3b8!important}
+body.dark .border-slate-100,body.dark .border-slate-200,body.dark .border-slate-300{border-color:#1e293b!important}
+body.dark .btn-ghost{background:#0b1e33;color:#f1f5f9;border-color:#1e293b}
+body.dark .navlink{color:#a8b6c8}body.dark .navlink:hover{background:#0b1e33;color:#f1f5f9}
+body.dark .adm-group{color:#a8b6c8}
+/* one-click touch: no hover-delay double-tap, big targets */
+button,a,.navlink,.adm-group-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sidebarToggle{min-width:44px;min-height:44px}
+/* stacking: sidebar above topbar, overlay below sidebar but above content;
+   overlay only intercepts clicks while open */
+#sidebar{z-index:70}
+#sidebarOverlay{z-index:65;pointer-events:none}
+#sidebarOverlay.show{pointer-events:auto}
+body.adm-sidebar-open #sidebar{transform:none;box-shadow:0 0 60px rgba(2,6,23,.35)}
+body.adm-sidebar-open #sidebarOverlay{display:block;pointer-events:auto}
+@media(min-width:1024px){body.adm-sidebar-open #sidebarOverlay{display:none}}
+/* collapsible groups */
+.adm-group-btn{display:flex;align-items:center;justify-content:space-between;width:100%;
+ background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;min-height:40px}
+.adm-group-chev{transition:transform .25s ease;font-size:.8rem}
+.adm-group-btn.collapsed .adm-group-chev{transform:rotate(-90deg)}
+.adm-group-items{display:block}
+.adm-group-items.collapsed{display:none}
+@media(prefers-reduced-motion:reduce){body,.card,#sidebar,.adm-topbar{transition:none}}
 </style>

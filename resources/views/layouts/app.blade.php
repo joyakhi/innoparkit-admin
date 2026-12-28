@@ -8,8 +8,16 @@
 <script>
 (function(){try{var t=localStorage.getItem('theme')||(document.cookie.match(/(?:^|; )theme=(dark|light)/)||[])[1]||'{{ auth()->user()?->theme ?? 'light' }}';
 if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();
+window.admApplyTheme=function(dark){
+ document.documentElement.classList.toggle('dark',dark);
+ if(document.body)document.body.classList.toggle('dark',dark);
+ document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+ document.documentElement.style.colorScheme=dark?'dark':'light';
+ if(document.body)void document.body.offsetHeight; /* force reflow: repaint now, not after reload */
+};
 window.admToggleTheme=function(){
- var dark=document.documentElement.classList.toggle('dark');
+ var dark=!document.documentElement.classList.contains('dark');
+ window.admApplyTheme(dark);
  try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
  try{document.cookie='theme='+(dark?'dark':'light')+';path=/;max-age=31536000;SameSite=Lax';}catch(e){}
  var b=document.getElementById('themeToggle');
@@ -25,16 +33,31 @@ window.admToggleMenu=function(id,btn){
  var open=m.classList.toggle('open');
  if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
 };
-window.admToggleSidebar=function(){
+window.admToggleSidebar=function(ev){
+ if(ev){ev.preventDefault();ev.stopPropagation();}
  var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
  if(!sb)return;
  if(window.innerWidth>=1024){document.body.classList.toggle('adm-collapsed');return;}
- var open=sb.classList.toggle('open');
+ var open=!document.body.classList.contains('adm-sidebar-open');
+ document.body.classList.toggle('adm-sidebar-open',open);
+ sb.classList.toggle('open',open);
  if(ov)ov.classList.toggle('show',open);
+ var btn=document.getElementById('sidebarToggle');
+ if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
 };
 window.admCloseSidebar=function(){
  var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
+ document.body.classList.remove('adm-sidebar-open');
  if(sb)sb.classList.remove('open');if(ov)ov.classList.remove('show');
+ var btn=document.getElementById('sidebarToggle');
+ if(btn)btn.setAttribute('aria-expanded','false');
+};
+window.admToggleGroup=function(btn){
+ var box=btn.nextElementSibling;if(!box)return;
+ var open=!box.classList.contains('collapsed');
+ box.classList.toggle('collapsed',open);
+ btn.classList.toggle('collapsed',open);
+ btn.setAttribute('aria-expanded',open?'false':'true');
 };
 document.addEventListener('click',function(e){
  if(!e.target.closest||!e.target.closest('[data-dropdown]'))
@@ -45,6 +68,7 @@ document.addEventListener('keydown',function(e){
 });
 document.addEventListener('DOMContentLoaded',function(){
  var dark=document.documentElement.classList.contains('dark');
+ window.admApplyTheme(dark);
  var b=document.getElementById('themeToggle');
  if(b){b.setAttribute('aria-pressed',dark?'true':'false');
   var moon=b.querySelector('.adm-icon-moon'),sun=b.querySelector('.adm-icon-sun');
@@ -57,8 +81,8 @@ document.addEventListener('DOMContentLoaded',function(){
 @vite(['resources/css/app.css','resources/js/app.js'])
 @include('layouts.admin-css')
 </head>
-<body>
-<div id="sidebarOverlay"></div>
+<body class="{{ auth()->user()?->theme === 'dark' ? 'dark' : '' }}">
+<div id="sidebarOverlay" onclick="admCloseSidebar()"></div>
 <aside id="sidebar">
  <a href="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:.7rem;padding:0 1.25rem;min-height:64px;border-bottom:1px solid var(--adm-line);text-decoration:none;color:var(--adm-ink);flex:none">
   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="Logo" style="width:36px;height:36px;border-radius:.7rem;object-fit:contain;flex:none">
@@ -121,7 +145,7 @@ document.addEventListener('DOMContentLoaded',function(){
   @foreach($groups as $group=>$items)
    @php $visible = collect($items)->filter(fn($i)=>auth()->user()->can($i[3])); @endphp
    @if($visible->isNotEmpty())
-   <p class="adm-group">{{ $group }}</p>
+   <button type="button" class="adm-group adm-group-btn" onclick="admToggleGroup(this)" aria-expanded="true">{{ $group }}<span class="adm-group-chev" aria-hidden="true">▾</span></button><div class="adm-group-items">
    @foreach($visible as [$route,$label,$path,$perm])
    <a href="{{ route($route) }}" class="navlink {{ request()->routeIs(str_replace('.index','.*',$route))||request()->routeIs($route)?'active':'' }}">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $path }}"/></svg>
@@ -131,12 +155,14 @@ document.addEventListener('DOMContentLoaded',function(){
     @if($route==='admin.posts.index' && $pendingPosts>0)<span class="adm-badge-count" title="Pending review">{{ $pendingPosts }}</span>@endif
    </a>
    @endforeach
+   </div>
    @endif
   @endforeach
-  <p class="adm-group">Website</p>
+  <button type="button" class="adm-group adm-group-btn" onclick="admToggleGroup(this)" aria-expanded="true">Website<span class="adm-group-chev" aria-hidden="true">▾</span></button><div class="adm-group-items">
   <a href="{{ route('home') }}" target="_blank" rel="noopener" class="navlink">
    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
    <span>View Website</span></a>
+  </div>
  </nav>
  <div style="padding:.8rem 1.25rem;border-top:1px solid var(--adm-line);font-size:.8rem;color:var(--adm-mut);flex:none">
   {{ auth()->user()->name }} · {{ auth()->user()->getRoleNames()->join(', ') }}
@@ -144,7 +170,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </aside>
 <div class="adm-main-wrap">
  <header class="adm-topbar">
-  <button type="button" id="sidebarToggle" onclick="admToggleSidebar()" class="btn btn-ghost btn-sm" aria-label="Toggle sidebar" style="padding:.45rem .6rem">
+  <button type="button" id="sidebarToggle" onclick="admToggleSidebar(event)" aria-expanded="false" aria-controls="sidebar" class="btn btn-ghost btn-sm" aria-label="Toggle sidebar" style="padding:.45rem .6rem">
    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <nav style="font-size:.9rem;color:var(--adm-mut)" class="hidden sm:block">
    <a href="{{ route('admin.dashboard') }}" style="color:inherit;text-decoration:none">Home</a>

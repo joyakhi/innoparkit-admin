@@ -33,10 +33,17 @@
 <style>
 /* Self-contained chrome CSS (header/footer/WhatsApp) — independent of compiled bundle */
 *{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body.has-blog-nav{scroll-padding-top:0}
+body.has-blog-nav [id]{scroll-margin-top:168px}
+[id]{scroll-margin-top:84px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ip-header,.ipb-nav{transition:none!important}}
 body{margin:0;background:#fff;color:#0f172a;min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}.ip-ad-wrap{max-width:80rem;margin:0 auto;padding:0 1rem;width:100%;box-sizing:border-box}.ip-cookies{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(2,6,23,.97);color:#f1f5f9;border-top:1px solid #334155}.ip-cookies-in{max-width:80rem;margin:0 auto;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}.ip-cookies p{flex:1;min-width:12rem;font-size:.88rem;margin:0;line-height:1.5}.ip-cookies a,.ip-cookies button{min-height:42px;padding:.55rem 1.1rem;border-radius:.7rem;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none}.ip-cookies button{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none}.ip-cookies a{border:1px solid #475569;color:#e2e8f0}
 .dark body{background:#020617;color:#f1f5f9}
 img{max-width:100%}
-.ip-header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);border-bottom:1px solid #e2e8f0;backdrop-filter:blur(8px)}
+.ip-header{position:sticky;top:0;z-index:60;transition:transform .35s ease;will-change:transform}
+html.ip-header-hidden .ip-header{transform:translateY(-100%)}
+.ip-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e2e8f0;backdrop-filter:blur(8px)}
 .dark .ip-header{background:rgba(2,6,23,.96);border-bottom-color:#1e293b}
 .ip-header-in{max-width:80rem;margin:0 auto;padding:0 1rem;height:64px;display:flex;align-items:center;gap:1rem}
 .ip-brand{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:inherit}
@@ -64,21 +71,52 @@ img{max-width:100%}
 .ip-mobile-menu .ip-quote{display:block;text-align:center;margin-top:.5rem}
 @media(max-width:820px){.ip-nav{display:none}.ip-burger{display:flex}}
 @media(max-width:480px){.ip-quote-head{display:none}.ip-brand-name{font-size:1rem}.ip-header-in{padding:0 .75rem;gap:.5rem}}
-.ip-footer{background:#020617;color:#cbd5e1;margin-top:4rem}
-.ip-footer-in{max-width:80rem;margin:0 auto;padding:3.2rem 1rem 2rem;display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:2.2rem}
-.ip-footer h4{color:#fff;font-size:1rem;margin:0 0 .9rem}
+.ip-footer{background:linear-gradient(180deg,#0b1e33,#020617);color:#cbd5e1;margin-top:4rem;border-top:3px solid transparent;border-image:linear-gradient(90deg,#0284c7,#2563eb,#059669) 1}
+.dark .ip-footer{background:linear-gradient(180deg,#020617,#000)}
+.ip-footer-in{max-width:80rem;margin:0 auto;padding:3rem 1rem 2.2rem;display:grid;gap:2.2rem;
+ grid-template-columns:1.5fr .85fr .85fr 1.15fr 1fr;
+ grid-template-areas:"brand services links contact stay"}
+.ip-footer-brand{grid-area:brand}.ip-footer-services{grid-area:services}
+.ip-footer-links{grid-area:links}.ip-footer-contact{grid-area:contact}.ip-footer-stay{grid-area:stay}
+.ip-footer h4{color:#fff;font-size:.95rem;margin:0 0 .95rem;letter-spacing:.02em;position:relative;padding-bottom:.5rem}
+.ip-footer h4:after{content:"";position:absolute;left:0;bottom:0;width:2rem;height:2px;border-radius:2px;background:linear-gradient(90deg,#38bdf8,#34d399)}
 .ip-footer p{font-size:.9rem;line-height:1.65;color:#94a3b8;margin:.7rem 0 0}
-.ip-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.55rem;font-size:.9rem}
-.ip-footer a{color:#cbd5e1;text-decoration:none}
-.ip-footer a:hover{color:#38bdf8}
+.ip-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;font-size:.9rem}
+.ip-footer a{color:#cbd5e1;text-decoration:none;transition:color .2s,transform .2s}
+.ip-footer ul a{display:inline-block}
+.ip-footer ul a:hover{color:#38bdf8;transform:translateX(3px)}
+.ip-footer-contact li{display:flex;gap:.55rem;align-items:flex-start;line-height:1.5;color:#cbd5e1}
+.ip-footer-contact .ic{flex:none;width:1.35rem;height:1.35rem;border-radius:.45rem;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:.78rem}
+.ip-footer-contact a{word-break:break-word}
 .ip-socials{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
 .ip-socials a{font-size:.75rem;padding:.32rem .65rem;border-radius:999px;background:#1e293b;color:#e2e8f0}
 .ip-socials a:hover{background:#0284c7;color:#fff}
-.ip-footer-bottom{border-top:1px solid #1e293b}
-.ip-footer-bottom-in{max-width:80rem;margin:0 auto;padding:1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;font-size:.8rem;color:#94a3b8}
+.ip-footer-cta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.55rem 1rem;border-radius:.7rem;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff!important;font-weight:700;font-size:.88rem;margin-top:.9rem;box-shadow:0 8px 20px -8px rgba(2,132,199,.8)}
+.ip-footer-cta:hover{filter:brightness(1.1)}
+.ip-footer-bottom{border-top:1px solid #1e293b;background:rgba(0,0,0,.25)}
+.ip-footer-bottom-in{max-width:80rem;margin:0 auto;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;font-size:.8rem;color:#94a3b8}
 .ip-footer-bottom nav{display:flex;gap:1.1rem}
-@media(max-width:1024px){.ip-footer-in{grid-template-columns:1.4fr 1fr 1fr;gap:1.8rem;padding:2.4rem 1rem 1.6rem}}
-@media(max-width:639px){.ip-footer{margin-top:2.5rem}.ip-footer-in{grid-template-columns:1fr 1fr;gap:1.1rem 1.4rem;padding:1.6rem 1rem 1.1rem}.ip-footer-in>div:first-child{grid-column:1/-1}.ip-footer h4{font-size:.88rem;margin-bottom:.55rem}.ip-footer p{font-size:.82rem;line-height:1.5;margin-top:.45rem}.ip-footer ul{gap:.35rem;font-size:.82rem}.ip-footer ul a{display:inline-block;padding:.18rem 0}.ip-socials{margin-top:.6rem;gap:.35rem}.ip-socials a{font-size:.7rem;padding:.28rem .55rem;min-height:28px}.ip-footer-bottom-in{padding:.75rem 1rem;flex-direction:column;gap:.35rem;text-align:center;justify-content:center;font-size:.75rem}.ip-footer-bottom nav{gap:1rem}.ip-footer-bottom nav a{padding:.3rem .2rem}}
+.ip-footer-bottom a{color:#94a3b8;text-decoration:none}.ip-footer-bottom a:hover{color:#38bdf8}
+@media(max-width:1024px){.ip-footer-in{grid-template-columns:1fr 1fr 1fr;gap:1.7rem 1.6rem;padding:2.3rem 1rem 1.7rem;
+ grid-template-areas:"brand brand services" "links contact stay"}}
+@media(max-width:639px){
+ .ip-footer{margin-top:2.4rem}
+ .ip-footer-in{grid-template-columns:1fr 1fr;gap:1.35rem 1.2rem;padding:1.7rem 1rem 1.25rem;
+  grid-template-areas:"brand brand" "services links" "contact stay"}
+ .ip-footer-brand p{font-size:.83rem;line-height:1.55;margin-top:.5rem;max-width:34rem}
+ .ip-footer h4{font-size:.88rem;margin-bottom:.7rem;padding-bottom:.4rem}
+ .ip-footer ul{gap:.32rem;font-size:.83rem}
+ .ip-footer ul a{padding:.22rem 0}
+ .ip-footer-contact li{gap:.45rem;font-size:.83rem}
+ .ip-footer-contact .ic{width:1.2rem;height:1.2rem;font-size:.7rem}
+ .ip-footer-stay p{font-size:.83rem;line-height:1.55;margin-top:0}
+ .ip-footer-cta{width:100%;margin-top:.7rem;padding:.55rem .6rem;font-size:.84rem}
+ .ip-socials{margin-top:.7rem;gap:.35rem}
+ .ip-socials a{font-size:.7rem;padding:.3rem .6rem;min-height:30px;display:inline-flex;align-items:center}
+ .ip-footer-bottom-in{padding:.75rem 1rem;flex-direction:column;gap:.3rem;text-align:center;justify-content:center;font-size:.75rem}
+ .ip-footer-bottom nav{gap:1rem}.ip-footer-bottom nav a{padding:.3rem .2rem}}
+@media(max-width:380px){.ip-footer-in{gap:1.15rem .9rem;padding:1.5rem .85rem 1.1rem}
+ .ip-footer ul,.ip-footer-contact li,.ip-footer-stay p{font-size:.8rem}}
 .ip-wa{position:fixed;right:18px;bottom:18px;z-index:999;width:56px;height:56px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(34,197,94,.45);text-decoration:none;animation:ip-wa-pulse 2.4s infinite}
 .ip-wa:hover{background:#16a34a}
 .ip-wa svg{width:30px;height:30px;display:block}
@@ -226,7 +264,7 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    @endif
   </nav>
   <div class="ip-header-right">
-   <button class="ip-icon-btn" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')" aria-label="Toggle dark mode">
+   <button class="ip-icon-btn" onclick="var d=document.documentElement.classList.toggle('dark');document.body.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';void document.body.offsetHeight;localStorage.setItem('theme',d?'dark':'light')" aria-label="Toggle dark mode">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
    <a href="{{ route('contact') }}" class="ip-quote ip-quote-head">Get a Quote</a>
    @include('frontend.user-status')
@@ -261,19 +299,19 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
 <main>@yield('content')</main>
 <footer class="ip-footer">
  <div class="ip-footer-in">
-  <div>
+  <div class="ip-footer-brand">
    <a href="{{ route('home') }}" class="ip-brand" style="color:#fff"><img src="{{ asset('images/logo.svg') }}" alt="InnoPark IT" class="w-9 h-9 rounded-xl" style="width:36px;height:36px;flex:none;display:block">
    <span class="ip-brand-name">InnoPark <span>IT</span></span></a>
    <p>{{ \App\Models\Setting::get('footer_about','Transforming your digital dreams into reality since 2023.') }}</p>
    @php $socials = collect(['Facebook'=>'social_facebook','X'=>'social_x','Instagram'=>'social_instagram','LinkedIn'=>'social_linkedin','YouTube'=>'social_youtube','Pinterest'=>'social_pinterest','Telegram'=>'social_telegram','WhatsApp'=>'social_whatsapp','Reddit'=>'social_reddit','Discord'=>'social_discord','TikTok'=>'social_tiktok','GitHub'=>'social_github'])->map(fn($k)=>\App\Models\Setting::get($k))->filter(); @endphp
    @if($socials->isNotEmpty())<div class="ip-socials">@foreach($socials as $label=>$url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $label }}</a>@endforeach</div>@endif
   </div>
-  <div><h4>Services</h4>
+  <div class="ip-footer-services"><h4>Services</h4>
    <ul><li><a href="{{ route('services') }}">Graphics Design</a></li>
    <li><a href="{{ route('services') }}">Video Editing</a></li>
    <li><a href="{{ route('services') }}">Web Development</a></li>
    <li><a href="{{ route('services') }}">App Development</a></li><li><a href="{{ route('services') }}">Custom Software</a></li><li><a href="{{ route('services') }}">AI Solutions</a></li><li><a href="{{ route('services') }}">E-Commerce</a></li></ul></div>
-  <div><h4>Quick Links</h4>
+  <div class="ip-footer-links"><h4>Quick Links</h4>
    <ul><li><a href="{{ route('home') }}">Home</a></li><li><a href="{{ route('services') }}">Services</a></li><li><a href="{{ route('about') }}">About Us</a></li>
    <li><a href="{{ route('blog.index') }}">Blog</a></li>
    <li><a href="{{ route('contact') }}">Contact</a></li>
@@ -282,15 +320,20 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    @php try { $footerPages=\App\Models\Page::where('is_published',true)->where('show_in_footer',true)->orderBy('sort_order')->get(); } catch (\Throwable) { $footerPages=collect(); } @endphp
    @foreach($footerPages as $fp)<li><a href="{{ route('page.show',$fp->slug) }}">{{ $fp->title }}</a></li>@endforeach
    </ul></div>
-  <div><h4>Contact</h4>
+  <div class="ip-footer-contact"><h4>Contact</h4>
    @if(\App\Models\Setting::get('show_contact_in_footer','1') === '1')
    <ul>
-    <li>{{ \App\Models\Setting::get('contact_address','Kishoreganj, Dhaka, Bangladesh') }}</li>
-    <li><a href="mailto:{{ \App\Models\Setting::get('contact_email','info@innoparkit.com') }}">{{ \App\Models\Setting::get('contact_email','info@innoparkit.com') }}</a></li>
-    <li><a href="tel:{{ preg_replace('/[^+0-9]/','',\App\Models\Setting::get('contact_phone','+8801712-916848')) }}">{{ \App\Models\Setting::get('contact_phone','+8801712-916848') }}</a></li>
+    <li><span class="ic">📍</span><span>{{ \App\Models\Setting::get('contact_address','Kishoreganj, Dhaka, Bangladesh') }}</span></li>
+    <li><span class="ic">✉️</span><a href="mailto:{{ \App\Models\Setting::get('contact_email','info@innoparkit.com') }}">{{ \App\Models\Setting::get('contact_email','info@innoparkit.com') }}</a></li>
+    <li><span class="ic">📞</span><a href="tel:{{ preg_replace('/[^+0-9]/','',\App\Models\Setting::get('contact_phone','+8801712-916848')) }}">{{ \App\Models\Setting::get('contact_phone','+8801712-916848') }}</a></li>
     @if(\App\Models\Setting::get('contact_phone_2'))<li>{{ \App\Models\Setting::get('contact_phone_2') }}</li>@endif
     @if(\App\Models\Setting::get('contact_short_description'))<li>{{ \App\Models\Setting::get('contact_short_description') }}</li>@endif
    </ul>@endif</div>
+  <div class="ip-footer-stay"><h4>Stay Updated</h4>
+   <p>Tech news, guides and project ideas — read the blog or write with us.</p>
+   <a href="{{ route('contact') }}" class="ip-footer-cta">Get a Free Quote</a>
+   <ul style="margin-top:.8rem"><li><a href="{{ route('blog.index') }}">Latest Articles</a></li>
+   <li><a href="{{ route('writer.apply') }}">Become a Writer</a></li></ul></div>
  </div>
  <div class="ip-footer-bottom"><div class="ip-footer-bottom-in">
   <span>{{ \App\Models\Setting::get('copyright','© '.date('Y').' InnoPark IT. All rights reserved.') }}</span>
@@ -322,7 +365,31 @@ document.getElementById('cookiesAccept').addEventListener('click',()=>{
  document.getElementById('cookiesWarning').style.display='none';});
 </script>
 @endif
-<script>document.getElementById('mobileMenuBtn')?.addEventListener('click',function(){var m=document.getElementById('mobileMenu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'));});</script>
+<script>
+document.getElementById('mobileMenuBtn')?.addEventListener('click',function(){var m=document.getElementById('mobileMenu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'));});
+/* Blog pages: scroll down hides the company header (blog magazine nav stays
+   sticky and slides to the top); scroll up brings the header back. */
+(function(){
+ var blogNav=document.querySelector('.ipb-nav'),header=document.querySelector('.ip-header');
+ if(!blogNav||!header)return;
+ document.body.classList.add('has-blog-nav');
+ function setHeaderH(){var bar=header.querySelector('.ip-header-in');
+  document.documentElement.style.setProperty('--ip-header-h',((bar?bar.offsetHeight:64)+1)+'px');}
+ setHeaderH();window.addEventListener('resize',setHeaderH,{passive:true});
+ var lastY=window.scrollY||0,ticking=false;
+ function onScroll(){
+  ticking=false;
+  var y=window.scrollY||0,delta=y-lastY;
+  var menuOpen=document.querySelector('.ip-mobile-menu.open,.ip-user.open');
+  if(menuOpen||y<100||delta<-5){document.documentElement.classList.remove('ip-header-hidden');}
+  else if(delta>5&&y>180){document.documentElement.classList.add('ip-header-hidden');}
+  if(Math.abs(delta)>2)lastY=y;
+ }
+ window.addEventListener('scroll',function(){
+  if(!ticking){ticking=true;requestAnimationFrame(onScroll);}
+ },{passive:true});
+})();
+</script>
 {!! \App\Models\Setting::get('adsense_activation_code','') !!}
 {!! \App\Models\Setting::get('custom_code_footer','') !!}
 </body></html>
