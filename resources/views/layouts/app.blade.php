@@ -5,7 +5,54 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title','Dashboard') · {{ \App\Models\Setting::get('app_name','Innopark IT') }}</title>
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
-<script>(function(){var t=localStorage.getItem('theme')||'{{ auth()->user()?->theme ?? 'light' }}';if(t==='dark')document.documentElement.classList.add('dark');})();</script>
+<script>
+(function(){try{var t=localStorage.getItem('theme')||'{{ auth()->user()?->theme ?? 'light' }}';
+if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();
+window.admToggleTheme=function(){
+ var dark=document.documentElement.classList.toggle('dark');
+ try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
+ var b=document.getElementById('themeToggle');
+ if(b){b.setAttribute('aria-pressed',dark?'true':'false');
+  b.querySelector('.adm-icon-moon').style.display=dark?'none':'block';
+  b.querySelector('.adm-icon-sun').style.display=dark?'block':'none';}
+ try{fetch('{{ route('admin.theme') }}',{method:'POST',
+  headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Content-Type':'application/json','Accept':'application/json'},
+  body:JSON.stringify({theme:dark?'dark':'light'})}).catch(function(){});}catch(e){}
+};
+window.admToggleMenu=function(id,btn){
+ var m=document.getElementById(id);if(!m)return;
+ var open=m.classList.toggle('open');
+ if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+};
+window.admToggleSidebar=function(){
+ var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
+ if(!sb)return;
+ if(window.innerWidth>=1024){document.body.classList.toggle('adm-collapsed');return;}
+ var open=sb.classList.toggle('open');
+ if(ov)ov.classList.toggle('show',open);
+};
+window.admCloseSidebar=function(){
+ var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
+ if(sb)sb.classList.remove('open');if(ov)ov.classList.remove('show');
+};
+document.addEventListener('click',function(e){
+ if(!e.target.closest||!e.target.closest('[data-dropdown]'))
+  document.querySelectorAll('.dropdown-menu.open').forEach(function(m){m.classList.remove('open');});
+});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){document.querySelectorAll('.dropdown-menu.open').forEach(function(m){m.classList.remove('open');});admCloseSidebar();}
+});
+document.addEventListener('DOMContentLoaded',function(){
+ var dark=document.documentElement.classList.contains('dark');
+ var b=document.getElementById('themeToggle');
+ if(b){b.setAttribute('aria-pressed',dark?'true':'false');
+  var moon=b.querySelector('.adm-icon-moon'),sun=b.querySelector('.adm-icon-sun');
+  if(moon)moon.style.display=dark?'none':'block';
+  if(sun)sun.style.display=dark?'block':'none';}
+ var ov=document.getElementById('sidebarOverlay');
+ if(ov)ov.addEventListener('click',admCloseSidebar);
+});
+</script>
 @vite(['resources/css/app.css','resources/js/app.js'])
 @include('layouts.admin-css')
 </head>
@@ -96,7 +143,7 @@
 </aside>
 <div class="adm-main-wrap">
  <header class="adm-topbar">
-  <button id="sidebarToggle" class="btn btn-ghost btn-sm" aria-label="Toggle sidebar" style="padding:.45rem .6rem">
+  <button type="button" id="sidebarToggle" onclick="admToggleSidebar()" class="btn btn-ghost btn-sm" aria-label="Toggle sidebar" style="padding:.45rem .6rem">
    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <nav style="font-size:.9rem;color:var(--adm-mut)" class="hidden sm:block">
    <a href="{{ route('admin.dashboard') }}" style="color:inherit;text-decoration:none">Home</a>
@@ -110,16 +157,16 @@
   <a href="{{ route('admin.comments.index',['status'=>'pending']) }}" class="btn btn-ghost btn-sm" style="margin-left:auto" title="Pending comments">
    💬 <span class="adm-badge-count" style="margin:0">{{ $pendingComments }}</span></a>
   @endif
-  <button id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode" style="padding:.45rem .6rem;{{ $pendingComments>0?'':'margin-left:auto' }}">
-   <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
+  <button type="button" id="themeToggle" onclick="admToggleTheme()" aria-pressed="false" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode" style="padding:.45rem .6rem;{{ $pendingComments>0?'':'margin-left:auto' }}">
+   <svg class="adm-icon-moon" style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg><svg class="adm-icon-sun" style="width:20px;height:20px;display:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
   <div class="relative">
-   <button data-dropdown="profileMenu" style="display:flex;align-items:center;gap:.55rem;background:none;border:none;cursor:pointer;color:var(--adm-ink);padding:.25rem">
+   <button type="button" data-dropdown="profileMenu" aria-haspopup="true" aria-expanded="false" onclick="admToggleMenu('profileMenu',this)" style="display:flex;align-items:center;gap:.55rem;background:none;border:none;cursor:pointer;color:var(--adm-ink);padding:.25rem">
     <span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span>
     <span class="hidden sm:block" style="text-align:left;line-height:1.25">
      <span style="display:block;font-size:.9rem;font-weight:700">{{ auth()->user()->name }}</span>
      <span style="display:block;font-size:.75rem;color:var(--adm-mut)">{{ auth()->user()->email }}</span></span>
    </button>
-   <div id="profileMenu" class="dropdown-menu hidden absolute right-0 z-50" style="margin-top:.5rem;width:230px;padding:.5rem">
+   <div id="profileMenu" class="dropdown-menu" style="position:absolute;right:0;top:calc(100% + .5rem);z-index:80;width:230px;padding:.5rem">
     <div style="padding:.5rem .75rem;border-bottom:1px solid var(--adm-line);margin-bottom:.35rem">
      <p style="font-weight:700;font-size:.9rem;margin:0">{{ auth()->user()->name }}</p>
      <p style="font-size:.78rem;color:var(--adm-mut);margin:.15rem 0 0">{{ auth()->user()->email }}</p></div>
@@ -136,27 +183,4 @@
   @yield('content')
  </main>
 </div>
-<script>
-(function(){
- var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOverlay');
- function close(){sb.classList.remove('open');ov.classList.remove('show');}
- document.getElementById('sidebarToggle').addEventListener('click',function(){
-  if(window.innerWidth>=1024)return;
-  sb.classList.toggle('open');ov.classList.toggle('show',sb.classList.contains('open'));});
- ov.addEventListener('click',close);
- sb.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
- document.querySelectorAll('[data-dropdown]').forEach(function(btn){
-  btn.addEventListener('click',function(e){e.stopPropagation();
-   document.getElementById(btn.dataset.dropdown).classList.toggle('hidden');});});
- document.addEventListener('click',function(){
-  document.querySelectorAll('.dropdown-menu').forEach(function(m){m.classList.add('hidden');});});
- var tt=document.getElementById('themeToggle');
- tt.addEventListener('click',function(){
-  var dark=document.documentElement.classList.toggle('dark');
-  localStorage.setItem('theme',dark?'dark':'light');
-  fetch('{{ route('admin.theme') }}',{method:'POST',
-   headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Content-Type':'application/json'},
-   body:JSON.stringify({theme:dark?'dark':'light'})}).catch(function(){});});
-})();
-</script>
 </body></html>

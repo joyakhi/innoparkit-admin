@@ -65,7 +65,10 @@ tbody tr{border-top:1px solid var(--adm-line)}tbody tr:hover{background:var(--ad
 .adm-topbar{position:sticky;top:0;z-index:20;min-height:64px;background:var(--adm-card);border-bottom:1px solid var(--adm-line);display:flex;align-items:center;gap:.7rem;padding:.5rem 1rem}
 .adm-main{padding:1.1rem;max-width:1400px;margin:0 auto;width:100%;box-sizing:border-box;overflow-x:hidden}
 @media(min-width:640px){.adm-main{padding:1.5rem}}
-.dropdown-menu{background:var(--adm-card);border:1px solid var(--adm-line);border-radius:1rem;box-shadow:0 18px 40px -18px rgba(2,6,23,.4)}
+.dropdown-menu{display:none;background:var(--adm-card);color:var(--adm-ink);border:1px solid var(--adm-line);border-radius:1rem;box-shadow:0 18px 40px -18px rgba(2,6,23,.4)}
+.dropdown-menu.open{display:block}
+.adm-topbar{z-index:60}
+@media(min-width:1024px){body.adm-collapsed #sidebar{transform:translateX(-100%)}body.adm-collapsed .adm-main-wrap{padding-left:0}}
 /* utility subset (stale-bundle insurance) */
 .flex{display:flex}.grid{display:grid}.hidden{display:none}.block{display:block}.inline-flex{display:inline-flex}
 .items-center{align-items:center}.items-start{align-items:flex-start}.items-end{align-items:flex-end}
