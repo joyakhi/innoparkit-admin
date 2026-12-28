@@ -23,11 +23,13 @@ class FrontendPolishTest extends TestCase {
    ->assertSee('ip-header-hidden',false)
    ->assertSee('translateY(-100%)',false)
    ->assertSee('top:var(--ip-header-h,65px)',false)
-   ->assertSee('html.ip-header-hidden .ipb-nav{top:0}',false)
+   ->assertSee('html.ip-header-hidden .ipb-nav{top:0!important}',false)
+   ->assertSee("important(blogNav, 'top', hidden ? '0px' : headerHeight + 'px')",false)
+   ->assertSee("important(header, 'transform', hidden ? 'translateY(-100%)' : 'translateY(0)')",false)
    ->assertSee("addEventListener('scroll'",false)
    ->assertSee('requestAnimationFrame(onScroll)',false);
   // Non-blog page still ships the guard (no blog nav => no hiding).
-  $this->get('/')->assertOk()->assertSee("if(!blogNav||!header)return",false);
+  $this->get('/')->assertOk()->assertSee('if (!blogNav || !header) return;',false);
  }
 
  public function test_footer_updated_structure_balanced_mobile_grid(): void {
@@ -43,9 +45,9 @@ class FrontendPolishTest extends TestCase {
  public function test_admin_dark_toggle_instant_html_and_body(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['admApplyTheme','document.body.classList.toggle(\'dark\',dark)',
-   "document.documentElement.classList.toggle('dark',dark)",
-   'void document.body.offsetHeight','colorScheme',
+  foreach (['function applyTheme(dark, persist)','el.classList.toggle(\'dark\', dark)',
+   'void body.offsetHeight','colorScheme',
+   "important(body, 'background-color', dark ? '#020617' : '#f1f5f9')",
    'body.dark .card','html.dark,body.dark'] as $n)
    $this->assertStringContainsString($n,$html,$n);
  }
@@ -53,12 +55,14 @@ class FrontendPolishTest extends TestCase {
  public function test_admin_sidebar_one_click_and_groups(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['admToggleSidebar(event)','ev.stopPropagation()','adm-sidebar-open',
-   'id="sidebarOverlay" onclick="admCloseSidebar()"','admToggleGroup(this)',
+  foreach (['data-adm-action="sidebar-toggle"','event.stopPropagation()','adm-sidebar-open',
+   'id="sidebarOverlay" data-adm-action="sidebar-close"','data-adm-action="group-toggle"',
    'adm-group-items','touch-action:manipulation','pointer-events:none',
-   'aria-controls="sidebar"'] as $n)
+   'aria-controls="sidebar"',
+   "important(sidebar, 'transform', sidebarOpen ? 'translateX(0)' : 'translateX(-105%)')"] as $n)
    $this->assertStringContainsString($n,$html,$n);
-  // Exactly one click handler on the hamburger (no duplicate touch+click).
-  $this->assertSame(1,substr_count($html,'admToggleSidebar(event)'));
+  // One delegated document click listener; no inline chrome handlers.
+  $this->assertSame(1,substr_count($html,"document.addEventListener('click', onAdmChromeClick)"));
+  $this->assertStringNotContainsString('onclick="adm',$html);
  }
 }

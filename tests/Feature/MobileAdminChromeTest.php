@@ -14,7 +14,8 @@ class MobileAdminChromeTest extends TestCase {
    'min-width:48px!important','min-height:48px!important','z-index:90',
    '#sidebarToggle svg,#themeToggle svg','pointer-events:none',
    // double-fire debounce: one press = one toggle
-   'admDebounce',"admDebounce('sidebar')","admDebounce('theme')",
+   'lastActionAt','if (now - (lastActionAt[key] || 0) < 350) return false',
+   'data-adm-action="sidebar-toggle"','data-adm-action="theme-toggle"',
    // no innerWidth branch that can no-op on phones reporting large width
    "matchMedia('(min-width:1024px)')",
    // off-canvas open wins over any stale rule at phone width
@@ -31,7 +32,7 @@ class MobileAdminChromeTest extends TestCase {
  public function test_blog_header_hide_accumulates_scroll_distance(): void {
   $this->seed();
   $html = $this->get(route('blog.index'))->assertOk()->getContent();
-  foreach (['anchorY','y>anchorY+50','y<anchorY-30','ip-header-hidden',
+  foreach (['downDistance','upDistance','downDistance >= 24','upDistance >= 16','ip-header-hidden',
    'transform:translateY(-100%)!important',
    // mobile footer: balanced 2-col, no orphan contact, no overflow
    'grid-template-areas:"brand brand" "services links" "contact stay"',

@@ -32,7 +32,7 @@ class LiveFixTest extends TestCase {
  public function test_dark_css_self_contained_and_cookie_persist(): void {
   $html = $this->actingAs($this->admin())->get(route('admin.dashboard'))->assertOk()->getContent();
   foreach (['html.dark body{background:#020617!important','html.dark .card','html.dark #sidebar',
-            'html.dark .adm-topbar','html.dark .adm-input','document.cookie=\'theme=\'' ] as $needle)
+            'html.dark .adm-topbar','html.dark .adm-input','document.cookie = \'theme=\' + theme' ] as $needle)
    $this->assertStringContainsString($needle, $html);
  }
  public function test_all_admin_create_pages_have_admin_css(): void {

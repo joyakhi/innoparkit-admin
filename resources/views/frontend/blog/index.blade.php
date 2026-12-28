@@ -3,7 +3,7 @@
 @section('content')
 @include('frontend.blog.nav')
 <style>
-.ipb-sec{margin:2rem 0}.ipb-sec h2{font-size:1.35rem;font-weight:800;margin:0 0 1rem;color:#0f172a}
+.ipb-sec{margin:2rem 0}.ipb-sec h2{font-size:1.35rem;font-weight:800;margin:0 0 1rem;color:var(--ink,#0f172a)}
 .ipb-ticker{display:flex;gap:.7rem;align-items:center;background:#dc2626;color:#fff;border-radius:.8rem;padding:.55rem .9rem;overflow:hidden;margin-top:1rem}
 .ipb-ticker b{background:#fff;color:#dc2626;padding:.15rem .6rem;border-radius:999px;font-size:.75rem;white-space:nowrap;text-transform:uppercase}
 .ipb-ticker a{color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
@@ -22,24 +22,34 @@
 .ipb-dots{position:absolute;right:1rem;bottom:1rem;z-index:3;display:flex;gap:.4rem}
 .ipb-dots button{width:.6rem;height:.6rem;border-radius:999px;border:0;background:rgba(255,255,255,.45);cursor:pointer;padding:0}
 .ipb-dots button.on{background:#fff;width:1.4rem}
-.ipb-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
-.ipb-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.ipb-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:stretch}
+.ipb-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:stretch}
 .ipb-tabs{display:flex;gap:.4rem;margin-bottom:.9rem}
 .ipb-tabs button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:.3rem .9rem;font-weight:700;font-size:.82rem;cursor:pointer;color:#334155}
 .ipb-tabs button.on{background:#2563eb;color:#fff;border-color:#2563eb}
-.ipb-rank{display:flex;gap:.8rem;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid #e2e8f0}
+.ipb-mr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem 1.4rem}
+.ipb-rank{display:flex;gap:.8rem;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid #e2e8f0;min-width:0}
 .ipb-rank .n{font-size:1.5rem;font-weight:800;color:#2563eb;line-height:1;min-width:1.6rem}
-.ipb-rank a{color:#0f172a;font-weight:700;text-decoration:none;font-size:.95rem}
-.ipb-rank small{color:#64748b;display:block;margin-top:.15rem}
-.ipb-author{text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.1rem .7rem}
+.ipb-rank a{color:var(--ink,#0f172a);font-weight:700;text-decoration:none;font-size:.95rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ipb-rank small{color:var(--mut,#64748b);display:block;margin-top:.15rem}
+.ipb-author{text-align:center;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:1rem;padding:1.1rem .7rem}
 .ipb-author .av{width:3.4rem;height:3.4rem;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:1.3rem;display:flex;align-items:center;justify-content:center;margin:0 auto .6rem}
-.ipb-author a{color:#0f172a;font-weight:800;text-decoration:none}
-.ipb-author small{color:#64748b;display:block}
+.ipb-author a{color:var(--ink,#0f172a);font-weight:800;text-decoration:none}
+.ipb-author small{color:var(--mut,#64748b);display:block}
 .ipb-writer{background:linear-gradient(120deg,#1e3a8a,#7c3aed);color:#fff;border-radius:1.1rem;padding:1.8rem;display:flex;gap:1.2rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .ipb-writer h2{color:#fff;margin:0 0 .4rem}.ipb-writer p{margin:0;color:#dbeafe;max-width:34rem}
 .ipb-writer a{background:#fff;color:#1e3a8a;font-weight:800;padding:.7rem 1.4rem;border-radius:.7rem;text-decoration:none;white-space:nowrap}
-@media(max-width:900px){.ipb-grid4{grid-template-columns:repeat(2,1fr)}.ipb-grid3{grid-template-columns:1fr}}
-@media(max-width:640px){.ipb-slider{aspect-ratio:16/10;max-height:300px}.ipb-slide .ov{padding:1rem}.ipb-arrow{width:2rem;height:2rem}.ipb-grid4{grid-template-columns:1fr 1fr;gap:.7rem}}
+@media(max-width:900px){.ipb-grid4,.ipb-grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ipb-slider{aspect-ratio:16/10;max-height:300px}.ipb-slide .ov{padding:1rem}.ipb-arrow{width:2rem;height:2rem}
+.ipb-sec{margin:1.45rem 0}.ipb-sec h2{font-size:1.08rem;margin-bottom:.65rem}
+.ipb-grid4,.ipb-grid3{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ipb-tabs{overflow-x:auto;scrollbar-width:none;padding-bottom:.1rem}.ipb-tabs button{flex:none;padding:.28rem .75rem;font-size:.78rem}
+.ipb-mr{gap:.6rem}.ipb-rank{gap:.5rem;padding:.6rem;border:1px solid var(--line,#e2e8f0);border-radius:.85rem;background:var(--card,#fff)}
+.ipb-rank .n{font-size:1.05rem;min-width:auto}.ipb-rank a{font-size:.8rem;line-height:1.3;min-height:2.6em}
+.ipb-rank small{font-size:.67rem;line-height:1.35;margin-top:.25rem}
+.ipb-author{padding:.75rem .45rem;border-radius:.9rem}.ipb-author .av{width:2.6rem;height:2.6rem;font-size:1.05rem;margin-bottom:.45rem}
+.ipb-author a{font-size:.84rem}.ipb-author small{font-size:.7rem;line-height:1.35}}
+@media(max-width:380px){.ipb-grid4,.ipb-grid3,.ipb-mr{gap:.55rem}.ipb-rank{padding:.55rem}}
 </style>
 <div class="ip-page"><section class="ip-page-wrap">
  <div class="ip-blog-head">

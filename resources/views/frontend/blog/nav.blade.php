@@ -40,7 +40,7 @@
 @media(max-width:640px){.ipb-nav input{width:6.5rem}.ipb-nav .brand{font-size:.92rem}
 .ipb-nav .links{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:.55rem}
 .ipb-nav .links a{padding:.55rem .55rem;font-size:.84rem;flex:none}}
-html.ip-header-hidden .ipb-nav{top:0}
+html.ip-header-hidden .ipb-nav{top:0!important}
 </style>
 <div class="ipb-nav"><div class="ipb-nav-in">
  <a class="brand" href="{{ route('blog.index') }}">InnoPark <span>News</span></a>

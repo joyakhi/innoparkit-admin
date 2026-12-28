@@ -41,8 +41,8 @@ body.has-blog-nav [id]{scroll-margin-top:168px}
 body{margin:0;background:#fff;color:#0f172a;min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}.ip-ad-wrap{max-width:80rem;margin:0 auto;padding:0 1rem;width:100%;box-sizing:border-box}.ip-cookies{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(2,6,23,.97);color:#f1f5f9;border-top:1px solid #334155}.ip-cookies-in{max-width:80rem;margin:0 auto;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}.ip-cookies p{flex:1;min-width:12rem;font-size:.88rem;margin:0;line-height:1.5}.ip-cookies a,.ip-cookies button{min-height:42px;padding:.55rem 1.1rem;border-radius:.7rem;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none}.ip-cookies button{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none}.ip-cookies a{border:1px solid #475569;color:#e2e8f0}
 .dark body{background:#020617;color:#f1f5f9}
 img{max-width:100%}
-.ip-header{position:sticky;top:0;z-index:60;transition:transform .35s ease;will-change:transform}
-html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;pointer-events:none}
+.ip-header{position:sticky;top:0;z-index:60;transition:transform .35s ease,visibility .35s ease;will-change:transform}
+html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;visibility:hidden;pointer-events:none}
 .ip-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e2e8f0;backdrop-filter:blur(8px)}
 .dark .ip-header{background:rgba(2,6,23,.96);border-bottom-color:#1e293b}
 .ip-header-in{max-width:80rem;margin:0 auto;padding:0 1rem;height:64px;display:flex;align-items:center;gap:1rem}
@@ -183,17 +183,21 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;pointer-e
 .ip-chip{display:inline-flex;align-items:center;min-height:40px;padding:.45rem 1rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none}
 .ip-chip.on{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border-color:transparent}
 .ip-blog-grid{display:grid;gap:1.6rem;align-items:start}
-.ip-posts{display:grid;gap:1.1rem}
-.ip-pcard-post{overflow:hidden;padding:0;display:flex;flex-direction:column}
-.ip-pcard-post img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.ip-post-in2{padding:1.1rem;display:flex;flex-direction:column;gap:.55rem;flex:1}
-.ip-post-in2 h3{font-size:1.05rem;line-height:1.4;font-weight:800;margin:0}
+.ip-posts{display:grid;gap:1.1rem;align-items:stretch}
+.ip-pcard-post{overflow:hidden;padding:0;display:flex;flex-direction:column;height:100%;min-width:0}
+.ip-card-media{display:block;width:100%;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#0f2f5f,#2563eb 58%,#0ea5e9);flex:none}
+.ip-pcard-post .ip-card-media img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.ip-card-placeholder{height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.92);font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ip-post-in2{padding:1.1rem;display:flex;flex-direction:column;gap:.55rem;flex:1;min-width:0}
+.ip-post-in2 h3{font-size:1.05rem;line-height:1.4;font-weight:800;margin:0;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ip-post-in2 h3 a{color:var(--ink);text-decoration:none}
 .ip-post-in2 h3 a:hover{color:#0284c7}
 .ip-post-in2 p{color:var(--mut);font-size:.9rem;line-height:1.6;margin:0}
-.ip-tag2{align-self:flex-start;display:inline-block;padding:.24rem .7rem;border-radius:999px;background:rgba(14,165,233,.13);color:#0369a1;font-size:.76rem;font-weight:700;text-decoration:none}
+.ip-post-in2 .ip-card-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ip-tag2{align-self:flex-start;display:inline-flex;align-items:center;min-height:1.35rem;max-width:100%;padding:.24rem .7rem;border-radius:999px;background:rgba(14,165,233,.13);color:#0369a1;font-size:.76rem;line-height:1.15;font-weight:700;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ip-tag2-empty{visibility:hidden}
 .dark .ip-tag2{color:#7dd3fc}
-.ip-meta2{margin-top:auto;padding-top:.5rem;font-size:.8rem;color:var(--mut)}
+.ip-meta2{margin-top:auto;padding-top:.5rem;font-size:.8rem;line-height:1.45;color:var(--mut)}
 .ip-side{display:grid;gap:1.1rem}
 .ip-side h3{font-size:1rem;font-weight:800;margin:0 0 .8rem;color:var(--ink)}
 .ip-cat-list{list-style:none;margin:0;padding:0;display:grid;gap:.15rem;font-size:.92rem}
@@ -225,7 +229,7 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;pointer-e
 .dark .article-content a{color:#38bdf8}
 .ip-tags{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1.8rem;padding-top:1.2rem;border-top:1px solid var(--line)}
 .ip-empty{padding:2.6rem 1.2rem;text-align:center;color:var(--mut)}
-@media(min-width:640px){.ip-page-wrap{padding:3.2rem 1.5rem 4rem}.ip-page h1{font-size:2.7rem}.ip-search{width:auto}.ip-search .ip-in{width:16rem}.ip-posts{grid-template-columns:repeat(2,1fr)}.ip-form .row2{grid-template-columns:1fr 1fr}}
+@media(min-width:640px){.ip-page-wrap{padding:3.2rem 1.5rem 4rem}.ip-page h1{font-size:2.7rem}.ip-search{width:auto}.ip-search .ip-in{width:16rem}.ip-posts{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-posts-3{grid-template-columns:repeat(3,minmax(0,1fr))}.ip-form .row2{grid-template-columns:1fr 1fr}}
 @media(min-width:1024px){.ip-blog-grid{grid-template-columns:minmax(0,1fr) 320px}.ip-contact-grid{grid-template-columns:1fr 1.4fr}}
 @media(max-width:639px){
  .ip-page-wrap{padding:1.6rem .9rem 2.2rem}
@@ -239,8 +243,23 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;pointer-e
  .ip-prose{font-size:.96rem}
  .ip-article{padding:1.1rem}.ip-article h1{font-size:1.55rem}.ip-article .sum{font-size:.98rem}
  .ip-share{margin-left:0;width:100%}.ip-share a{flex:1;justify-content:center}
- .ip-post-in2{padding:.95rem}.ip-post-in2 h3{font-size:1rem}
+ /* Compact, equal-height 2-column news cards (Latest/Breaking/Featured/category/related) */
+ .ip-posts,.ip-posts-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+ .ip-pcard-post{border-radius:.9rem;box-shadow:0 5px 18px -14px rgba(2,6,23,.28)}
+ .ip-post-in2{padding:.65rem .65rem .7rem;gap:.38rem}
+ .ip-tag2{min-height:1.15rem;padding:.16rem .45rem;font-size:.62rem}
+ .ip-post-in2 h3{font-size:.86rem;line-height:1.32;min-height:2.64em}
+ .ip-post-in2 .ip-card-summary{display:none}
+ .ip-meta2{padding-top:.35rem;font-size:.68rem;line-height:1.35;min-height:2.7em}
+ .ip-meta-author{display:none}
  .ip-chips{gap:.4rem}.ip-chip{min-height:38px;padding:.4rem .8rem;font-size:.84rem}
+}
+@media(max-width:380px){
+ .ip-posts,.ip-posts-3{gap:.55rem}
+ .ip-post-in2{padding:.58rem .58rem .62rem;gap:.34rem}
+ .ip-tag2{font-size:.6rem;padding:.14rem .4rem}
+ .ip-post-in2 h3{font-size:.82rem}
+ .ip-meta2{font-size:.65rem}
 }
 
 /* Pagination (Laravel markup) self-contained */
@@ -379,40 +398,9 @@ document.getElementById('cookiesAccept').addEventListener('click',()=>{
 @endif
 <script>
 document.getElementById('mobileMenuBtn')?.addEventListener('click',function(){var m=document.getElementById('mobileMenu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'));});
-/* Blog pages: scroll down hides the company header (blog magazine nav stays
-   sticky and slides to the top); scroll up brings the header back. */
-(function(){
- var blogNav=document.querySelector('.ipb-nav'),header=document.querySelector('.ip-header');
- if(!blogNav||!header)return;
- document.body.classList.add('has-blog-nav');
- function setHeaderH(){var bar=header.querySelector('.ip-header-in');
-  document.documentElement.style.setProperty('--ip-header-h',((bar?bar.offsetHeight:64)+1)+'px');}
- setHeaderH();window.addEventListener('resize',setHeaderH,{passive:true});
- /* Accumulate distance from an anchor: gradual / smooth scrolling moves
-    only a few px per frame, so per-frame delta never crossed the old
-    threshold and the header never hid (desktop or mobile). */
- var anchorY=window.scrollY||0,lastY=anchorY,ticking=false;
- function onScroll(){
-  ticking=false;
-  var y=window.scrollY||document.documentElement.scrollTop||0;
-  var menuOpen=document.querySelector('.ip-mobile-menu.open,.ip-user.open');
-  if(menuOpen||y<90){
-   document.documentElement.classList.remove('ip-header-hidden');
-   anchorY=y;
-  }else if(y>anchorY+50&&y>140){
-   document.documentElement.classList.add('ip-header-hidden');
-   anchorY=y;
-  }else if(y<anchorY-30){
-   document.documentElement.classList.remove('ip-header-hidden');
-   anchorY=y;
-  }
-  lastY=y;
- }
- window.addEventListener('scroll',function(){
-  if(!ticking){ticking=true;requestAnimationFrame(onScroll);}
- },{passive:true});
-})();
 </script>
+@include('frontend.blog-scroll-js')
+
 {!! \App\Models\Setting::get('adsense_activation_code','') !!}
 {!! \App\Models\Setting::get('custom_code_footer','') !!}
 </body></html>

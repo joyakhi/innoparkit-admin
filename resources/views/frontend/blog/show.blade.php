@@ -246,7 +246,7 @@
  @endif
  @if($related->isNotEmpty())
  <h2 style="font-size:1.5rem;font-weight:800;margin:2.2rem 0 1.1rem;color:var(--ink)">Related Posts</h2>
- <div class="ip-posts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))">
+ <div class="ip-posts ip-posts-3">
   @foreach($related as $post)@include('frontend.post-card')@endforeach
  </div>
  @endif
