@@ -9,12 +9,14 @@ class AdminChromeTest extends TestCase {
   $this->seed();
   $admin = User::where('email','admin@innoparkit.com')->first();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['id="admSidebarToggle"','for="admSidebarToggle"','id="themeToggle"',
+  foreach (['onclick="admToggleSidebar()"','function admToggleSidebar','onclick="admCloseSidebar()"','id="themeToggle"',
    route('admin.theme.toggle'),'id="profileMenu"','adm-profile-details',
-   '#admSidebarToggle:checked ~ #sidebar',route('admin.profile'),route('logout')] as $needle)
+   'body.adm-sidebar-open #sidebar','z-index:9999',route('admin.profile'),route('logout')] as $needle)
    $this->assertStringContainsString($needle,$html,$needle);
   $this->assertStringNotContainsString('data-adm-action',$html);
   $this->assertStringNotContainsString('onAdmChromeClick',$html);
+  $this->assertStringNotContainsString('admin.sidebar.toggle',$html);
+  $this->assertStringNotContainsString('admSidebarToggle',$html);
  }
  public function test_theme_persists_to_db(): void {
   $this->seed();

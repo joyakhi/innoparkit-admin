@@ -114,5 +114,6 @@ Route::middleware('auth')->group(function () {
   Route::put('profile/password',[ProfileController::class,'password'])->name('profile.password');
   Route::post('theme',[ProfileController::class,'theme'])->name('theme');
   Route::get('theme/toggle',[ProfileController::class,'toggleTheme'])->name('theme.toggle');
+  Route::get('sidebar/toggle',[ProfileController::class,'toggleSidebar'])->name('sidebar.toggle');
  });
 });

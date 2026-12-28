@@ -52,7 +52,7 @@ class FrontendPolishTest extends TestCase {
  public function test_admin_sidebar_one_click_and_groups(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['id="admSidebarToggle"','for="admSidebarToggle"','#admSidebarToggle:checked ~ #sidebar',
+  foreach (['onclick="admToggleSidebar()"','body.adm-sidebar-open #sidebar',
    'adm-group-items','touch-action:manipulation','pointer-events:none'] as $n)
    $this->assertStringContainsString($n,$html,$n);
   $this->assertStringNotContainsString('data-adm-action',$html);

@@ -14,16 +14,19 @@
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
 @vite(['resources/css/app.css','resources/js/app.js'])
 @include('layouts.admin-css')
+<script>
+function admToggleSidebar(){document.body.classList.toggle('adm-sidebar-open');}
+function admCloseSidebar(){document.body.classList.remove('adm-sidebar-open');}
+</script>
 </head>
 <body class="{{ $admTheme === 'dark' ? 'dark' : '' }}" data-theme="{{ $admTheme }}" data-theme-url="{{ route('admin.theme') }}" data-csrf-token="{{ csrf_token() }}">
-<input type="checkbox" id="admSidebarToggle" class="adm-sidebar-checkbox" aria-label="Toggle sidebar">
-<label for="admSidebarToggle" id="sidebarOverlay" aria-hidden="true"></label>
+<div id="sidebarOverlay" onclick="admCloseSidebar()" aria-hidden="true"></div>
 <aside id="sidebar">
  <a href="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:.7rem;padding:0 1.25rem;min-height:64px;border-bottom:1px solid var(--adm-line);text-decoration:none;color:var(--adm-ink);flex:none">
   <img src="{{ \App\Models\Setting::get('logo') ? asset('storage/'.\App\Models\Setting::get('logo')) : asset('images/logo.svg') }}" alt="Logo" style="width:36px;height:36px;border-radius:.7rem;object-fit:contain;flex:none">
   <span style="font-weight:800;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ \App\Models\Setting::get('app_name','Innopark IT') }}</span>
  </a>
- <label for="admSidebarToggle" id="sidebarClose" aria-label="Close sidebar" class="adm-sidebar-close">✕</label>
+ <button type="button" id="sidebarClose" onclick="admCloseSidebar()" aria-label="Close sidebar" class="adm-sidebar-close">✕</button>
  <nav style="flex:1;overflow-y:auto;padding:.6rem .7rem 1rem">
   @php
    $pendingComments = 0;
@@ -106,8 +109,8 @@
 </aside>
 <div class="adm-main-wrap">
  <header class="adm-topbar">
-  <label for="admSidebarToggle" id="sidebarToggle" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle sidebar" title="Menu">
-   <svg style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span style="pointer-events:none;font-weight:700;font-size:.9rem">Menu</span></label>
+  <button type="button" id="sidebarToggle" onclick="admToggleSidebar()" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle sidebar" title="Menu" style="min-width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent">
+   <svg style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span style="pointer-events:none;font-weight:700;font-size:.9rem">Menu</span></button>
   <nav style="font-size:.9rem;color:var(--adm-mut)" class="hidden sm:block">
    <a href="{{ route('admin.dashboard') }}" style="color:inherit;text-decoration:none">Home</a>
    <span style="margin:0 .3rem">/</span>

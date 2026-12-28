@@ -238,7 +238,7 @@ body.adm-sidebar-open #sidebarOverlay{display:block;pointer-events:auto}
 /* ===== Mobile chrome hardening (Joy phone: sidebar/dark press did nothing) =====
    Big 48px tap targets, highest stacking in the topbar, taps land on the
    button itself (icon never intercepts), nothing can cover them. */
-.adm-chrome-btn,#sidebarToggle,#themeToggle{
+.adm-chrome-btn,#sidebarToggle,#sidebarToggleDesktop,#themeToggle{
  min-width:48px!important;min-height:48px!important;width:48px;height:48px;
  padding:0!important;display:inline-flex;align-items:center;justify-content:center;
  position:relative;z-index:90;pointer-events:auto;flex:none;
@@ -323,9 +323,240 @@ html.dark .adm-card,html.dark .settings-panel,html.dark .adm-mode{
 html.dark table th{background:#0b1e33!important;color:#a8b6c8!important;border-color:#1e293b!important}
 html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 
-/* ===== NO-JS chrome (final word): checkbox sidebar, server theme, details menu =====
+/* ===== NO-JS chrome (final word): server-link sidebar + theme, details menu =====
+   Sidebar state is a server-rendered body class from the sidebar cookie:
+   sidebar-open / sidebar-closed / sidebar-default (desktop open, mobile
+   closed). Menu/overlay/close are plain links. No checkbox, no label, no JS. */
+#sidebarToggle,#sidebarToggleDesktop,#sidebarClose{text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#themeToggle{text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.adm-profile-details summary::-webkit-details-marker{display:none}
+.adm-profile-details .dropdown-menu{display:none}
+.adm-profile-details[open] .dropdown-menu{display:block!important}
+.adm-menu-desktop{display:none!important}
+@media(max-width:1023px){
+ #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;
+  transition:transform .3s ease,visibility 0s linear .3s!important;z-index:95!important}
+ body.sidebar-open #sidebar{transform:none!important;visibility:visible!important;
+  transition:transform .3s ease,visibility 0s!important;box-shadow:0 0 60px rgba(2,6,23,.4)}
+ #sidebarOverlay{display:none!important}
+ body.sidebar-open #sidebarOverlay{display:block!important;position:fixed;inset:0;
+  background:rgba(2,6,23,.55);z-index:94!important;cursor:pointer}
+ .adm-main-wrap{padding-left:0!important}
+}
+@media(min-width:1024px){
+ .adm-menu-mobile{display:none!important}
+ .adm-menu-desktop{display:inline-flex!important}
+ #sidebar{transform:none!important;visibility:visible!important;transition:transform .3s ease!important}
+ .adm-main-wrap{padding-left:264px!important;transition:padding-left .3s ease}
+ body.sidebar-closed #sidebar{transform:translateX(-105%)!important;visibility:hidden!important}
+ body.sidebar-closed .adm-main-wrap{padding-left:0!important}
+ #sidebarOverlay{display:none!important}
+ .adm-sidebar-close{display:none!important}
+}
+.settings-panel{display:block}.settings-panel.hidden{display:none!important}.settings-panel.active{display:block}
+.settings-tab{cursor:pointer}
+.badge-blue{background:#e0f2fe;color:#0369a1}.badge-red{background:#ffe4e6;color:#9f1239}
+.aspect-video{aspect-ratio:16/9}.capitalize{text-transform:capitalize}.break-all{word-break:break-all}
+.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.underline{text-decoration:underline}
+.bg-white{background:var(--adm-card)}.bg-slate-50{background:var(--adm-soft)}.bg-slate-950{background:#020617}
+.bg-amber-50{background:#fffbeb}.bg-emerald-50{background:#ecfdf5}.bg-sky-100{background:#e0f2fe}
+.border-amber-200{border-color:#fde68a}.border-emerald-200{border-color:#a7f3d0}.border-dashed{border-style:dashed}
+.text-amber-500{color:#f59e0b}.text-amber-700{color:#b45309}.text-emerald-800{color:#065f46}
+.max-w-xl{max-width:36rem}.min-h-screen{min-height:100vh}.p-10{padding:2.5rem}
+.px-1{padding-left:.25rem;padding-right:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+.pl-10{padding-left:2.5rem}.mr-1{margin-right:.25rem}.mr-4{margin-right:1rem}.mb-0{margin-bottom:0}
+.gap-1\.5{gap:.375rem}.w-4{width:1rem}.h-4{height:1rem}.w-14{width:3.5rem}.h-14{height:3.5rem}
+.w-2\.5{width:.625rem}.h-2\.5{height:.625rem}.rounded-t-lg{border-top-left-radius:.6rem;border-top-right-radius:.6rem}
+.min-w-\[480px\]{min-width:480px}.min-w-\[560px\]{min-width:560px}.min-w-\[640px\]{min-width:640px}
+.min-w-\[720px\]{min-width:720px}.min-w-\[760px\]{min-width:760px}.min-h-\[380px\]{min-height:380px}
+.text-\[9px\]{font-size:9px}.text-\[10px\]{font-size:10px}.text-\[13px\]{font-size:13px}
+.\!px-2\.5{padding-left:.625rem!important;padding-right:.625rem!important}
+.\!px-3{padding-left:.75rem!important;padding-right:.75rem!important}
+.\!px-6{padding-left:1.5rem!important;padding-right:1.5rem!important}
+.\!py-1{padding-top:.25rem!important;padding-bottom:.25rem!important}
+.\!py-1\.5{padding-top:.375rem!important;padding-bottom:.375rem!important}
+.\!py-2{padding-top:.5rem!important;padding-bottom:.5rem!important}
+.\!py-2\.5{padding-top:.625rem!important;padding-bottom:.625rem!important}
+.\!py-3{padding-top:.75rem!important;padding-bottom:.75rem!important}
+.\!mb-0{margin-bottom:0!important}.\!w-auto{width:auto!important}
+.\!bg-amber-100{background:#fef3c7!important}.\!text-amber-700{color:#b45309!important}
+.photo-row{display:flex;gap:.8rem;align-items:flex-start;flex-wrap:wrap}
+.row-check{width:1.1rem;height:1.1rem;accent-color:#0284c7}
+@media(min-width:640px){.sm\:col-span-2{grid-column:span 2}.sm\:p-8{padding:2rem}}
+@media(min-width:1024px){.lg\:col-span-3{grid-column:span 3}.lg\:grid-cols-\[1fr\,340px\]{grid-template-columns:1fr 340px}}
+@media(min-width:1280px){.xl\:grid-cols-3{grid-template-columns:repeat(3,1fr)}}
+/* generic form safety: no unstyled field anywhere in admin */
+.adm-main input[type=text],.adm-main input[type=email],.adm-main input[type=password],
+.adm-main input[type=url],.adm-main input[type=number],.adm-main input[type=tel],
+.adm-main input[type=search],.adm-main input[type=date],.adm-main input[type=datetime-local],
+.adm-main input[type=file],.adm-main select,.adm-main textarea{
+ box-sizing:border-box;border:1px solid var(--adm-line);border-radius:.75rem;
+ background:var(--adm-card);color:var(--adm-ink);padding:.55rem .8rem;font-size:.92rem;
+ min-height:40px;font-family:inherit;max-width:100%}
+.adm-main textarea{line-height:1.55}
+.adm-main input:focus,.adm-main select:focus,.adm-main textarea:focus{
+ outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.adm-main label{color:var(--adm-ink)}
+.adm-main h1,.adm-main h2,.adm-main h3,.adm-main h4{color:var(--adm-ink)}
+/* ===== Dark mode: fully self-contained, no utility dependence ===== */
+html.dark{color-scheme:dark;--adm-bg:#020617;--adm-card:#0f172a;--adm-ink:#f1f5f9;--adm-mut:#a8b6c8;--adm-line:#1e293b;--adm-soft:#0b1e33}
+html.dark body{background:#020617!important;color:#f1f5f9!important}
+html.dark .card,html.dark #sidebar,html.dark .adm-topbar,html.dark .dropdown-menu{
+ background:#0f172a!important;color:#f1f5f9!important;border-color:#1e293b!important}
+html.dark .bg-white,html.dark .bg-slate-50,html.dark .bg-slate-100,html.dark .bg-slate-200{background:#0f172a!important}
+html.dark .bg-amber-50{background:#451a03!important}html.dark .bg-emerald-50{background:#022c22!important}
+html.dark .bg-sky-100{background:#082f49!important}
+html.dark .input,html.dark .adm-input,html.dark .adm-main input,html.dark .adm-main select,html.dark .adm-main textarea{
+ background:#0b1220!important;color:#f1f5f9!important;border-color:#1e293b!important}
+html.dark .th,html.dark .adm-table th{background:#0b1e33!important;color:#a8b6c8!important}
+html.dark .td,html.dark .adm-table td{color:#f1f5f9!important}
+html.dark tbody tr{border-top-color:#1e293b}html.dark tbody tr:hover{background:#0b1e33}
+html.dark .text-slate-400,html.dark .text-slate-500,html.dark .text-slate-600{color:#94a3b8!important}
+html.dark .text-slate-700,html.dark .text-slate-800,html.dark .text-slate-900{color:#f1f5f9!important}
+html.dark .dark\:text-slate-100,html.dark .dark\:text-slate-200,html.dark .dark\:text-slate-300{color:#e2e8f0}
+html.dark .dark\:text-slate-400{color:#94a3b8}html.dark .dark\:text-white{color:#fff}
+html.dark .dark\:text-sky-300,html.dark .dark\:text-sky-400{color:#38bdf8}
+html.dark .dark\:text-amber-300{color:#fcd34d}
+html.dark .dark\:bg-slate-700{background:#334155}html.dark .dark\:bg-slate-900\/60{background:rgba(15,23,42,.6)}
+html.dark .dark\:bg-slate-950{background:#020617}html.dark .dark\:bg-sky-900{background:#0c4a6e}
+html.dark .dark\:bg-amber-950{background:#451a03}
+html.dark .dark\:border-slate-700,html.dark .dark\:border-slate-800,
+html.dark .dark\:border-slate-800\/60{border-color:#1e293b}
+html.dark .dark\:border-amber-800{border-color:#92400e}
+html.dark .border-slate-100,html.dark .border-slate-200,html.dark .border-slate-300{border-color:#1e293b!important}
+html.dark .btn-ghost{background:#0b1e33;color:#f1f5f9;border-color:#1e293b}
+html.dark .navlink{color:#a8b6c8}html.dark .navlink:hover{background:#0b1e33;color:#f1f5f9}
+html.dark select option{color:#f1f5f9;background:#0f172a}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#94a3b8;opacity:1}
+
+/* ===== Instant dark repaint + one-click sidebar (live fix) ===== */
+html{color-scheme:light}
+html.dark,body.dark{color-scheme:dark;--adm-bg:#020617;--adm-card:#0f172a;--adm-ink:#f1f5f9;--adm-mut:#a8b6c8;--adm-line:#1e293b;--adm-soft:#0b1e33}
+body,.card,#sidebar,.adm-topbar,.dropdown-menu,.input,.adm-input,.btn-ghost,.navlink,.th,.td{
+ transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+#sidebar{transition:transform .3s ease,background-color .25s ease,color .25s ease}
+body.dark{background:#020617!important;color:#f1f5f9!important}
+body.dark .card,body.dark #sidebar,body.dark .adm-topbar,body.dark .dropdown-menu{
+ background:#0f172a!important;color:#f1f5f9!important;border-color:#1e293b!important}
+body.dark .bg-white,body.dark .bg-slate-50,body.dark .bg-slate-100,body.dark .bg-slate-200{background:#0f172a!important}
+body.dark .input,body.dark .adm-input,body.dark .adm-main input,body.dark .adm-main select,body.dark .adm-main textarea{
+ background:#0b1220!important;color:#f1f5f9!important;border-color:#1e293b!important}
+body.dark .text-slate-700,body.dark .text-slate-800,body.dark .text-slate-900{color:#f1f5f9!important}
+body.dark .text-slate-400,body.dark .text-slate-500,body.dark .text-slate-600{color:#94a3b8!important}
+body.dark .border-slate-100,body.dark .border-slate-200,body.dark .border-slate-300{border-color:#1e293b!important}
+body.dark .btn-ghost{background:#0b1e33;color:#f1f5f9;border-color:#1e293b}
+body.dark .navlink{color:#a8b6c8}body.dark .navlink:hover{background:#0b1e33;color:#f1f5f9}
+body.dark .adm-group{color:#a8b6c8}
+/* one-click touch: no hover-delay double-tap, big targets */
+button,a,.navlink,.adm-group-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sidebarToggle{min-width:44px;min-height:44px}
+/* stacking: sidebar above topbar, overlay below sidebar but above content;
+   overlay only intercepts clicks while open */
+#sidebar{z-index:70}
+#sidebarOverlay{z-index:65;pointer-events:none}
+#sidebarOverlay.show{pointer-events:auto}
+body.adm-sidebar-open #sidebar{transform:none;box-shadow:0 0 60px rgba(2,6,23,.35)}
+body.adm-sidebar-open #sidebarOverlay{display:block;pointer-events:auto}
+@media(min-width:1024px){body.adm-sidebar-open #sidebarOverlay{display:none}}
+/* collapsible groups */
+.adm-group-btn{display:flex;align-items:center;justify-content:space-between;width:100%;
+ background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;min-height:40px}
+.adm-group-chev{transition:transform .25s ease;font-size:.8rem}
+.adm-group-btn.collapsed .adm-group-chev{transform:rotate(-90deg)}
+.adm-group-items{display:block}
+.adm-group-items.collapsed{display:none}
+@media(prefers-reduced-motion:reduce){body,.card,#sidebar,.adm-topbar{transition:none}}
+
+/* ===== Mobile chrome hardening (Joy phone: sidebar/dark press did nothing) =====
+   Big 48px tap targets, highest stacking in the topbar, taps land on the
+   button itself (icon never intercepts), nothing can cover them. */
+.adm-chrome-btn,#sidebarToggle,#sidebarToggleDesktop,#themeToggle{
+ min-width:48px!important;min-height:48px!important;width:48px;height:48px;
+ padding:0!important;display:inline-flex;align-items:center;justify-content:center;
+ position:relative;z-index:90;pointer-events:auto;flex:none;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sidebarToggle svg,#themeToggle svg{width:24px;height:24px;pointer-events:none;flex:none}
+.adm-topbar{flex-wrap:nowrap}
+.adm-topbar>*{flex:none}
+.adm-sidebar-close{display:none}
+@media(max-width:1023px){
+ /* off-canvas: closed fully off-screen, open fully on-screen — !important
+    so no stale/compiled rule can keep it translated away */
+ #sidebar{left:0!important;width:min(300px,86vw)!important;z-index:95!important;
+  transform:translateX(-105%)!important;visibility:hidden;
+  transition:transform .3s ease,visibility 0s linear .3s}
+ body.adm-sidebar-open #sidebar,#sidebar.open{
+  transform:none!important;visibility:visible;
+  transition:transform .3s ease,visibility 0s;
+  box-shadow:0 0 60px rgba(2,6,23,.4)}
+ #sidebarOverlay{z-index:94!important}
+ .adm-topbar{z-index:60!important;padding:.4rem .6rem;gap:.45rem}
+ .adm-sidebar-close{display:flex;position:absolute;top:8px;right:8px;
+  width:48px;height:48px;min-width:48px;min-height:48px;z-index:96;
+  align-items:center;justify-content:center;border:none;border-radius:.8rem;
+  background:var(--adm-soft);color:var(--adm-ink);font-size:1.15rem;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+}
+@media(max-width:767px){
+ /* keep the topbar uncrowded at phone width: breadcrumb + search hidden
+    by media query directly, not utility classes */
+ .adm-topbar nav,.adm-topbar form{display:none!important}
+}
+@media(min-width:1024px){
+ #sidebar{visibility:visible}
+ body.adm-collapsed #sidebar{transform:translateX(-105%)!important;visibility:hidden}
+}
+
+/* ===== Theme final word: light AND dark forced !important on EVERY surface =====
+   Compiled Tailwind dark: utilities / stale bundles can never keep the
+   dashboard dark in light mode (or light in dark mode) again. */
+html:not(.dark){color-scheme:light;--adm-bg:#f1f5f9;--adm-card:#ffffff;--adm-ink:#0f172a;--adm-mut:#52637a;--adm-line:#dbe4ef;--adm-soft:#eef6fd}
+html:not(.dark) body{background:#f1f5f9!important;color:#0f172a!important}
+html:not(.dark) .adm-main,html:not(.dark) .adm-main-wrap{background:#f1f5f9!important;color:#0f172a!important}
+html:not(.dark) .card,html:not(.dark) .adm-card,html:not(.dark) #sidebar,html:not(.dark) .adm-topbar,
+html:not(.dark) .dropdown-menu,html:not(.dark) .settings-panel,html:not(.dark) .adm-mode{
+ background:#ffffff!important;color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) .bg-white,html:not(.dark) .bg-slate-50,html:not(.dark) .bg-slate-100,
+html:not(.dark) .bg-slate-200,html:not(.dark) .dark\:bg-slate-700,html:not(.dark) .dark\:bg-slate-800,
+html:not(.dark) .dark\:bg-slate-900,html:not(.dark) .dark\:bg-slate-900\/60,
+html:not(.dark) .dark\:bg-slate-950,html:not(.dark) .dark\:bg-sky-900{background:#ffffff!important}
+html:not(.dark) .dark\:bg-amber-950{background:#fffbeb!important}
+html:not(.dark) .input,html:not(.dark) .adm-input,html:not(.dark) .adm-main input,
+html:not(.dark) .adm-main select,html:not(.dark) .adm-main textarea{
+ background:#ffffff!important;color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) .th,html:not(.dark) .adm-table th,html:not(.dark) table th{
+ background:#eef6fd!important;color:#52637a!important;border-color:#dbe4ef!important}
+html:not(.dark) .td,html:not(.dark) .adm-table td,html:not(.dark) table td{
+ color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) tbody tr{border-top-color:#dbe4ef!important}
+html:not(.dark) tbody tr:hover{background:#eef6fd!important}
+html:not(.dark) .text-slate-700,html:not(.dark) .text-slate-800,html:not(.dark) .text-slate-900,
+html:not(.dark) .dark\:text-slate-100,html:not(.dark) .dark\:text-slate-200,
+html:not(.dark) .dark\:text-slate-300,html:not(.dark) .dark\:text-white{color:#0f172a!important}
+html:not(.dark) .text-slate-400,html:not(.dark) .text-slate-500,html:not(.dark) .text-slate-600,
+html:not(.dark) .dark\:text-slate-400{color:#52637a!important}
+html:not(.dark) .dark\:text-sky-300,html:not(.dark) .dark\:text-sky-400{color:#0369a1!important}
+html:not(.dark) .dark\:text-amber-300{color:#b45309!important}
+html:not(.dark) .border-slate-100,html:not(.dark) .border-slate-200,html:not(.dark) .border-slate-300,
+html:not(.dark) .dark\:border-slate-700,html:not(.dark) .dark\:border-slate-800,
+html:not(.dark) .dark\:border-slate-800\/60{border-color:#dbe4ef!important}
+html:not(.dark) .btn-ghost{background:#eef6fd!important;color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) .navlink{color:#52637a!important}
+html:not(.dark) .navlink:hover{background:#eef6fd!important;color:#0f172a!important}
+html:not(.dark) .navlink.active{background:linear-gradient(135deg,#0284c7,#2563eb)!important;color:#fff!important}
+html:not(.dark) .adm-group,html:not(.dark) .adm-hint,html:not(.dark) .adm-empty{color:#52637a!important}
+html:not(.dark) .adm-head h1,html:not(.dark) .adm-section-title,html:not(.dark) .label,
+html:not(.dark) .adm-label{color:#0f172a!important}
+html:not(.dark) select option{color:#0f172a!important;background:#fff!important}
+html:not(.dark) input::placeholder,html:not(.dark) textarea::placeholder{color:#64748b!important;opacity:1}
+html.dark .adm-main,html.dark .adm-main-wrap{background:#020617!important;color:#f1f5f9!important}
+html.dark .adm-card,html.dark .settings-panel,html.dark .adm-mode{
+ background:#0f172a!important;color:#f1f5f9!important;border-color:#1e293b!important}
+html.dark table th{background:#0b1e33!important;color:#a8b6c8!important;border-color:#1e293b!important}
+html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
+
+/* ===== NO-JS chrome (final word): server-link sidebar + theme, details menu =====
    Works with JavaScript completely disabled. One press = guaranteed. */
-.adm-sidebar-checkbox{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
 #sidebarToggle,#sidebarClose{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #themeToggle{text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .adm-profile-details summary::-webkit-details-marker{display:none}
@@ -334,18 +565,18 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 @media(max-width:1023px){
  #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;
   transition:transform .3s ease,visibility 0s linear .3s!important;z-index:95!important}
- #admSidebarToggle:checked ~ #sidebar{transform:none!important;visibility:visible!important;
+ body.sidebar-open #sidebar{transform:none!important;visibility:visible!important;
   transition:transform .3s ease,visibility 0s!important;box-shadow:0 0 60px rgba(2,6,23,.4)}
  #sidebarOverlay{display:none!important}
- #admSidebarToggle:checked ~ #sidebarOverlay{display:block!important;position:fixed;inset:0;
+ body.sidebar-open #sidebarOverlay{display:block!important;position:fixed;inset:0;
   background:rgba(2,6,23,.55);z-index:94!important;cursor:pointer}
  .adm-main-wrap{padding-left:0!important}
 }
 @media(min-width:1024px){
  #sidebar{transform:none!important;visibility:visible!important;transition:transform .3s ease!important}
  .adm-main-wrap{padding-left:264px!important;transition:padding-left .3s ease}
- #admSidebarToggle:checked ~ #sidebar{transform:translateX(-105%)!important;visibility:hidden!important}
- #admSidebarToggle:checked ~ .adm-main-wrap{padding-left:0!important}
+ body.sidebar-closed #sidebar{transform:translateX(-105%)!important;visibility:hidden!important}
+ body.sidebar-closed .adm-main-wrap{padding-left:0!important}
  #sidebarOverlay{display:none!important}
  .adm-sidebar-close{display:none!important}
 }
@@ -360,18 +591,41 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 #sidebar{z-index:9000!important}
 #sidebarOverlay{pointer-events:none!important;z-index:8999!important}
 @media(max-width:1023px){
- #admSidebarToggle:checked ~ #sidebarOverlay{pointer-events:auto!important;z-index:8999!important}
+ body.sidebar-open #sidebarOverlay{pointer-events:auto!important;z-index:8999!important}
  #sidebar{pointer-events:none!important}
- #admSidebarToggle:checked ~ #sidebar{pointer-events:auto!important}
+ body.sidebar-open #sidebar{pointer-events:auto!important}
 }
 @media(min-width:1024px){#sidebarOverlay{pointer-events:none!important}}
-#sidebarToggle,#themeToggle{
+#sidebarToggle,#sidebarToggleDesktop,#themeToggle{
  min-width:52px!important;min-height:52px!important;width:auto!important;height:52px!important;
  padding:0 .9rem!important;display:inline-flex!important;align-items:center!important;
  justify-content:center!important;gap:.45rem;position:relative;z-index:10000!important;
  pointer-events:auto!important;cursor:pointer!important;flex:none;
  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
  user-select:none;-webkit-user-select:none}
-#sidebarToggle svg,#themeToggle svg,#sidebarToggle span,#themeToggle span{pointer-events:none!important}
+#sidebarToggle svg,#sidebarToggleDesktop svg,#themeToggle svg,#sidebarToggle span,#sidebarToggleDesktop span,#themeToggle span{pointer-events:none!important}
 .adm-profile-details summary{min-height:52px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* Menu link per breakpoint: mobile link carries mobile target state,
+   desktop link carries desktop target state. ID rules beat tap-target rule. */
+@media(max-width:1023px){#sidebarToggleDesktop{display:none!important}}
+@media(min-width:1024px){#sidebarToggle{display:none!important}#sidebarToggleDesktop{display:inline-flex!important}}
+
+/* FINAL sidebar: instant inline JS body.adm-sidebar-open, no reload.
+   Mobile: closed default, open slides in. Desktop: open default, class collapses. */
+.adm-topbar{position:sticky!important;top:0!important;z-index:9999!important}
+#sidebarToggle{display:inline-flex!important}
+@media(max-width:1023px){
+ #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important;z-index:9000!important;transition:transform .3s ease,visibility .3s ease!important}
+ body.adm-sidebar-open #sidebar{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+ #sidebarOverlay{display:none!important;pointer-events:none!important;position:fixed!important;inset:0!important;background:rgba(2,6,23,.55)!important;z-index:8999!important}
+ body.adm-sidebar-open #sidebarOverlay{display:block!important;pointer-events:auto!important}
+ .adm-main-wrap{padding-left:0!important}
+}
+@media(min-width:1024px){
+ #sidebar{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;z-index:9000!important;transition:transform .3s ease,visibility .3s ease!important}
+ body.adm-sidebar-open #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important}
+ #sidebarOverlay{display:none!important;pointer-events:none!important}
+ .adm-main-wrap{padding-left:264px!important;transition:padding-left .3s ease!important}
+ body.adm-sidebar-open .adm-main-wrap{padding-left:0!important}
+}
 </style>

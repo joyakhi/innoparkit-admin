@@ -40,4 +40,17 @@ class ProfileController extends Controller {
   return redirect()->back(fallback: route('admin.dashboard'))
    ->cookie('theme',$next,60*24*365,'/',null,$request->secure(),false,false,'lax');
  }
+ /* No-JS sidebar toggle: plain link like theme. ?state=open|closed sets
+    explicitly (layout renders the right target per breakpoint, since the
+    server cannot know the viewport); no state flips the cookie. */
+ public function toggleSidebar(Request $request) {
+  $state = $request->query('state');
+  if (!in_array($state,['open','closed'],true)) {
+   $current = in_array($request->cookie('sidebar'),['open','closed'],true)
+    ? $request->cookie('sidebar') : 'open';
+   $state = $current === 'open' ? 'closed' : 'open';
+  }
+  return redirect()->back(fallback: route('admin.dashboard'))
+   ->cookie('sidebar',$state,60*24*365,'/',null,$request->secure(),false,false,'lax');
+ }
 }

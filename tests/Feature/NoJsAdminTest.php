@@ -29,15 +29,18 @@ class NoJsAdminTest extends TestCase {
   $this->assertStringContainsString('<html lang="en" class="" data-theme="light">',$html);
   $this->assertStringContainsString('adm-icon-moon',$html);
  }
- public function test_sidebar_checkbox_and_settings_server_tabs(): void {
+ public function test_sidebar_instant_js_and_settings_server_tabs(): void {
   $this->seed();
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['<input type="checkbox" id="admSidebarToggle"','<label for="admSidebarToggle" id="sidebarToggle"',
-   '<label for="admSidebarToggle" id="sidebarOverlay"','<label for="admSidebarToggle" id="sidebarClose"',
-   '#admSidebarToggle:checked ~ #sidebar','<details class="relative adm-profile-details">'] as $n)
+  foreach (['onclick="admToggleSidebar()"','function admToggleSidebar','onclick="admCloseSidebar()"',
+   'id="sidebarToggle"','id="sidebarOverlay"','id="sidebarClose"',
+   'body.adm-sidebar-open #sidebar','<details class="relative adm-profile-details">'] as $n)
    $this->assertStringContainsString($n,$html,$n);
+  $this->assertStringNotContainsString('admSidebarToggle',$html);
+  $this->assertStringNotContainsString('<label for=',$html);
   $this->assertStringNotContainsString('data-adm-action',$html);
+  $this->assertStringNotContainsString('sidebar/toggle',$html);
   // Settings: ?tab= renders only that panel's fields, no JS needed.
   $html = $this->actingAs($admin)->get(route('admin.settings.index',['tab'=>'contact']))
    ->assertOk()->getContent();
@@ -62,10 +65,10 @@ class NoJsAdminTest extends TestCase {
   foreach (['.adm-topbar{position:sticky!important;top:0;z-index:9999!important',
    '#sidebar{z-index:9000!important}',
    '#sidebarOverlay{pointer-events:none!important;z-index:8999!important}',
-   '#admSidebarToggle:checked ~ #sidebarOverlay{pointer-events:auto!important',
+   'body.adm-sidebar-open #sidebarOverlay{display:block!important;pointer-events:auto!important}',
    'min-width:52px!important;min-height:52px!important',
    'touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important',
-   '#sidebarToggle svg,#themeToggle svg,#sidebarToggle span,#themeToggle span{pointer-events:none!important}'] as $n)
+   '#sidebarToggle svg,#themeToggle svg'] as $n)
    $this->assertStringContainsString($n,$html,$n);
   $html = $this->actingAs($admin)->withCookie('theme','light')
    ->get(route('admin.dashboard'))->assertOk()->getContent();
