@@ -8,7 +8,7 @@
  <div class="card p-5" style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
   <div style="flex:1;min-width:240px">
    <strong>{{ $faq->question }}</strong>
-   <p style="color:var(--adm-mut);font-size:.9rem;margin:.4rem 0 0">{{ \Illuminate\Support\Str::limit($faq->answer,160) }}</p>
+   <p style="color:var(--adm-mut);font-size:.9rem;margin:.4rem 0 0">{{ \Illuminate\Support\Str::limit(strip_tags($faq->answer),160) }}</p>
    <p style="margin:.6rem 0 0"><span class="badge {{ $faq->is_active?'badge-green':'badge-amber' }}">{{ $faq->is_active?'Active':'Hidden' }}</span>
    <span class="badge">Order {{ $faq->sort_order }}</span></p>
   </div>

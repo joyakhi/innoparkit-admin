@@ -7,7 +7,7 @@
   @if($item->imageUrl())<img src="{{ $item->imageUrl() }}" alt="" class="w-full aspect-video object-cover">@endif
   <div class="p-4"><span class="badge">{{ $item->category }}</span>
    <h3 class="font-bold mt-2">{{ $item->title }}</h3>
-   <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">{{ $item->description }}</p>
+   <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">{{ strip_tags($item->description) }}</p>
    <div class="flex gap-3 mt-3">
     @can('portfolio.edit')<a href="{{ route('admin.portfolio.edit',$item) }}" class="text-sky-700 dark:text-sky-400 text-sm font-medium">Edit</a>@endcan
     @can('portfolio.delete')<form method="POST" action="{{ route('admin.portfolio.destroy',$item) }}" data-confirm="Delete this item?">@csrf @method('DELETE')<button class="text-rose-600 text-sm font-medium">Delete</button></form>@endcan

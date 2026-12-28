@@ -36,7 +36,7 @@
 
     /* Inline fallback guarantees the visual result even if a stylesheet
        is stale or a sticky/top rule loses specificity. */
-    important(header, 'position', 'sticky');
+    important(header, 'position', 'fixed');
     important(header, 'top', '0');
     important(header, 'transform', hidden ? 'translateY(-100%)' : 'translateY(0)');
     important(header, 'visibility', hidden ? 'hidden' : 'visible');
@@ -45,6 +45,10 @@
     important(header, 'z-index', '60');
 
     important(blogNav, 'position', 'sticky');
+    important(blogNav, 'display', 'block');
+    important(blogNav, 'visibility', 'visible');
+    important(blogNav, 'transform', 'none');
+    important(blogNav, 'opacity', '1');
     important(blogNav, 'top', hidden ? '0px' : headerHeight + 'px');
     important(blogNav, 'transition', 'top .35s ease');
     important(blogNav, 'z-index', '55');

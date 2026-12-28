@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\{Permission, Role};
 class DashboardController extends Controller {
  public function index() {
+  abort_unless(auth()->user()->can('dashboard.view'),403);
   $registrations = User::selectRaw("DATE(created_at) as day, COUNT(*) as total")
    ->where('created_at','>=',now()->subDays(13)->startOfDay())->groupBy('day')->orderBy('day')->get();
   $days = collect(range(13,0))->map(fn($i)=>now()->subDays($i)->toDateString());

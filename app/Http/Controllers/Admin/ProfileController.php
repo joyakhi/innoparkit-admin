@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 class ProfileController extends Controller {
- public function show() { return view('admin.profile',['user'=>auth()->user()->load('roles')]); }
+ public function show() { abort_unless(auth()->user()->can('profile.view'),403); return view('admin.profile',['user'=>auth()->user()->load('roles')]); }
  public function update(Request $request) {
+  abort_unless(auth()->user()->can('profile.edit'),403);
   $user = auth()->user();
   $data = $request->validate(['name'=>['required','string','max:255'],
    'email'=>['required','email',Rule::unique('users','email')->ignore($user->id)]]);
@@ -17,6 +18,7 @@ class ProfileController extends Controller {
   return back()->with('success','Profile updated.');
  }
  public function password(Request $request) {
+  abort_unless(auth()->user()->can('profile.edit'),403);
   $request->validate(['current_password'=>['required','current_password'],
    'password'=>['required','confirmed',Password::min(8)]]);
   auth()->user()->update(['password'=>Hash::make($request->password)]);

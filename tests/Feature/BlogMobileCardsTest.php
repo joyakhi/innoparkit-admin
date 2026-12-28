@@ -1,6 +1,6 @@
 <?php
 namespace Tests\Feature;
-use App\Models\Post;
+use App\Models\{Category,Post};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -32,7 +32,7 @@ class BlogMobileCardsTest extends TestCase
 
         $html = $this->get('/blog')->assertOk()
             ->assertSee('Latest Posts')
-            ->assertSee('Breaking News')
+            ->assertDontSee('🔴 Breaking News')
             ->assertSee('Featured Posts')
             ->assertSee('Most Read')
             ->assertSee('ip-card-media', false)
@@ -71,7 +71,7 @@ class BlogMobileCardsTest extends TestCase
 
     public function test_category_and_related_cards_share_mobile_grid(): void
     {
-        $this->get('/blog/category/mobile-phones')->assertOk()
+        $cat=Category::create(['name'=>'Test Cat','slug'=>'test-cat']); Post::published()->first()->update(['category_id'=>$cat->id]); $this->get('/blog/category/test-cat')->assertOk()
             ->assertSee('ip-card-media', false)
             ->assertSee('.ip-posts,.ip-posts-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}', false);
 

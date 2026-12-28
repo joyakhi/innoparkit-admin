@@ -237,7 +237,7 @@ class HomepageAdminTest extends TestCase {
   $mk('Most Read Story Delta',9999,[]);
   $res=$this->get('/blog')->assertOk()
    ->assertSee('ipbSlider',false)->assertSee('Slider Story Alpha')
-   ->assertSee('Breaking News')->assertSee('Breaking Story Beta')
+   ->assertDontSee('🔴 Breaking News')->assertSee('Breaking Story Beta')
    ->assertSee('Featured Posts')->assertSee('Featured Story Gamma')
    ->assertSee('Most Read')->assertSee('Become a Writer')
    ->assertSee('InnoPark')->assertSee('News');

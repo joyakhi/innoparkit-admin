@@ -7,26 +7,26 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 class SliderController extends Controller {
  public function index() {
-  abort_unless(auth()->user()->can('homepage.view'),403);
+  abort_unless(auth()->user()->can('sliders.view'),403);
   HomepageDefaults::ensureSeeded();
   return view('admin.homepage.sliders',['slides'=>Slider::orderBy('sort_order')->get()]);
  }
  public function create() {
-  abort_unless(auth()->user()->can('homepage.create'),403);
+  abort_unless(auth()->user()->can('sliders.create'),403);
   return view('admin.homepage.slider-form',['slide'=>new Slider(['theme'=>'navy','is_active'=>true,
    'cta1_text'=>'Start Your Project →','cta1_link'=>'/contact','cta2_text'=>'Explore Services','cta2_link'=>'/services'])]);
  }
  public function store(Request $request) {
-  abort_unless(auth()->user()->can('homepage.create'),403);
+  abort_unless(auth()->user()->can('sliders.create'),403);
   Slider::create($this->validated($request));
   return redirect()->route('admin.sliders.index')->with('success','Slide created.');
  }
  public function edit(Slider $slider) {
-  abort_unless(auth()->user()->can('homepage.edit'),403);
+  abort_unless(auth()->user()->can('sliders.edit'),403);
   return view('admin.homepage.slider-form',['slide'=>$slider]);
  }
  public function update(Request $request, Slider $slider) {
-  abort_unless(auth()->user()->can('homepage.edit'),403);
+  abort_unless(auth()->user()->can('sliders.edit'),403);
   $data=$this->validated($request);
   if ($request->boolean('remove_image')) {
    if ($slider->image && !str_starts_with($slider->image,'images/')) Storage::disk('public')->delete($slider->image);
@@ -36,7 +36,7 @@ class SliderController extends Controller {
   return redirect()->route('admin.sliders.index')->with('success','Slide updated.');
  }
  public function destroy(Slider $slider) {
-  abort_unless(auth()->user()->can('homepage.delete'),403);
+  abort_unless(auth()->user()->can('sliders.delete'),403);
   $slider->delete();
   return back()->with('success','Slide deleted.');
  }

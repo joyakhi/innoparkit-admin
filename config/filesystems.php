@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Must stay false: Laravel's built-in storage.local route would
+            // claim GET /storage/{path} (403) and shadow our public-storage
+            // route that serves uploaded ad/post/gallery images.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

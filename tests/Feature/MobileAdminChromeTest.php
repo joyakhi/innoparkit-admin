@@ -14,7 +14,7 @@ class MobileAdminChromeTest extends TestCase {
    'min-width:48px!important','min-height:48px!important','z-index:90',
    '#sidebarToggle svg,#themeToggle svg','pointer-events:none',
    // double-fire debounce: one press = one toggle
-   'onclick="admToggleSidebar()"',
+   'data-adm-toggle',
    'body.adm-sidebar-open #sidebar',
    // off-canvas open wins over any stale rule at phone width
    'body.adm-sidebar-open #sidebar{transform:translateX(0)!important',

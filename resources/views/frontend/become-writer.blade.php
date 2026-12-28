@@ -6,7 +6,7 @@
  <div class="ip-contact-grid">
   <div>
    <span class="ip-eyebrow2">Write for us</span>
-   <h1>Become a Writer ✍️</h1>
+   <h1>{{ \App\Models\Setting::get('page_writer_heading','Become a Writer') }}</h1>
    <p class="ip-page-sub">Join the InnoPark IT writing team. Approved writers get their own author page, can submit posts for review, and reach readers in the US, UK, Australia and beyond.</p>
    <div class="ip-info-list">
     <div class="ip-info"><div><b>1. Apply</b><span class="v">Tell us about yourself and share a writing sample.</span></div></div>

@@ -22,6 +22,8 @@ class HomepageController extends Controller {
    $rules["home_{$k}_subheading"]='nullable|string|max:500';
   }
   foreach (['home_about_text'=>'nullable|string|max:2000'] as $k=>$r) $rules[$k]=$r;
+  foreach (['page_services_heading','page_services_sub','page_about_heading','page_about_sub','page_contact_heading','page_contact_sub','page_blog_heading','page_blog_sub','page_writer_heading','page_writer_sub','header_cta_text','header_cta_link','footer_stay_heading','footer_stay_text','footer_cta_text','footer_cta_link'] as $k)
+   $rules[$k]='nullable|string|max:500';
   foreach (['blog_nav_enabled','blog_nav_featured','blog_nav_breaking','blog_nav_most_read','blog_nav_writer','blog_nav_search'] as $k)
    $rules[$k]='nullable|boolean';
   $rules['blog_nav_order']='nullable|string|max:255';

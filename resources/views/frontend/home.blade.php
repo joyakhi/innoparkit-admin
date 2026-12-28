@@ -32,7 +32,7 @@
 .ip-slide.active{opacity:1;visibility:visible;position:relative}
 .ip-slide-bg{position:absolute;inset:0}
 .ip-slide-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(60rem 30rem at 85% -10%,rgba(56,189,248,.35),transparent 60%),radial-gradient(40rem 24rem at -10% 110%,rgba(99,102,241,.35),transparent 60%)}
-.ip-slide-in{position:relative;z-index:2;width:100%;padding:5.5rem 0 6.5rem}
+.ip-slide-in{position:relative;z-index:2;width:100%;max-width:80rem;margin:0 auto;box-sizing:border-box;min-width:0;padding:5.5rem 1.5rem 6.5rem}
 .ip-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:999px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.45);color:#bae6fd;font-size:.82rem;font-weight:700;letter-spacing:.04em}
 .ip-slide h1,.ip-slide h2{font-size:2.4rem;line-height:1.08;font-weight:800;letter-spacing:-.025em;margin:1.2rem 0 0;max-width:46rem;color:#fff}
 @media(min-width:640px){.ip-slide h1,.ip-slide h2{font-size:3.6rem}}
@@ -144,7 +144,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 /* ===== Mobile/tablet compact redesign (Joy: hero shorter, cards smaller) ===== */
 @media(max-width:1024px){
  .ip-sec{padding:3.2rem 0}.ip-h2{font-size:2.1rem}
- .ip-slides{min-height:480px}.ip-slide-in{padding:3.6rem 0 4.6rem}
+ .ip-slides{min-height:480px}.ip-slide-in{padding:3.6rem 1.5rem 4.6rem}
  .ip-slide h1,.ip-slide h2{font-size:2.7rem}.ip-slide p{font-size:1.02rem}
 }
 @media(max-width:639px){
@@ -155,7 +155,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  .ip-btn{padding:.72rem 1.15rem;font-size:.92rem;min-height:44px}
  /* Hero: compact 420-480px */
  .ip-slides{min-height:0}
- .ip-slide-in{padding:2rem 0 3.4rem}
+ .ip-slide-in{padding:2rem 1.25rem 3.6rem}
  .ip-badge{font-size:.72rem;padding:.32rem .8rem}
  .ip-slide h1,.ip-slide h2{font-size:1.72rem;line-height:1.14;margin-top:.85rem}
  .ip-slide p{font-size:.94rem;line-height:1.55;margin-top:.75rem}
@@ -209,6 +209,35 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  .ip-home-blog{gap:.55rem}
 }
 @media(prefers-reduced-motion:reduce){.ip-slide *{animation:none!important;opacity:1!important;transform:none!important}html.ip-anim .ip-reveal{opacity:1;transform:none;transition:none}}
+/* ===== Hero slider safe text area (Joy: text was touching screen sides) =====
+   .ip-slide-in padding shorthand used to zero out .ip-wrap side padding.
+   Keep a safe gutter at every breakpoint; arrows get their own lane. */
+.ip-slide{min-width:0}
+.ip-slide-in{box-sizing:border-box;min-width:0;overflow-wrap:break-word}
+.ip-slide .ip-badge{max-width:100%;box-sizing:border-box;flex-wrap:wrap;white-space:normal;overflow-wrap:break-word;line-height:1.45}
+.ip-slide h1,.ip-slide h2{max-width:min(46rem,100%);overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.ip-slide p{max-width:min(38rem,100%);overflow-wrap:break-word}
+.ip-slide .ip-cta{max-width:100%}
+.ip-slide .ip-cta .ip-btn{min-width:0;max-width:100%;white-space:normal;text-align:center;overflow-wrap:break-word}
+.ip-stats{max-width:min(30rem,100%)}
+.ip-stat{min-width:0;overflow-wrap:break-word}
+.ip-stat b,.ip-stat span{overflow-wrap:anywhere}
+/* Arrows visible 641px+: reserve a lane so they never sit on the text
+   until the centred 80rem wrap clears them on wide screens. */
+@media(min-width:641px) and (max-width:1400px){
+ .ip-slide-in{padding-left:4.75rem;padding-right:4.75rem}
+}
+@media(max-width:640px){
+ .ip-slide-in{padding-left:1.25rem;padding-right:1.25rem;padding-bottom:3.6rem}
+ .ip-slide h1,.ip-slide h2{font-size:clamp(1.5rem,7.6vw,1.72rem);line-height:1.16;letter-spacing:-.015em}
+ .ip-slide p{font-size:.94rem}
+ .ip-dots{bottom:.95rem;padding:0 1rem;box-sizing:border-box}
+}
+@media(max-width:380px){
+ .ip-slide-in{padding-left:1.1rem;padding-right:1.1rem}
+ .ip-slide h1,.ip-slide h2{font-size:clamp(1.32rem,7.4vw,1.5rem)}
+ .ip-badge{font-size:.68rem}
+}
 </style>
 <script>document.documentElement.classList.add('ip-anim');</script>
 <div class="ip-home">
@@ -254,7 +283,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   <div class="ip-card ip-reveal">
    <span class="ip-ico"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $svc->iconPath() }}"/></svg></span>
    <h3>{{ $svc->title }}</h3><p>{{ $svc->description }}</p>
-   <a href="{{ route('services') }}" class="ip-more">Learn more →</a>
+   <a href="{{ $svc->detailUrl() }}" class="ip-more">Learn more →</a>
   </div>
   @endforeach
  </div>
@@ -264,7 +293,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 @if($sections['about']['enabled'])<section class="ip-sec ip-soft"><div class="ip-wrap ip-split">
  <div class="ip-reveal">@if($sections['about']['eyebrow'])<span class="ip-eyebrow">{{ $sections['about']['eyebrow'] }}</span>@endif
   <h2 class="ip-h2">{{ $sections['about']['heading'] }}</h2>
-  <p class="ip-sub" style="margin-left:0">{{ $settings['home_about_text'] ?? '' }}</p>
+  <div class="ip-sub" style="margin-left:0">{!! $settings['home_about_text'] ?? '' !!}</div>
   <div style="margin-top:1.8rem"><a href="{{ route('about') }}" class="ip-btn ip-btn-p">More About Us</a></div>
  </div>
  <div class="ip-grid ip-grid-2" style="margin-top:0">
@@ -290,6 +319,99 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   @endfor
  </div>
 </div></section>@endif
+
+{{-- ===== AI Image Generator (Joy's explicit request; Settings -> AI controls it) ===== --}}
+@if(\App\Services\GeminiImage::enabled() && ($settings['show_ai_image_home'] ?? '1') === '1')
+@php
+ $aiGuest = \App\Services\GeminiImage::guestAllowed();
+ $aiCanUse = auth()->check() && auth()->user()->can('ai-image.create');
+ $aiGenerated = session('ai_generated_id')
+  ? \App\Models\Media::where('path','like','ai-images/%')->find(session('ai_generated_id')) : null;
+ $aiSamples = \App\Models\Media::where('path','like','ai-images/%')->latest()->take(3)->get();
+@endphp
+<section class="ip-sec" id="ai-image-generator" style="padding-top:0"><div class="ip-wrap">
+ <div class="ip-reveal" style="position:relative;overflow:hidden;border-radius:1.6rem;padding:2.6rem 1.4rem;color:#fff;background:radial-gradient(50rem 24rem at 90% -20%,rgba(56,189,248,.45),transparent 60%),radial-gradient(40rem 22rem at -10% 115%,rgba(217,70,239,.35),transparent 60%),linear-gradient(150deg,#020617,#1e1b4b 55%,#082f49);box-shadow:0 30px 60px -25px rgba(2,6,23,.7)">
+  <div class="ip-center" style="position:relative;z-index:2">
+   <span class="ip-badge">✨ NEW · AI IMAGE GENERATOR</span>
+   <h2 class="ip-h2" style="color:#fff">{{ $settings['ai_image_home_heading'] ?? 'Create Stunning Images with AI' }}</h2>
+   <p class="ip-sub" style="color:#cbd5e1">{{ $settings['ai_image_home_subheading'] ?? 'Describe it in words — our AI turns your idea into a ready-to-use image in seconds. Perfect for blog covers, social posts and product visuals.' }}</p>
+  </div>
+  @if(session('error'))<p style="position:relative;z-index:2;max-width:44rem;margin:1.2rem auto 0;background:rgba(244,63,94,.16);border:1px solid rgba(253,164,175,.5);color:#fecdd3;border-radius:.9rem;padding:.8rem 1rem;font-weight:600;text-align:center">{{ session('error') }}</p>@endif
+  @if($aiGenerated)
+  <div style="position:relative;z-index:2;max-width:44rem;margin:1.6rem auto 0;text-align:center">
+   <img src="{{ $aiGenerated->url() }}" alt="{{ $aiGenerated->caption }}" style="width:100%;border-radius:1.1rem;display:block;box-shadow:0 24px 50px -20px rgba(0,0,0,.8)">
+   <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+    <a href="{{ route('ai-image.guest-download',$aiGenerated) }}" class="ip-btn ip-btn-p">⬇ Download Image</a>
+    @auth<a href="{{ route('admin.ai-image.index') }}" class="ip-btn ip-btn-g">Open AI Image Tool</a>@endauth
+   </div>
+  </div>
+  @endif
+  <div style="position:relative;z-index:2;max-width:44rem;margin:1.8rem auto 0">
+   @if($aiGuest)
+   <form method="POST" action="{{ route('ai-image.guest-generate') }}" id="aiHomeForm">
+    @csrf
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
+     <input name="prompt" id="aiHomePrompt" required maxlength="2000" value="{{ old('prompt') }}"
+      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
+      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
+     <select name="aspect" aria-label="Aspect ratio" style="background:rgba(2,6,23,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:.8rem;padding:.6rem">
+      <option value="16:9">16:9</option><option value="1:1">1:1</option><option value="4:3">4:3</option>
+      <option value="3:4">3:4</option><option value="9:16">9:16</option>
+     </select>
+     <button class="ip-btn ip-btn-p" id="aiHomeBtn" style="border:none">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</button>
+    </div>
+   </form>
+   @elseif($aiCanUse)
+   <form method="GET" action="{{ route('admin.ai-image.index') }}">
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
+     <input name="prompt" id="aiHomePrompt" maxlength="2000"
+      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
+      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
+     <button class="ip-btn ip-btn-p" style="border:none">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</button>
+    </div>
+   </form>
+   @else
+   <div style="text-align:center">
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
+     <input id="aiHomePrompt" maxlength="2000"
+      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
+      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
+     <a href="{{ route('login') }}" class="ip-btn ip-btn-p">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</a>
+    </div>
+    <p style="color:#94a3b8;font-size:.88rem;margin:.8rem 0 0">Log in to generate — it takes a minute.</p>
+   </div>
+   @endif
+   <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">
+    @foreach(['A modern smartphone with a glowing software update screen, realistic photo','A cozy tea stall in Kishoreganj at golden hour, cinematic','A futuristic AI robot helping a student study, digital illustration'] as $chip)
+    <button type="button" class="ai-chip" data-prompt="{{ $chip }}"
+     style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:999px;padding:.45rem .9rem;font-size:.82rem;cursor:pointer">{{ \Illuminate\Support\Str::limit($chip,42) }}</button>
+    @endforeach
+   </div>
+  </div>
+  <div style="position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem;max-width:56rem;margin:2rem auto 0">
+   @forelse($aiSamples as $sample)
+   <img src="{{ $sample->url() }}" alt="{{ $sample->caption ?? 'AI generated image' }}" loading="lazy"
+    style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1rem;display:block;border:1px solid rgba(255,255,255,.25)">
+   @empty
+   @foreach(['images/photos/ai-tools.webp','images/photos/gaming-phone.webp','images/photos/video-editing.webp'] as $ph)
+   <img src="{{ asset($ph) }}" alt="AI image example" loading="lazy"
+    style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1rem;display:block;border:1px solid rgba(255,255,255,.25)">
+   @endforeach
+   @endforelse
+  </div>
+ </div>
+</div></section>
+<script>
+(function(){
+ var input=document.getElementById('aiHomePrompt');
+ document.querySelectorAll('.ai-chip').forEach(function(c){
+  c.addEventListener('click',function(){ if(input){input.value=c.getAttribute('data-prompt'); input.focus();} });
+ });
+ var form=document.getElementById('aiHomeForm'), btn=document.getElementById('aiHomeBtn');
+ if(form&&btn) form.addEventListener('submit',function(){ btn.disabled=true; btn.textContent='Generating… please wait'; });
+})();
+</script>
+@endif
 
 {{-- ===== Quote calculator + counters ===== --}}
 @if($sections['quote']['enabled'])<section class="ip-sec" id="quote"><div class="ip-wrap ip-split" style="align-items:start">
@@ -340,7 +462,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   <article class="ip-card ip-work portfolio-item ip-reveal" data-category="{{ $item->category }}">
    @if($item->imageUrl())<img src="{{ $item->imageUrl() }}" alt="{{ $item->title }}" loading="lazy">@else<div class="ip-work-ph" aria-hidden="true">InnoPark IT</div>@endif
    <div class="ip-work-in"><span class="ip-tag">{{ $item->category }}</span>
-    <h3 style="margin-top:.7rem">{{ $item->title }}</h3><p>{{ $item->description }}</p></div>
+    <h3 style="margin-top:.7rem">{{ $item->title }}</h3><div>{{ \Illuminate\Support\Str::limit(strip_tags($item->description),140) }}</div></div>
   </article>
   @endforeach
  </div>
@@ -383,7 +505,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   @foreach($testimonials as $t)
   <figure class="ip-card ip-tcard ip-reveal" style="margin:0">
    <div class="ip-stars">{{ str_repeat('★',$t->rating) }}</div>
-   <blockquote class="ip-quote-txt" style="margin-left:0;margin-right:0">“{{ $t->quote }}”</blockquote>
+   <blockquote class="ip-quote-txt" style="margin-left:0;margin-right:0">{!! $t->quote !!}</blockquote>
    <figcaption class="ip-who">{{ $t->name }}@if($t->role)<span>{{ $t->role }}</span>@endif</figcaption>
   </figure>
   @endforeach
@@ -398,7 +520,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   <h2 class="ip-h2">{{ $sections['faq']['heading'] }}</h2></div>
  <div class="ip-faq">
   @foreach($faqs as $faq)
-  <details class="ip-reveal"><summary>{{ $faq->question }}<span style="color:#0284c7">+</span></summary><p>{{ $faq->answer }}</p></details>
+  <details class="ip-reveal"><summary>{{ $faq->question }}<span style="color:#0284c7">+</span></summary><div>{!! $faq->answer !!}</div></details>
   @endforeach
  </div>
  @endif
@@ -406,7 +528,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  <div class="ip-news ip-reveal">
   <h3 style="font-size:1.35rem;font-weight:800;margin:0;color:var(--ink)">{{ $sections['newsletter']['heading'] }}</h3>
   @if($sections['newsletter']['subheading'])<p style="color:var(--mut);margin:.6rem 0 0">{{ $sections['newsletter']['subheading'] }}</p>@endif
-  @if(session('success'))<p style="color:#059669;font-weight:700;margin-top:.8rem">{{ session('success') }}</p>@endif
+  @if(session('success'))<p class="ip-ok-text" style="color:#059669;font-weight:700;margin-top:.8rem">{{ session('success') }}</p>@endif
   <form method="POST" action="{{ route('newsletter.subscribe') }}">
    @csrf
    <input type="email" name="email" required placeholder="Your email address" class="ip-input">

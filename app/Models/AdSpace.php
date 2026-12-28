@@ -21,12 +21,22 @@ class AdSpace extends Model {
  public static function byKey(string $key): ?self {
   return static::where('key',$key)->first();
  }
+ /** URL for a stored ad image: seeded images/... are physical files,
+  *  uploads (ads/...) are served by the public-storage route. */
+ public static function imageUrl(?string $image): ?string {
+  if (!$image) return null;
+  if (preg_match('#^https?://#i',$image)) return $image;
+  $image = ltrim($image,'/');
+  if (str_starts_with($image,'images/')) return asset($image);
+  if (str_starts_with($image,'storage/')) $image = substr($image,8);
+  return asset('storage/'.$image);
+ }
  public function bannerHtml(string $device): string {
   $code = trim((string) $this->{$device.'_code'});
   if ($code !== '') return $code;
   $image = $this->{$device.'_image'}; $url = $this->{$device.'_url'};
   if (!$image) return '';
-  $src = str_starts_with($image,'images/') ? asset($image) : asset('storage/'.$image);
+  $src = static::imageUrl($image);
   $w = (int) $this->{$device.'_width'}; $h = (int) $this->{$device.'_height'};
   // Configured Ad Size is a maximum, never a forced crop: the image
   // scales down to fit the screen/container keeping its full aspect.

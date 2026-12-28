@@ -13,5 +13,9 @@ class Setting extends Model {
   static::updateOrCreate(['key'=>$key], ['value'=>$value]);
   Cache::forget("setting.$key");
  }
- public static function allKeyed(): array { return static::pluck('value','key')->all(); }
+ public static function allKeyed(): array {
+  // Secrets never leave the server in a settings array (frontend included).
+  return static::whereNotIn('key',['gemini_api_key','smtp_password','recaptcha_secret_key',
+   'social_login_facebook_secret','social_login_google_secret'])->pluck('value','key')->all();
+ }
 }

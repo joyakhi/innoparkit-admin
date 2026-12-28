@@ -18,9 +18,19 @@ class AdSpaceController extends Controller {
   // Ad Code alone must save: URL/image are only for "Create Ad Code".
   // Normalise empty strings to null and add a scheme to bare domains so
   // validation never forces an Ad URL when only code is pasted.
+  // Mode wins BEFORE validation: fields from the unchosen option must
+  // never block saving (seeded relative URL '/services' in the image box
+  // used to become 'https:///services' and fail url validation, so pasting
+  // Header ad code silently never saved).
+  foreach (['desktop','mobile'] as $d) {
+   $mode = $request->input("{$d}_mode");
+   if ($mode === 'code' || $mode === 'none') $request->merge(["{$d}_url"=>null]);
+   if ($mode === 'image' || $mode === 'none') $request->merge(["{$d}_code"=>null]);
+  }
   foreach (['desktop_url','mobile_url'] as $f) {
    $v = trim((string) $request->input($f,''));
-   if ($v !== '' && !preg_match('#^https?://#i',$v)) $v = 'https://'.$v;
+   // Relative site paths (/services) are valid ad URLs: keep as-is.
+   if ($v !== '' && !preg_match('#^(https?://|/)#i',$v)) $v = 'https://'.$v;
    $request->merge([$f => $v === '' ? null : $v]);
   }
   foreach (['desktop_code','mobile_code'] as $f)
@@ -29,7 +39,7 @@ class AdSpaceController extends Controller {
    'desktop_width'=>'nullable|integer|min:0|max:2000','desktop_height'=>'nullable|integer|min:0|max:2000',
    'mobile_width'=>'nullable|integer|min:0|max:2000','mobile_height'=>'nullable|integer|min:0|max:2000',
    'desktop_code'=>'nullable|string','mobile_code'=>'nullable|string',
-   'desktop_url'=>'nullable|url|max:500','mobile_url'=>'nullable|url|max:500',
+   'desktop_url'=>['nullable','max:500','regex:#^(https?://[^\s]+|/[^\s]*)$#i'],'mobile_url'=>['nullable','max:500','regex:#^(https?://[^\s]+|/[^\s]*)$#i'],
    'desktop_image'=>['nullable',new \App\Rules\AnyImage],'mobile_image'=>['nullable',new \App\Rules\AnyImage],
    'desktop_fit'=>'nullable|in:crop,contain','mobile_fit'=>'nullable|in:crop,contain',
    'desktop_mode'=>'nullable|in:code,image,none','mobile_mode'=>'nullable|in:code,image,none',
@@ -39,6 +49,18 @@ class AdSpaceController extends Controller {
    'mobile_crop_x'=>'nullable|numeric|min:0|max:1','mobile_crop_y'=>'nullable|numeric|min:0|max:1',
    'mobile_crop_w'=>'nullable|numeric|min:0|max:1','mobile_crop_h'=>'nullable|numeric|min:0|max:1',
   ]);
+  // Chosen option must actually contain something, else say so loudly
+  // instead of silently saving an empty ad.
+  $errors = [];
+  foreach (['desktop','mobile'] as $d) {
+   $mode = $data["{$d}_mode"] ?? null;
+   if ($mode === 'code' && empty($data["{$d}_code"]))
+    $errors["{$d}_code"] = ucfirst($d).' banner: paste the ad code, or choose Image / None.';
+   if ($mode === 'image' && !$request->hasFile("{$d}_image")
+       && !$adSpace->{"{$d}_image"} && empty($data["{$d}_remove_image"]))
+    $errors["{$d}_image"] = ucfirst($d).' banner: choose an image, or choose Code / None.';
+  }
+  if ($errors) return back()->withErrors($errors)->withInput();
   $cropper = app(AdImageCropper::class);
   foreach (['desktop','mobile'] as $d) {
    $fit = $data["{$d}_fit"] ?? 'crop';

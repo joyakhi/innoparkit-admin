@@ -10,7 +10,7 @@
   <input name="question" value="{{ old('question',$faq->question) }}" required class="input">
   @error('question')<p class="adm-err">{{ $message }}</p>@enderror</div>
  <div><label class="label">Answer *</label>
-  <textarea name="answer" rows="4" required class="input">{{ old('answer',$faq->answer) }}</textarea></div>
+  <x-rich-editor name="answer" :value="old('answer',$faq->answer)" :rows="4" required placeholder="FAQ answer…" /></div>
  <div class="adm-row adm-row-2">
   <div><label class="label">Sort order</label>
    <input type="number" name="sort_order" value="{{ old('sort_order',$faq->sort_order ?? 0) }}" min="0" class="input"></div>

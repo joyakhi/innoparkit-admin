@@ -5,6 +5,10 @@
  <h1 class="text-2xl font-extrabold">Posts</h1>
  @can('posts.create')<a href="{{ route('admin.posts.create') }}" class="btn btn-primary">+ Add Post</a>@endcan
 </div>
+<div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem">
+@foreach([['All Posts',[]],['Pending',['status'=>'pending']],['Drafts',['status'=>'draft']],['Scheduled',['status'=>'scheduled']],['Slider',['flag'=>'slider']],['Breaking',['flag'=>'breaking']],['Featured',['flag'=>'featured']],['Recommended',['flag'=>'recommended']]] as [$label,$q])
+<a href="{{ route('admin.posts.index',$q) }}" class="btn btn-ghost btn-sm">{{ $label }}</a>@endforeach
+<a href="{{ route('admin.posts.deleted') }}" class="btn btn-ghost btn-sm">Deleted</a></div>
 <form method="GET" class="card p-4 mb-5 grid sm:grid-cols-4 gap-3">
  <input name="search" value="{{ request('search') }}" placeholder="Search title…" class="input">
  <select name="category_id" class="input"><option value="">All Categories</option>

@@ -2,6 +2,7 @@
 <title>@yield('title','Sign in') · Innopark IT</title><link rel="icon" href="{{ asset('favicon.svg') }}">
 <script>(function(){if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');})();</script>
 @vite(['resources/css/app.css','resources/js/app.js'])@include('layouts.admin-css')
+@include('layouts.theme-css')
 </head>
 <body class="min-h-screen text-slate-900 dark:text-slate-100 bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 flex items-center justify-center p-4">
 <div class="w-full max-w-md">

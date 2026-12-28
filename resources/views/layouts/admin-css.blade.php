@@ -336,10 +336,10 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 @media(max-width:1023px){
  #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;
   transition:transform .3s ease,visibility 0s linear .3s!important;z-index:95!important}
- body.sidebar-open #sidebar{transform:none!important;visibility:visible!important;
+ body.sidebar-open #sidebar,body.adm-sidebar-open #sidebar{transform:none!important;visibility:visible!important;
   transition:transform .3s ease,visibility 0s!important;box-shadow:0 0 60px rgba(2,6,23,.4)}
  #sidebarOverlay{display:none!important}
- body.sidebar-open #sidebarOverlay{display:block!important;position:fixed;inset:0;
+ body.sidebar-open #sidebarOverlay,body.adm-sidebar-open #sidebarOverlay{display:block!important;position:fixed;inset:0;
   background:rgba(2,6,23,.55);z-index:94!important;cursor:pointer}
  .adm-main-wrap{padding-left:0!important}
 }
@@ -565,10 +565,10 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 @media(max-width:1023px){
  #sidebar{transform:translateX(-105%)!important;visibility:hidden!important;
   transition:transform .3s ease,visibility 0s linear .3s!important;z-index:95!important}
- body.sidebar-open #sidebar{transform:none!important;visibility:visible!important;
+ body.sidebar-open #sidebar,body.adm-sidebar-open #sidebar{transform:none!important;visibility:visible!important;
   transition:transform .3s ease,visibility 0s!important;box-shadow:0 0 60px rgba(2,6,23,.4)}
  #sidebarOverlay{display:none!important}
- body.sidebar-open #sidebarOverlay{display:block!important;position:fixed;inset:0;
+ body.sidebar-open #sidebarOverlay,body.adm-sidebar-open #sidebarOverlay{display:block!important;position:fixed;inset:0;
   background:rgba(2,6,23,.55);z-index:94!important;cursor:pointer}
  .adm-main-wrap{padding-left:0!important}
 }
@@ -591,9 +591,9 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 #sidebar{z-index:9000!important}
 #sidebarOverlay{pointer-events:none!important;z-index:8999!important}
 @media(max-width:1023px){
- body.sidebar-open #sidebarOverlay{pointer-events:auto!important;z-index:8999!important}
+ body.sidebar-open #sidebarOverlay,body.adm-sidebar-open #sidebarOverlay{pointer-events:auto!important;z-index:8999!important}
  #sidebar{pointer-events:none!important}
- body.sidebar-open #sidebar{pointer-events:auto!important}
+ body.sidebar-open #sidebar,body.adm-sidebar-open #sidebar{pointer-events:auto!important}
 }
 @media(min-width:1024px){#sidebarOverlay{pointer-events:none!important}}
 #sidebarToggle,#sidebarToggleDesktop,#themeToggle{
@@ -628,4 +628,13 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
  .adm-main-wrap{padding-left:264px!important;transition:padding-left .3s ease!important}
  body.adm-sidebar-open .adm-main-wrap{padding-left:0!important}
 }
+
+
+/* Full audit: all-screen responsive + readability */
+html,body{max-width:100%;overflow-x:hidden}
+img,video,iframe,table{max-width:100%}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+input,select,textarea,button{max-width:100%;box-sizing:border-box}
+*{min-width:0}
+@media(max-width:640px){h1{font-size:1.65rem!important;line-height:1.2}h2{font-size:1.35rem!important}}
 </style>

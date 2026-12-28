@@ -3,7 +3,7 @@
 @section('content')
 <div class="ip-page"><section class="ip-page-wrap ip-page-narrow">
  <div class="ip-page-head left"><span class="ip-eyebrow2">About Us</span>
-  <h1>About InnoPark IT</h1></div>
+  <h1>{{ \App\Models\Setting::get('page_about_heading','About InnoPark IT') }}</h1></div>
  <p class="ip-prose">InnoPark IT was founded in <strong>2023</strong> in <strong>Kishoreganj, Dhaka, Bangladesh</strong>. We are a compact team of 2–10 designers, developers and editors with one goal: transforming your digital dreams into reality.</p>
  <p class="ip-prose" style="margin-top:1rem">We started as a technology solutions studio — graphics design, video editing, web and app development — and grew into custom software, e-commerce, HR &amp; education management systems, WordPress development, AI customization and IT consulting. Our blog shares the tech news, reviews and guides we learn from every day.</p>
  <div class="ip-stat3">

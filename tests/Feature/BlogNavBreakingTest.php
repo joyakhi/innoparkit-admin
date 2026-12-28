@@ -13,12 +13,40 @@ class BlogNavBreakingTest extends TestCase {
   $this->assertGreaterThanOrEqual(2,$flagged);
  }
 
- public function test_blog_shows_breaking_section_and_ticker(): void {
+ public function test_blog_shows_single_breaking_ticker_only(): void {
   $breaking = Post::published()->where('is_breaking',true)->firstOrFail();
-  $this->get('/blog')->assertOk()
+  $html = $this->get('/blog')->assertOk()
    ->assertSee('ipb-nav-ticker',false)
-   ->assertSee('Breaking News')
-   ->assertSee($breaking->title);
+   ->assertSee('id="breaking"',false)
+   ->assertDontSee('🔴 Breaking News')
+   ->assertDontSee('class="ipb-ticker"',false)
+   ->assertSee($breaking->title)->getContent();
+  // Exactly one breaking ticker on the page (under the nav).
+  $this->assertSame(1, substr_count($html, 'aria-label="Breaking news"'));
+ }
+
+ public function test_breaking_ticker_is_single_line_moving_marquee(): void {
+  $html = $this->get('/blog')->assertOk()->getContent();
+  foreach ([
+   // Single nav ticker: nowrap track, seamless -50% loop, pause states.
+   '.ipb-nav-ticker .track{display:flex;flex-wrap:nowrap;width:max-content;animation:ipTickerMove',
+   '@keyframes ipTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}',
+   '.ipb-nav-ticker:hover .track,.ipb-nav-ticker:focus-within .track,',
+   '.ipb-nav-ticker:active .track{animation-play-state:paused}',
+   '.ipb-nav-ticker a{color:#fff;text-decoration:none;font-weight:600;font-size:.88rem;white-space:nowrap;flex:none',
+   'animation-duration:',
+   'aria-hidden="true"',
+  ] as $needle) {
+   $this->assertStringContainsString($needle, $html, "missing $needle");
+  }
+  // Old static scroll track (stacked/clipped on mobile) is gone.
+  $this->assertStringNotContainsString('.ipb-nav-ticker .track{display:flex;gap:2.2rem;overflow-x:auto', $html);
+  $this->assertStringNotContainsString('class="ipb-ticker"', $html);
+  $this->assertStringNotContainsString('🔴 Breaking News', $html);
+  $this->assertSame(1, substr_count($html, 'aria-label="Breaking news"'));
+  // Breaking title appears in the single ticker, duplicated once for the loop.
+  $breaking = Post::published()->where('is_breaking',true)->firstOrFail();
+  $this->assertGreaterThanOrEqual(2, substr_count($html, $breaking->title));
  }
 
  public function test_blog_nav_wraps_and_lists_all_categories(): void {

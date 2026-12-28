@@ -5,7 +5,7 @@
 <div><label class="label">Title *</label><input name="title" value="{{ old('title',$item->title) }}" required class="input"></div>
 <div><label class="label">Category *</label><select name="category" class="input">
  @foreach(['Graphics','Video','Web','App'] as $c)<option @selected(old('category',$item->category)===$c)>{{ $c }}</option>@endforeach</select></div>
-<div><label class="label">Description</label><textarea name="description" rows="3" class="input">{{ old('description',$item->description) }}</textarea></div>
+<div><label class="label">Description</label><x-rich-editor name="description" :value="old('description',$item->description)" :rows="5" placeholder="Portfolio description…" /></div>
 <div><label class="label">Image</label>@if($item->imageUrl())<img src="{{ $item->imageUrl() }}" class="w-full aspect-video object-cover rounded-xl mb-2">@endif
  <input type="file" name="image" accept="image/*" class="input"></div>
 <div><label class="label">Project URL</label><input type="url" name="url" value="{{ old('url',$item->url) }}" class="input"></div>

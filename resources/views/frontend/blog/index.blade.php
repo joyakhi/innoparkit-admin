@@ -4,10 +4,6 @@
 @include('frontend.blog.nav')
 <style>
 .ipb-sec{margin:2rem 0}.ipb-sec h2{font-size:1.35rem;font-weight:800;margin:0 0 1rem;color:var(--ink,#0f172a)}
-.ipb-ticker{display:flex;gap:.7rem;align-items:center;background:#dc2626;color:#fff;border-radius:.8rem;padding:.55rem .9rem;overflow:hidden;margin-top:1rem}
-.ipb-ticker b{background:#fff;color:#dc2626;padding:.15rem .6rem;border-radius:999px;font-size:.75rem;white-space:nowrap;text-transform:uppercase}
-.ipb-ticker a{color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
-.ipb-ticker .track{display:flex;gap:2rem;overflow-x:auto;scrollbar-width:none}
 .ipb-slider{position:relative;border-radius:1.1rem;overflow:hidden;background:#0f172a;margin-top:1rem;aspect-ratio:21/9;max-height:460px}
 .ipb-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none}
 .ipb-slide.on{opacity:1;pointer-events:auto}
@@ -68,12 +64,6 @@
  </div>
 
  @if(!empty($enhanced))
-  @if($breaking->isNotEmpty())
-  <div class="ipb-ticker"><b>Breaking</b><div class="track">
-   @foreach($breaking as $bp)<a href="{{ route('blog.show',$bp->slug) }}">{{ $bp->title }}</a>@endforeach
-  </div></div>
-  @endif
-
   @if($sliderPosts->isNotEmpty())
   <div class="ipb-slider" id="ipbSlider">
    @foreach($sliderPosts as $i=>$sp)
@@ -116,7 +106,7 @@
  <x-ad-space :space-key="$adPrefix.'-top'" />
  <div class="ip-blog-grid">
   <div style="min-width:0">
-   @if(!empty($enhanced))<h2 style="font-size:1.35rem;font-weight:800;margin:.4rem 0 1rem;color:#0f172a">Latest Posts</h2>@endif
+   @if(!empty($enhanced))<h2 style="font-size:1.35rem;font-weight:800;margin:.4rem 0 1rem;color:var(--ink,#0f172a)">Latest Posts</h2>@endif
    @if($posts->isEmpty())
    <div class="ip-pcard ip-empty">No posts found. Try another search or category.</div>
    @else
@@ -131,12 +121,6 @@
  <x-ad-space :space-key="$adPrefix.'-bottom'" />
 
  @if(!empty($enhanced))
-  @if($breaking->isNotEmpty())
-  <section class="ipb-sec" id="breaking"><h2>🔴 Breaking News</h2>
-   <div class="ipb-grid4">@foreach($breaking->take(4) as $post)@include('frontend.post-card')@endforeach</div>
-  </section>
-  @endif
-
   @if($featured->isNotEmpty())
   <section class="ipb-sec" id="featured"><h2>⭐ Featured Posts</h2>
    <div class="ipb-grid4">@foreach($featured->take(4) as $post)@include('frontend.post-card')@endforeach</div>

@@ -56,7 +56,7 @@
  <div class="card p-6">
   <h2 class="adm-section-title">About text &amp; cards</h2>
   <div style="margin-top:1rem"><label class="label">About paragraph</label>
-   <textarea name="home_about_text" rows="4" class="input">{{ old('home_about_text',$settings['home_about_text'] ?? '') }}</textarea></div>
+   <x-rich-editor name="home_about_text" :value="old('home_about_text',$settings['home_about_text'] ?? '')" :rows="5" placeholder="About text…" /></div>
   <div class="adm-row adm-row-2" style="margin-top:1rem">
   @for($n=1;$n<=4;$n++)
    <div style="border:1px solid var(--adm-line);border-radius:1rem;padding:1rem">
@@ -96,5 +96,10 @@
  </div>
 
  <div><button class="btn btn-primary" style="padding:.8rem 1.8rem">Save Homepage Settings</button></div>
+<div class="card p-6"><h2 class="adm-section-title">Frontend page texts &amp; buttons</h2>
+ <div class="adm-row adm-row-2" style="margin-top:1rem">
+ @foreach(['page_services_heading'=>'Services page heading','page_services_sub'=>'Services page subheading','page_about_heading'=>'About page heading','page_about_sub'=>'About page subheading','page_contact_heading'=>'Contact page heading','page_contact_sub'=>'Contact page subheading','page_blog_heading'=>'Blog heading','page_blog_sub'=>'Blog subheading','page_writer_heading'=>'Become a Writer heading','page_writer_sub'=>'Become a Writer subheading','header_cta_text'=>'Header button text','header_cta_link'=>'Header button link','footer_stay_heading'=>'Footer Stay Updated heading','footer_stay_text'=>'Footer Stay Updated text','footer_cta_text'=>'Footer button text','footer_cta_link'=>'Footer button link'] as $k=>$label)
+  <div><label class="label">{{ $label }}</label><input name="{{ $k }}" value="{{ old($k,$settings[$k] ?? '') }}" class="input"></div>
+ @endforeach</div></div>
 </form>
 @endsection

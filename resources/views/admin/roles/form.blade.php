@@ -10,7 +10,7 @@
  <div><label class="label">Permissions by module</label>
  <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
  @foreach($grouped as $module=>$permissions)<fieldset class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
-  <legend class="px-1 text-sm font-semibold capitalize">{{ str_replace('-',' ',$module) }}</legend>
+  <legend class="px-1 text-sm font-semibold capitalize">{{ str_replace('-',' ',$module) }} <label class="text-xs font-normal"><input type="checkbox" onchange="this.closest('fieldset').querySelectorAll('input[name=permissions\\[\\]]').forEach(c=>c.checked=this.checked)"> all</label></legend>
   @foreach($permissions as $p)<label class="flex items-center gap-2 py-1 text-sm">
    <input type="checkbox" name="permissions[]" value="{{ $p->name }}"
     @checked($role->name==='Super Admin' || in_array($p->name, old('permissions',$role->permissions->pluck('name')->all())))>

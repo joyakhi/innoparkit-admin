@@ -6,7 +6,7 @@
 @php
  $tabs = ['general'=>'1. General','logo'=>'2. Logo & Branding','contact'=>'3. Contact','social'=>'4. Social Media',
   'codes'=>'5. Custom Codes','ads'=>'6. Ads / AdSense','email'=>'7. Email / SMTP','font'=>'8. Font & Appearance',
-  'maintenance'=>'9. Maintenance Mode','integrations'=>'10. Integrations'];
+  'maintenance'=>'9. Maintenance Mode','integrations'=>'10. Integrations','language'=>'11. Language','social-login'=>'12. Social Login','route'=>'13. Route Settings','ai'=>'14. AI / Gemini'];
  $socialFields = ['social_facebook'=>'Facebook','social_x'=>'X','social_instagram'=>'Instagram','social_linkedin'=>'LinkedIn',
   'social_youtube'=>'YouTube','social_pinterest'=>'Pinterest','social_telegram'=>'Telegram','social_whatsapp'=>'WhatsApp',
   'social_reddit'=>'Reddit','social_discord'=>'Discord','social_tiktok'=>'TikTok','social_github'=>'GitHub'];
@@ -75,6 +75,16 @@
   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
    <input type="checkbox" name="show_contact_in_footer" value="1" @checked(($settings['show_contact_in_footer']??'1')==='1') class="w-4 h-4">
    Show Contact Info in Footer</label>
+  <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
+   <h3 class="font-bold">Contact Page Map</h3>
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="show_contact_map" value="1" @checked(($settings['show_contact_map']??'1')!=='0') class="w-4 h-4">
+    Show Map on Contact Page</label>
+   <div><label class="label">Google Maps Embed (optional)</label>
+    <textarea name="contact_map_embed" rows="3" class="input" placeholder="Paste the Google Maps embed &lt;iframe&gt; code or its URL — leave empty to use the Address above">{{ old('contact_map_embed',$settings['contact_map_embed']??'') }}</textarea>
+    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">No API key needed. Google Maps → Share → Embed a map → copy HTML, paste here for an exact pin. Empty = map is built from the Address field above. Only Google Maps embed URLs are accepted.</p>
+    @error('contact_map_embed')<p class="text-rose-600 text-sm">{{ $message }}</p>@enderror</div>
+  </div>
   {!! $saveBtn !!}
  </div>
  @endif
@@ -175,6 +185,86 @@
     <div><label class="label">Button Text</label><input name="cookies_button_text" value="{{ old('cookies_button_text',$settings['cookies_button_text']??'Accept') }}" class="input"></div>
     <div><label class="label">Button URL</label><input type="url" name="cookies_button_url" value="{{ old('cookies_button_url',$settings['cookies_button_url']??'') }}" class="input" placeholder="Privacy policy URL (optional)"></div>
    </div>
+  </fieldset>
+  {!! $saveBtn !!}
+ </div>
+ @endif
+
+ @if(($activeTab??'general')==='language')
+ <div data-panel="language" class="settings-panel active space-y-4"><h2 class="font-bold text-lg">Language Settings</h2>
+  <div><label class="label">Language Name</label><input name="language_name" value="{{ $settings['language_name']??'English' }}" class="input"></div>
+  <div><label class="label">Language Code</label><input name="language_code" value="{{ $settings['language_code']??'en-US' }}" class="input"></div>
+  <div><label class="label">Text Direction</label><select name="language_direction" class="input">
+   <option value="ltr" @selected(($settings['language_direction']??'ltr')==='ltr')>LTR</option>
+   <option value="rtl" @selected(($settings['language_direction']??'ltr')==='rtl')>RTL</option></select></div>{!! $saveBtn !!}</div>
+ @endif
+ @if(($activeTab??'general')==='social-login')
+ <div data-panel="social-login" class="settings-panel active space-y-4"><h2 class="font-bold text-lg">Social Login Settings</h2>
+  <label class="flex items-center gap-2"><input type="checkbox" name="social_login_facebook_enabled" value="1" @checked(($settings['social_login_facebook_enabled']??'0')==='1')> Facebook Login</label>
+  <div><label class="label">Facebook App ID</label><input name="social_login_facebook_id" value="{{ $settings['social_login_facebook_id']??'' }}" class="input"></div>
+  <div><label class="label">Facebook App Secret</label><input type="password" name="social_login_facebook_secret" placeholder="Leave blank to keep saved" class="input"></div>
+  <label class="flex items-center gap-2"><input type="checkbox" name="social_login_google_enabled" value="1" @checked(($settings['social_login_google_enabled']??'0')==='1')> Google Login</label>
+  <div><label class="label">Google Client ID</label><input name="social_login_google_id" value="{{ $settings['social_login_google_id']??'' }}" class="input"></div>
+  <div><label class="label">Google Client Secret</label><input type="password" name="social_login_google_secret" placeholder="Leave blank to keep saved" class="input"></div>{!! $saveBtn !!}</div>
+ @endif
+ @if(($activeTab??'general')==='route')
+ <div data-panel="route" class="settings-panel active space-y-4"><h2 class="font-bold text-lg">Route Settings</h2>
+  <p class="text-sm">Preferred URL slugs (no special characters). Saved for reference; changing live routes needs a deploy.</p>
+  @foreach(['route_admin'=>'Admin','route_blog'=>'Blog','route_login'=>'Login','route_register'=>'Register','route_search'=>'Search','route_tag'=>'Tag','route_author'=>'Author'] as $k=>$label)
+  <div><label class="label">{{ $label }}</label><input name="{{ $k }}" value="{{ $settings[$k]??str_replace('route_','',$k) }}" pattern="[A-Za-z0-9\-]+" class="input"></div>@endforeach
+  {!! $saveBtn !!}</div>
+ @endif
+
+ @if(($activeTab??'general')==='ai')
+ <div data-panel="ai" class="settings-panel active space-y-5">
+  <div><h2 class="font-bold text-lg">AI Image Generator (Gemini)</h2>
+   <p class="text-sm text-slate-600 dark:text-slate-400">Full control of the AI image tool and its homepage section. The API key is stored encrypted and never shown again.</p></div>
+  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+   <legend class="font-bold px-2">Gemini API Key</legend>
+   @if($geminiKeySaved ?? false)
+   <p class="text-sm font-semibold" style="color:#047857">✓ API key saved (encrypted). Leave blank to keep it.</p>
+   @else
+   <p class="text-sm">No key saved yet. Get a <strong>free</strong> key (no card needed) at
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="underline font-semibold">aistudio.google.com/apikey</a>, then paste it below.</p>
+   @endif
+   <div><label class="label">Gemini API Key</label>
+    <input type="password" name="gemini_api_key" value="" class="input" autocomplete="new-password"
+     placeholder="{{ ($geminiKeySaved ?? false) ? 'Leave blank to keep current key' : 'Paste your Gemini API key' }}">
+    @error('gemini_api_key')<p class="text-rose-600 text-sm">{{ $message }}</p>@enderror</div>
+   @if($geminiKeySaved ?? false)
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="clear_gemini_api_key" value="1" class="w-4 h-4"> Remove saved key</label>
+   @endif
+   <div><label class="label">Image Model</label>
+    <select name="gemini_image_model" class="input">
+     @foreach(['gemini-2.5-flash-image'=>'Gemini 2.5 Flash Image (Nano Banana — fast, free tier)','gemini-3-pro-image-preview'=>'Gemini 3 Pro Image (higher quality)'] as $mv=>$ml)
+     <option value="{{ $mv }}" @selected(old('gemini_image_model',$settings['gemini_image_model']??'gemini-2.5-flash-image')===$mv)>{{ $ml }}</option>@endforeach
+    </select></div>
+  </fieldset>
+  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+   <legend class="font-bold px-2">Tool Control</legend>
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="ai_image_enabled" value="1" @checked(($settings['ai_image_enabled']??'1')==='1') class="w-4 h-4">
+    Enable AI Image Generator tool</label>
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="ai_image_guest_allowed" value="1" @checked(($settings['ai_image_guest_allowed']??'0')==='1') class="w-4 h-4">
+    Allow guests (not logged in) to generate from the homepage</label>
+   <div><label class="label">Daily Limit per User (0 = unlimited)</label>
+    <input type="number" name="ai_image_daily_limit" min="0" max="1000" value="{{ old('ai_image_daily_limit',$settings['ai_image_daily_limit']??'20') }}" class="input">
+    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Applies per logged-in user, and per guest IP when guests are allowed. Protects your free quota.</p>
+    @error('ai_image_daily_limit')<p class="text-rose-600 text-sm">{{ $message }}</p>@enderror</div>
+  </fieldset>
+  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+   <legend class="font-bold px-2">Homepage Section</legend>
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="show_ai_image_home" value="1" @checked(($settings['show_ai_image_home']??'1')==='1') class="w-4 h-4">
+    Show AI Image Generator section on homepage</label>
+   <div><label class="label">Section Title</label>
+    <input name="ai_image_home_heading" value="{{ old('ai_image_home_heading',$settings['ai_image_home_heading']??'Create Stunning Images with AI') }}" class="input"></div>
+   <div><label class="label">Section Subtitle</label>
+    <textarea name="ai_image_home_subheading" rows="2" class="input">{{ old('ai_image_home_subheading',$settings['ai_image_home_subheading']??'Describe it in words — our AI turns your idea into a ready-to-use image in seconds. Perfect for blog covers, social posts and product visuals.') }}</textarea></div>
+   <div><label class="label">Button Text</label>
+    <input name="ai_image_home_button" value="{{ old('ai_image_home_button',$settings['ai_image_home_button']??'✨ Generate Image') }}" class="input"></div>
   </fieldset>
   {!! $saveBtn !!}
  </div>

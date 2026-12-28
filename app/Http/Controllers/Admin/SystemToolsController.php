@@ -6,13 +6,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 class SystemToolsController extends Controller {
- private function guard(string $perm='settings.view'): void {
+ private function guard(string $perm='system.view'): void {
   abort_unless(auth()->user()->can($perm),403);
  }
  /** Cache System */
- public function cache() { $this->guard(); return view('admin.system.cache'); }
+ public function cache() { $this->guard('cache.view'); return view('admin.system.cache'); }
  public function clearCache(Request $request) {
-  $this->guard('settings.edit');
+  $this->guard('cache.edit');
   $what=$request->input('what','all');
   $done=[];
   if (in_array($what,['all','cache'])) { Artisan::call('cache:clear'); $done[]='application cache'; }
@@ -23,7 +23,7 @@ class SystemToolsController extends Controller {
  }
  /** Storage usage */
  public function storage() {
-  $this->guard();
+  $this->guard('storage.view');
   $dirs=[
    'Uploaded files (storage/app/public)'=>storage_path('app/public'),
    'Public images'=>public_path('images'),
@@ -46,7 +46,7 @@ class SystemToolsController extends Controller {
  }
  /** Download Database Backup (sqlite) — Super Admin / settings.manage only. */
  public function backup() {
-  abort_unless(auth()->user()->can('settings.manage')
+  abort_unless(auth()->user()->can('storage.manage') || auth()->user()->can('system.manage')
    || auth()->user()->hasRole('Super Admin'),403);
   $db=database_path('database.sqlite');
   abort_unless(File::exists($db),404,'Database file not found.');
@@ -54,11 +54,11 @@ class SystemToolsController extends Controller {
  }
  /** RSS Feeds settings */
  public function rss() {
-  $this->guard();
+  $this->guard('rss.view');
   return view('admin.system.rss',['settings'=>Setting::allKeyed()]);
  }
  public function updateRss(Request $request) {
-  $this->guard('settings.edit');
+  $this->guard('rss.edit');
   $d=$request->validate(['rss_enabled'=>'nullable|boolean',
    'rss_title'=>'nullable|string|max:190','rss_description'=>'nullable|string|max:500',
    'rss_count'=>'nullable|integer|min:1|max:100','rss_full_text'=>'nullable|boolean']);

@@ -16,7 +16,11 @@ npm run build
 echo "==> Assembling flattened app in $STAGE"
 cp -r app bootstrap config database resources routes vendor artisan composer.json composer.lock "$STAGE/"
 cp -r public/. "$STAGE/"
-mkdir -p "$STAGE/storage/app/public" "$STAGE/storage/framework/cache/data" \
+# public/storage is a symlink to storage/app/public locally; flattened it
+# would collide with the app storage/ dir. Uploads are served by the
+# /storage/{path} Laravel route instead, so drop the copied link/dir.
+rm -rf "$STAGE/storage"
+mkdir -p "$STAGE/storage/app/public/ads" "$STAGE/storage/framework/cache/data" \
          "$STAGE/storage/framework/sessions" "$STAGE/storage/framework/views" \
          "$STAGE/storage/logs" "$STAGE/bootstrap/cache"
 # Point index.php at flattened paths
@@ -30,7 +34,10 @@ cat >> "$STAGE/.htaccess" <<'HT'
 <FilesMatch "^\.env|composer\.(json|lock)|artisan$">
     Require all denied
 </FilesMatch>
-RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|vendor)/ - [F,L]
+RewriteRule ^(app|bootstrap|config|database|resources|routes|vendor)/ - [F,L]
+# storage/{path} must reach Laravel (public-storage route serves uploads);
+# only the private/framework/log internals stay blocked.
+RewriteRule ^storage/(framework|logs|app)/ - [F,L]
 HT
 # Production .env (fresh APP_KEY unless provided)
 cp .env.example "$STAGE/.env"
@@ -57,7 +64,7 @@ import sqlite3,sys,os
 p=sys.argv[1]
 if os.path.exists(p):
     c=sqlite3.connect(p)
-    c.execute("update settings set value='' where key in ('custom_code_before_head','custom_code_header','custom_code_footer','adsense_activation_code','seo_ga_code')")
+    c.execute("update settings set value='' where key in ('custom_code_before_head','custom_code_header','custom_code_footer','adsense_activation_code','seo_ga_code','gemini_api_key')")
     c.execute("update ad_spaces set desktop_code=null, mobile_code=null")
     c.commit(); c.close()
 PY

@@ -58,4 +58,34 @@ class HomepageCardsTest extends TestCase
         $this->assertStringNotContainsString('ip-card ip-post', $html);
         $this->assertStringNotContainsString('.ip-post-in{padding:1.4rem', $html);
     }
+
+    public function test_hero_slider_text_has_safe_side_padding_all_breakpoints(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        foreach ([
+            // Base/tablet/mobile: slide padding must keep side gutters
+            // (shorthand previously zeroed .ip-wrap side padding).
+            '.ip-slide-in{position:relative;z-index:2;width:100%;max-width:80rem;margin:0 auto;box-sizing:border-box;min-width:0;padding:5.5rem 1.5rem 6.5rem}',
+            '.ip-slide-in{padding:3.6rem 1.5rem 4.6rem}',
+            '.ip-slide-in{padding:2rem 1.25rem 3.6rem}',
+            // Arrow lane on tablet/small desktop, dots clear of text.
+            '@media(min-width:641px) and (max-width:1400px){',
+            '.ip-slide-in{padding-left:4.75rem;padding-right:4.75rem}',
+            '.ip-dots{bottom:.95rem;padding:0 1rem;box-sizing:border-box}',
+            // Word-wrap + smaller fluid mobile headline.
+            '.ip-slide h1,.ip-slide h2{max-width:min(46rem,100%);overflow-wrap:break-word',
+            '.ip-slide p{max-width:min(38rem,100%);overflow-wrap:break-word}',
+            '.ip-slide .ip-badge{max-width:100%;box-sizing:border-box;flex-wrap:wrap',
+            'font-size:clamp(1.5rem,7.6vw,1.72rem)',
+            'font-size:clamp(1.32rem,7.4vw,1.5rem)',
+        ] as $css) {
+            $this->assertStringContainsString($css, $html, $css);
+        }
+
+        // Zero side-padding shorthand must never come back.
+        $this->assertStringNotContainsString('.ip-slide-in{padding:5.5rem 0', $html);
+        $this->assertStringNotContainsString('.ip-slide-in{padding:3.6rem 0', $html);
+        $this->assertStringNotContainsString('.ip-slide-in{padding:2rem 0', $html);
+    }
 }

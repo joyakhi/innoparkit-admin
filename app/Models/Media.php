@@ -3,7 +3,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 class Media extends Model {
- protected $fillable=['path','name','mime','size','caption'];
+ protected $fillable=['path','name','mime','size','caption','album_id'];
  public function url(): string {
   return str_starts_with($this->path,'images/')||str_starts_with($this->path,'http')
    ? (str_starts_with($this->path,'http')?$this->path:asset($this->path))

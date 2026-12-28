@@ -4,7 +4,7 @@
 @csrf @if($item->exists)@method('PUT')@endif
 <div><label class="label">Name *</label><input name="name" value="{{ old('name',$item->name) }}" required class="input"></div>
 <div><label class="label">Role / Company</label><input name="role" value="{{ old('role',$item->role) }}" class="input"></div>
-<div><label class="label">Quote *</label><textarea name="quote" rows="4" required class="input">{{ old('quote',$item->quote) }}</textarea></div>
+<div><label class="label">Quote *</label><x-rich-editor name="quote" :value="old('quote',$item->quote)" :rows="4" required placeholder="Testimonial quote…" /></div>
 <div class="grid grid-cols-2 gap-4">
  <div><label class="label">Rating (1–5)</label><input type="number" name="rating" min="1" max="5" value="{{ old('rating',$item->rating??5) }}" class="input"></div>
  <div><label class="label">Sort Order</label><input type="number" name="sort_order" value="{{ old('sort_order',$item->sort_order??0) }}" class="input"></div></div>

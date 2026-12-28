@@ -64,6 +64,9 @@ class SeoToolsController extends Controller {
    $urls[]=['loc'=>$loc,'freq'=>$freq==='auto'?$f:null,'prio'=>$prio==='auto'?$p:null,
     'lastmod'=>$last==='auto'?($lm?->toAtomString()):null];};
   $add(url('/'),'daily','1.0');$add(url('/services'),'weekly','0.9');
+  if (\Illuminate\Support\Facades\Schema::hasTable('services'))
+   foreach (\App\Models\Service::where('is_active',true)->whereNotNull('slug')->get() as $svc)
+    $add($svc->detailUrl(),'monthly','0.8');
   $add(url('/about'),'monthly','0.7');$add(url('/contact'),'monthly','0.7');
   $add(url('/blog'),'daily','0.9');
   foreach(Category::all() as $c) $add(url('/blog/category/'.$c->slug),'weekly','0.6',$c->updated_at);

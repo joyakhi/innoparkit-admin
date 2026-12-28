@@ -29,9 +29,12 @@
 .ip-guest-links a{font-size:.88rem;font-weight:700;text-decoration:none;color:#475569;white-space:nowrap}
 .dark .ip-guest-links a{color:#94a3b8}
 .ip-guest-links a:hover{color:#0284c7}
-/* Blog magazine nav (dark bar) variant */
-.ipb-nav .ip-user-btn{border-color:#334155;color:#fff}
-.ipb-nav .ip-user-btn:hover{background:#1e293b}
+/* Blog magazine nav (dark bar) variant — trigger contained inside bar:
+   fixed 40px height, transparent (never the search button's blue),
+   hover stays inside the pill, menu drops below the trigger. */
+.ipb-nav .ip-user-btn{border-color:#334155;color:#fff;background:transparent!important;height:40px;max-height:40px;min-height:40px;padding:.28rem .55rem .28rem .3rem;box-sizing:border-box;align-self:center;line-height:1;overflow:hidden}
+.ipb-nav .ip-user-btn:hover,.ipb-nav .ip-user.open .ip-user-btn{background:#1e293b!important}
+.ipb-nav .ip-user-menu{top:calc(100% + .45rem);right:0;max-width:calc(100vw - 2rem);z-index:95}
 .ipb-nav .ip-user-role{background:rgba(56,189,248,.18);color:#7dd3fc}
 .ipb-nav .ip-guest-links a{color:#cbd5e1}
 .ipb-nav .ip-guest-links a:hover{color:#fff}

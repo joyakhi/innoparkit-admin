@@ -138,4 +138,35 @@ class SeoAndAdTest extends TestCase {
   $header=substr($html,strpos($html,'<header'),strpos($html,'</header>')-strpos($html,'<header'));
   $this->assertStringNotContainsString('wa.me',$header);
  }
+
+ public function test_header_code_saves_despite_seeded_relative_image_url(): void {
+  // Regression: seeded house image URL '/services' sat in Option B box;
+  // choosing Option A code used to fail url validation silently.
+  $space = AdSpace::byKey('header');
+  $this->assertSame('/services',$space->desktop_url);
+  $this->actingAs($this->admin())->put('/admin/ad-spaces/'.$space->id,[
+   'desktop_mode'=>'code','desktop_code'=>'<div>HEADER-CODE-AD</div>','desktop_url'=>'/services',
+   'mobile_mode'=>'code','mobile_code'=>'<div>HEADER-M-CODE</div>','mobile_url'=>'/services',
+  ])->assertRedirect()->assertSessionHasNoErrors();
+  $space->refresh();
+  $this->assertSame('<div>HEADER-CODE-AD</div>',$space->desktop_code);
+  $this->assertNull($space->desktop_url); $this->assertNull($space->desktop_image);
+  $this->get('/')->assertOk()->assertSee('HEADER-CODE-AD',false)
+   ->assertSee('ip-header-ad',false)->assertSee('FINAL dark cards',false)
+   ->assertSee('body.dark .ip-card',false);
+  // Relative URL still valid in image mode; None clears everything.
+  $this->actingAs($this->admin())->put('/admin/ad-spaces/'.$space->id,[
+   'desktop_mode'=>'image','desktop_url'=>'/services',
+   'desktop_image'=>\Illuminate\Http\UploadedFile::fake()->image('h.jpg',728,90),
+   'mobile_mode'=>'none',
+  ])->assertRedirect()->assertSessionHasNoErrors();
+  $space->refresh();
+  $this->assertSame('/services',$space->desktop_url);
+  $this->assertNull($space->desktop_code); $this->assertNotNull($space->desktop_image);
+  $this->assertNull($space->mobile_code); $this->assertNull($space->mobile_image);
+  // Empty chosen option errors loudly instead of silent empty save.
+  $this->actingAs($this->admin())->put('/admin/ad-spaces/'.$space->id,[
+   'desktop_mode'=>'code','desktop_code'=>'','mobile_mode'=>'none',
+  ])->assertSessionHasErrors('desktop_code');
+ }
 }

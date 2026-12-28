@@ -33,7 +33,7 @@ class NoJsAdminTest extends TestCase {
   $this->seed();
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['onclick="admToggleSidebar()"','function admToggleSidebar','onclick="admCloseSidebar()"',
+  foreach (['data-adm-toggle','function admToggleSidebar','data-adm-close',
    'id="sidebarToggle"','id="sidebarOverlay"','id="sidebarClose"',
    'body.adm-sidebar-open #sidebar','<details class="relative adm-profile-details">'] as $n)
    $this->assertStringContainsString($n,$html,$n);
@@ -60,8 +60,8 @@ class NoJsAdminTest extends TestCase {
   $html = $this->actingAs($admin)->withCookie('theme','dark')
    ->get(route('admin.dashboard'))->assertOk()->getContent();
   // Visible text labels make big, unambiguous targets.
-  $this->assertStringContainsString('>Menu</span>',$html);
-  $this->assertStringContainsString('>Light</span>',$html);
+  $this->assertStringNotContainsString('>Menu</span>',$html);
+  $this->assertStringNotContainsString('>Light</span>',$html);
   foreach (['.adm-topbar{position:sticky!important;top:0;z-index:9999!important',
    '#sidebar{z-index:9000!important}',
    '#sidebarOverlay{pointer-events:none!important;z-index:8999!important}',
@@ -72,6 +72,6 @@ class NoJsAdminTest extends TestCase {
    $this->assertStringContainsString($n,$html,$n);
   $html = $this->actingAs($admin)->withCookie('theme','light')
    ->get(route('admin.dashboard'))->assertOk()->getContent();
-  $this->assertStringContainsString('>Dark</span>',$html);
+  $this->assertStringNotContainsString('>Dark</span>',$html);
  }
 }

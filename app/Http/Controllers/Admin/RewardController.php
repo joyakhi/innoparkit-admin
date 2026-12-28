@@ -23,7 +23,7 @@ class RewardController extends Controller {
  public function index() {
   $me=auth()->user();
   $isWriter=$me->hasRole('Writer') && !$me->hasAnyRole(['Super Admin','Admin','Editor']);
-  abort_unless($me->can('writers.view') || $me->can('writer.view'),403);
+  abort_unless($me->can('rewards.view') || $me->can('writers.view') || $me->can('writer.view'),403);
   $writers=collect();
   if (!$isWriter) {
    $writers=User::role('Writer')->orderBy('name')->get()
@@ -38,7 +38,7 @@ class RewardController extends Controller {
   ]);
  }
  public function updateSettings(Request $request) {
-  abort_unless(auth()->user()->can('writers.edit'),403);
+  abort_unless(auth()->user()->can('rewards.edit'),403);
   $d=$request->validate(['reward_rate_per_1000'=>'required|numeric|min:0',
    'reward_min_payout'=>'nullable|numeric|min:0']);
   Setting::set('reward_rate_per_1000',(string)$d['reward_rate_per_1000']);
@@ -46,7 +46,7 @@ class RewardController extends Controller {
   return back()->with('success','Reward settings saved.');
  }
  public function payout(Request $request) {
-  abort_unless(auth()->user()->can('writers.edit'),403);
+  abort_unless(auth()->user()->can('rewards.edit'),403);
   $d=$request->validate(['user_id'=>'required|exists:users,id',
    'amount'=>'required|numeric|min:0.01','note'=>'nullable|string|max:500']);
   WriterPayout::create($d+['status'=>'paid','paid_at'=>now()]);

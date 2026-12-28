@@ -28,7 +28,7 @@
 @if(\App\Models\Setting::get('seo_gsc_verification'))<meta name="google-site-verification" content="{{ \App\Models\Setting::get('seo_gsc_verification') }}">@endif
 {!! \App\Models\Setting::get('seo_ga_code','') !!}
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
-<script>(function(){if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');})();</script>
+<script>(function(){if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark')});}})();</script>
 @vite(['resources/css/app.css','resources/js/app.js'])
 <style>
 /* Self-contained chrome CSS (header/footer/WhatsApp) — independent of compiled bundle */
@@ -38,10 +38,11 @@ body.has-blog-nav{scroll-padding-top:0}
 body.has-blog-nav [id]{scroll-margin-top:168px}
 [id]{scroll-margin-top:84px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ip-header,.ipb-nav{transition:none!important}}
-body{margin:0;background:#fff;color:#0f172a;min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}.ip-ad-wrap{max-width:80rem;margin:0 auto;padding:0 1rem;width:100%;box-sizing:border-box}.ip-cookies{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(2,6,23,.97);color:#f1f5f9;border-top:1px solid #334155}.ip-cookies-in{max-width:80rem;margin:0 auto;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}.ip-cookies p{flex:1;min-width:12rem;font-size:.88rem;margin:0;line-height:1.5}.ip-cookies a,.ip-cookies button{min-height:42px;padding:.55rem 1.1rem;border-radius:.7rem;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none}.ip-cookies button{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none}.ip-cookies a{border:1px solid #475569;color:#e2e8f0}
+body{margin:0;background:#fff;color:#0f172a;min-height:100vh;padding-top:64px}main{width:100%;min-height:calc(100vh - 64px)}.ip-ad-wrap{max-width:80rem;margin:0 auto;padding:0 1rem;width:100%;box-sizing:border-box}.ip-header-ad{position:relative;z-index:1;margin-top:.75rem}.ip-header-ad .ip-ad{margin:.25rem auto}.ip-cookies{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(2,6,23,.97);color:#f1f5f9;border-top:1px solid #334155}.ip-cookies-in{max-width:80rem;margin:0 auto;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}.ip-cookies p{flex:1;min-width:12rem;font-size:.88rem;margin:0;line-height:1.5}.ip-cookies a,.ip-cookies button{min-height:42px;padding:.55rem 1.1rem;border-radius:.7rem;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none}.ip-cookies button{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none}.ip-cookies a{border:1px solid #475569;color:#e2e8f0}
 .dark body{background:#020617;color:#f1f5f9}
 img{max-width:100%}
-.ip-header{position:sticky;top:0;z-index:60;transition:transform .35s ease,visibility .35s ease;will-change:transform}
+.ip-header{position:fixed;top:0;left:0;right:0;z-index:60;width:100%;transition:transform .35s ease,visibility .35s ease,box-shadow .25s ease;will-change:transform;box-shadow:0 1px 0 rgba(2,6,23,.04),0 6px 18px -12px rgba(2,6,23,.25)}
+.ip-header.ip-scrolled{box-shadow:0 10px 28px -12px rgba(2,6,23,.38)}
 html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;visibility:hidden;pointer-events:none}
 .ip-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e2e8f0;backdrop-filter:blur(8px)}
 .dark .ip-header{background:rgba(2,6,23,.96);border-bottom-color:#1e293b}
@@ -63,7 +64,7 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;visibilit
 .ip-admin-link{font-size:.88rem;font-weight:600;text-decoration:none;color:#475569;white-space:nowrap}
 .dark .ip-admin-link{color:#94a3b8}
 .ip-burger{display:none}
-.ip-mobile-menu{display:none;border-top:1px solid #e2e8f0;padding:.6rem 1rem 1rem}
+.ip-mobile-menu{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 64px);overflow-y:auto;background:inherit;border-top:1px solid #e2e8f0;padding:.6rem 1rem 1rem;box-shadow:0 18px 28px -18px rgba(2,6,23,.45)}
 .dark .ip-mobile-menu{border-top-color:#1e293b}
 .ip-mobile-menu.open{display:block}
 .ip-mobile-menu a{display:block;padding:.7rem .8rem;border-radius:.6rem;text-decoration:none;color:inherit;font-weight:600}
@@ -146,13 +147,15 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;visibilit
 .dark .ip-eyebrow2{color:#7dd3fc}
 .ip-page h1{font-size:2.3rem;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:.7rem 0 0;color:var(--ink)}
 .ip-page-sub{color:var(--mut);font-size:1.02rem;line-height:1.65;margin:.7rem 0 0}
+
+.ip-page,.ip-page *{box-sizing:border-box;min-width:0}
+.ip-pcard,.ip-card{overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.ip-pcard h1,.ip-pcard h2,.ip-pcard h3,.ip-pcard p,.ip-card h3,.ip-card p{max-width:100%;overflow-wrap:anywhere}
+img,video,iframe,table{max-width:100%}
 .ip-pcard{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.5rem;box-shadow:0 6px 24px -16px rgba(2,6,23,.22)}
 .ip-pgrid{display:grid;gap:1rem}
-.ip-svc-row{display:grid;grid-template-columns:auto 1fr auto;gap:1.1rem;align-items:center}
 .ip-svc-ico{width:3.2rem;height:3.2rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(14,165,233,.16),rgba(99,102,241,.16));color:#0284c7;flex:none}
 .dark .ip-svc-ico{color:#38bdf8}.ip-svc-ico svg{width:1.6rem;height:1.6rem}
-.ip-svc-row h2{font-size:1.12rem;font-weight:800;margin:0;color:var(--ink)}
-.ip-svc-row p{color:var(--mut);font-size:.94rem;line-height:1.6;margin:.35rem 0 0}
 .ip-btn2{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.72rem 1.35rem;min-height:44px;border-radius:.85rem;font-weight:700;font-size:.94rem;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
 .ip-btn2-p{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;box-shadow:0 10px 24px -10px rgba(2,132,199,.65)}
 .ip-btn2-o{background:var(--card);color:#0369a1;border-color:var(--line)}
@@ -168,6 +171,14 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;visibilit
 .ip-info{display:flex;gap:.85rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.95rem 1.05rem}
 .ip-info b{display:block;font-size:.82rem;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .ip-info a,.ip-info span.v{color:var(--ink);font-weight:700;text-decoration:none;word-break:break-word}
+.ip-map-card{margin-top:1.6rem;background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.25rem;box-shadow:0 6px 24px -16px rgba(2,6,23,.22);overflow:hidden}
+.ip-map-head{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.ip-map-head h2{font-size:1.35rem;font-weight:800;letter-spacing:-.01em;margin:0;color:var(--ink)}
+.ip-map-head p{color:var(--mut);font-size:.95rem;margin:.25rem 0 0;overflow-wrap:anywhere}
+.ip-map{position:relative;width:100%;aspect-ratio:16/9;max-height:30rem;border-radius:1rem;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.ip-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.dark .ip-map iframe{filter:invert(90%) hue-rotate(180deg) contrast(.92) saturate(.85)}
+@media(max-width:640px){.ip-map{aspect-ratio:4/5;max-height:26rem}.ip-map-card{padding:1rem}.ip-map-head .ip-btn2{width:100%}}
 .ip-form{display:grid;gap:1rem}
 .ip-form .row2{display:grid;gap:1rem}
 .ip-form label{display:block;font-size:.88rem;font-weight:700;margin-bottom:.35rem;color:var(--ink)}
@@ -235,11 +246,8 @@ html.ip-header-hidden .ip-header{transform:translateY(-100%)!important;visibilit
  .ip-page-wrap{padding:1.6rem .9rem 2.2rem}
  .ip-page-head{margin-bottom:1.4rem}.ip-page h1{font-size:1.75rem}.ip-page-sub{font-size:.94rem}
  .ip-pcard{padding:1.05rem;border-radius:1.05rem}
- .ip-svc-row{grid-template-columns:auto 1fr;gap:.85rem}
- .ip-svc-row .ip-btn2{grid-column:1/-1;width:100%}
- .ip-svc-ico{width:2.6rem;height:2.6rem;border-radius:.85rem}.ip-svc-ico svg{width:1.3rem;height:1.3rem}
- .ip-svc-row h2{font-size:1rem}.ip-svc-row p{font-size:.88rem}
- .ip-stat3{gap:.6rem;margin:1.3rem 0}.ip-stat3 b{font-size:1.25rem}.ip-stat3 .ip-pcard{padding:.9rem .3rem}
+   .ip-svc-ico{width:2.6rem;height:2.6rem;border-radius:.85rem}.ip-svc-ico svg{width:1.3rem;height:1.3rem}
+  .ip-stat3{gap:.6rem;margin:1.3rem 0}.ip-stat3 b{font-size:1.25rem}.ip-stat3 .ip-pcard{padding:.9rem .3rem}
  .ip-prose{font-size:.96rem}
  .ip-article{padding:1.1rem}.ip-article h1{font-size:1.55rem}.ip-article .sum{font-size:.98rem}
  .ip-share{margin-left:0;width:100%}.ip-share a{flex:1;justify-content:center}
@@ -270,10 +278,23 @@ nav[role="navigation"] a,nav[role="navigation"] span[aria-current] span,nav[role
 nav[role="navigation"] span[aria-current] span{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border-color:transparent}
 nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 
+
+/* Full audit: all-screen responsive + readability */
+html,body{max-width:100%;overflow-x:hidden}
+/* overflow-x:hidden on html/body creates a scroll container and BREAKS
+   position:sticky (blog InnoPark News bar scrolled away with the header).
+   overflow-x:clip prevents horizontal scroll without breaking sticky. */
+@supports (overflow:clip){html,body{overflow-x:clip}}
+img,video,iframe,table{max-width:100%}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+input,select,textarea,button{max-width:100%;box-sizing:border-box}
+*{min-width:0}
+@media(max-width:640px){h1{font-size:1.65rem!important;line-height:1.2}h2{font-size:1.35rem!important}}
 </style>
+@include('layouts.theme-css')
 {!! \App\Models\Setting::get('custom_code_before_head','') !!}
 </head>
-<body style="font-family:'{{ \App\Models\Setting::get('font_primary','Inter') }}',ui-sans-system,system-ui,sans-serif;font-size:{{ (int) \App\Models\Setting::get('font_size','16') }}px">
+<body style="font-size:{{ (int) \App\Models\Setting::get('font_size','16') }}px">
 {!! \App\Models\Setting::get('custom_code_header','') !!}
 <header class="ip-header">
  <div class="ip-header-in">
@@ -297,7 +318,7 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
   <div class="ip-header-right">
    <button class="ip-icon-btn" onclick="var d=document.documentElement.classList.toggle('dark');document.body.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';void document.body.offsetHeight;localStorage.setItem('theme',d?'dark':'light')" aria-label="Toggle dark mode">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
-   <a href="{{ route('contact') }}" class="ip-quote ip-quote-head">Get a Quote</a>
+   <a href="{{ route('contact') }}" class="ip-quote ip-quote-head">{{ \App\Models\Setting::get('header_cta_text','Get a Quote') }}</a>
    @include('frontend.user-status')
    <button id="mobileMenuBtn" class="ip-icon-btn ip-burger" aria-label="Menu" aria-expanded="false">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -322,11 +343,11 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    <a href="{{ route('login') }}">Login</a>
    <a href="{{ route('writer.apply') }}">Become a Writer</a>
   @endguest
-  <a href="{{ route('contact') }}" class="ip-quote">Get a Quote</a>
+  <a href="{{ route('contact') }}" class="ip-quote">{{ \App\Models\Setting::get('header_cta_text','Get a Quote') }}</a>
  </nav>
 </header>
 
-<div class="ip-ad-wrap"><x-ad-space space-key="header" /></div>
+<div class="ip-ad-wrap ip-header-ad"><x-ad-space space-key="header" /></div>
 <main>@yield('content')</main>
 <footer class="ip-footer">
  <div class="ip-footer-in">
@@ -338,10 +359,12 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    @if($socials->isNotEmpty())<div class="ip-socials">@foreach($socials as $label=>$url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $label }}</a>@endforeach</div>@endif
   </div>
   <div class="ip-footer-services"><h4>Services</h4>
-   <ul><li><a href="{{ route('services') }}">Graphics Design</a></li>
-   <li><a href="{{ route('services') }}">Video Editing</a></li>
-   <li><a href="{{ route('services') }}">Web Development</a></li>
-   <li><a href="{{ route('services') }}">App Development</a></li><li><a href="{{ route('services') }}">Custom Software</a></li><li><a href="{{ route('services') }}">AI Solutions</a></li><li><a href="{{ route('services') }}">E-Commerce</a></li></ul></div>
+   <ul>
+   @php $footSvcs = \Illuminate\Support\Facades\Schema::hasTable('services')
+     ? \App\Models\Service::where('is_active',true)->orderBy('sort_order')->take(7)->get() : collect(); @endphp
+   @forelse($footSvcs as $fs)<li><a href="{{ $fs->detailUrl() }}">{{ $fs->title }}</a></li>
+   @empty<li><a href="{{ route('services') }}">Our Services</a></li>@endforelse
+   </ul></div>
   <div class="ip-footer-links"><h4>Quick Links</h4>
    <ul><li><a href="{{ route('home') }}">Home</a></li><li><a href="{{ route('services') }}">Services</a></li><li><a href="{{ route('about') }}">About Us</a></li>
    <li><a href="{{ route('blog.index') }}">Blog</a></li>
@@ -360,9 +383,9 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
     @if(\App\Models\Setting::get('contact_phone_2'))<li>{{ \App\Models\Setting::get('contact_phone_2') }}</li>@endif
     @if(\App\Models\Setting::get('contact_short_description'))<li>{{ \App\Models\Setting::get('contact_short_description') }}</li>@endif
    </ul>@endif</div>
-  <div class="ip-footer-stay"><h4>Stay Updated</h4>
-   <p>Tech news, guides and project ideas — read the blog or write with us.</p>
-   <a href="{{ route('contact') }}" class="ip-footer-cta">Get a Free Quote</a>
+  <div class="ip-footer-stay"><h4>{{ \App\Models\Setting::get('footer_stay_heading','Stay Updated') }}</h4>
+   <p>{{ \App\Models\Setting::get('footer_stay_text','Tech news, guides and project ideas — read the blog or write with us.') }}</p>
+   <a href="{{ route('contact') }}" class="ip-footer-cta">{{ \App\Models\Setting::get('footer_cta_text','Get a Free Quote') }}</a>
    <ul style="margin-top:.8rem"><li><a href="{{ route('blog.index') }}">Latest Articles</a></li>
    <li><a href="{{ route('writer.apply') }}">Become a Writer</a></li></ul></div>
  </div>
@@ -397,10 +420,25 @@ document.getElementById('cookiesAccept').addEventListener('click',()=>{
 </script>
 @endif
 <script>
+(function(){var h=document.querySelector('.ip-header');if(!h)return;var f=function(){h.classList.toggle('ip-scrolled',(window.scrollY||0)>8)};f();window.addEventListener('scroll',f,{passive:true});})();
 document.getElementById('mobileMenuBtn')?.addEventListener('click',function(){var m=document.getElementById('mobileMenu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'));});
 </script>
 @include('frontend.blog-scroll-js')
 
 {!! \App\Models\Setting::get('adsense_activation_code','') !!}
 {!! \App\Models\Setting::get('custom_code_footer','') !!}
+<style>
+/* FINAL dark cards: after ALL page styles, html.dark AND body.dark */
+html.dark .ip-card,body.dark .ip-card,html.dark .ip-pcard,body.dark .ip-pcard,
+html.dark .ip-count,body.dark .ip-count,html.dark .ip-faq details,body.dark .ip-faq details,
+html.dark .ip-news,body.dark .ip-news,html.dark .ip-info,body.dark .ip-info,
+html.dark .ip-tcard,body.dark .ip-tcard,html.dark .ip-work,body.dark .ip-work{
+ background-color:#0f172a!important;background-image:none!important;color:#f1f5f9!important;border-color:#263449!important}
+html.dark .ip-card h3,body.dark .ip-card h3,html.dark .ip-pcard h3,body.dark .ip-pcard h3,
+html.dark .ip-tcard .ip-quote-txt,body.dark .ip-tcard .ip-quote-txt,
+html.dark .ip-faq summary,body.dark .ip-faq summary,html.dark .ip-news h3,body.dark .ip-news h3,
+html.dark .ip-h2,body.dark .ip-h2{color:#f1f5f9!important}
+html.dark .ip-card p,body.dark .ip-card p,html.dark .ip-sub,body.dark .ip-sub{color:#b6c4d6!important}
+html.dark .ip-home,body.dark .ip-home{--card:#0f172a!important;--ink:#f1f5f9!important;--mut:#b6c4d6!important;--line:#263449!important;--soft:#0b1226!important}
+</style>
 </body></html>

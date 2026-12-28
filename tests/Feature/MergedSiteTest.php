@@ -17,7 +17,7 @@ class MergedSiteTest extends TestCase {
   $this->get('/contact')->assertOk()->assertSee('Send Message');
  }
  public function test_blog_listing_article_category_tag_and_pageviews(): void {
-  $post = Post::published()->firstOrFail();
+  $post = Post::published()->firstOrFail(); $cat=Category::create(['name'=>'Test Cat','slug'=>'test-cat']); $post->update(['category_id'=>$cat->id]); $post->refresh();
   $views = $post->pageviews;
   $this->get('/blog')->assertOk()->assertSee($post->title);
   $this->get('/blog?search='.urlencode(Str::words($post->title,1,'')))->assertOk();
@@ -31,7 +31,7 @@ class MergedSiteTest extends TestCase {
  public function test_admin_post_crud_and_permissions(): void {
   $editor = $this->user('nahid@innoparkit.com');
   $viewer = $this->user('neo@innoparkit.com');
-  $cat = Category::topLevel()->firstOrFail();
+  $cat = Category::create(['name'=>'Test Cat','slug'=>'test-cat']);
   $this->actingAs($viewer)->get('/admin/posts')->assertForbidden();
   $this->actingAs($editor)->get('/admin/posts')->assertOk();
   $this->actingAs($editor)->post('/admin/posts',[
@@ -165,7 +165,7 @@ class MergedSiteTest extends TestCase {
  public function test_frontend_responsive_self_contained_css(): void {
   // Homepage: compact mobile hero, 2-col service cards, compact footer
   $this->get('/')->assertOk()
-   ->assertSee('ip-slide-in{padding:2rem 0 3.4rem}',false)
+   ->assertSee('ip-slide-in{padding:2rem 1.25rem 3.6rem}',false)
    ->assertSee('.ip-grid-3{grid-template-columns:repeat(2,1fr)}',false)
    ->assertSee('.ip-footer-in{grid-template-columns:1fr 1fr',false)
    ->assertSee('ip-wa',false)->assertDontSee('class="max-w-7xl',false);

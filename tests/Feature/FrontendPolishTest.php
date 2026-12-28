@@ -23,7 +23,10 @@ class FrontendPolishTest extends TestCase {
    ->assertSee('ip-header-hidden',false)
    ->assertSee('translateY(-100%)',false)
    ->assertSee('top:var(--ip-header-h,65px)',false)
-   ->assertSee('html.ip-header-hidden .ipb-nav{top:0!important}',false)
+   ->assertSee('html.ip-header-hidden .ipb-nav{top:0!important;position:sticky!important;visibility:visible!important',false)
+   ->assertSee('@supports (overflow:clip){html,body{overflow-x:clip}}',false)
+   ->assertSee('position:sticky!important;top:var(--ip-header-h,65px)',false)
+   ->assertSee("important(blogNav, 'visibility', 'visible')",false)
    ->assertSee("important(blogNav, 'top', hidden ? '0px' : headerHeight + 'px')",false)
    ->assertSee("important(header, 'transform', hidden ? 'translateY(-100%)' : 'translateY(0)')",false)
    ->assertSee("addEventListener('scroll'",false)
@@ -52,7 +55,7 @@ class FrontendPolishTest extends TestCase {
  public function test_admin_sidebar_one_click_and_groups(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
-  foreach (['onclick="admToggleSidebar()"','body.adm-sidebar-open #sidebar',
+  foreach (['data-adm-toggle','body.adm-sidebar-open #sidebar',
    'adm-group-items','touch-action:manipulation','pointer-events:none'] as $n)
    $this->assertStringContainsString($n,$html,$n);
   $this->assertStringNotContainsString('data-adm-action',$html);

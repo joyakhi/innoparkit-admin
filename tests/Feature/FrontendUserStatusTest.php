@@ -45,6 +45,22 @@ class FrontendUserStatusTest extends TestCase {
    ->assertSee('Wanda Writer')->assertSee('My Posts');
  }
 
+ public function test_blog_nav_user_dropdown_trigger_contained(): void {
+  $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
+  $html = $this->actingAs($admin)->get('/blog')->assertOk()->getContent();
+  // Search blue style scoped to search button only — never user trigger/menu.
+  $this->assertStringContainsString('.ipb-nav .ipb-search-btn{background:#2563eb', $html);
+  $this->assertStringNotContainsString('.ipb-nav button{background:#2563eb', $html);
+  $this->assertStringContainsString('class="ipb-search-btn"', $html);
+  // Trigger fixed inside bar, hover contained, menu below.
+  $this->assertStringContainsString(
+   '.ipb-nav .ip-user-btn{border-color:#334155;color:#fff;background:transparent!important;height:40px;max-height:40px', $html);
+  $this->assertStringContainsString(
+   '.ipb-nav .ip-user-btn:hover,.ipb-nav .ip-user.open .ip-user-btn{background:#1e293b!important}', $html);
+  $this->assertStringContainsString(
+   '.ipb-nav .ip-user-menu{top:calc(100% + .45rem);right:0;max-width:calc(100vw - 2rem)', $html);
+ }
+
  public function test_session_shared_frontend_and_admin(): void {
   $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
   // Logged in once: frontend shows status and admin dashboard opens

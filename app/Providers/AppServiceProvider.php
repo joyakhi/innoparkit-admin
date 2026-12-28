@@ -59,29 +59,39 @@ class AppServiceProvider extends ServiceProvider {
  private function ensureHomepageSchema(): void {
   try {
    if (!Schema::hasTable('users')) return; // fresh/test DB: normal migrations handle it
-   if (!Schema::hasTable('sliders') || !Schema::hasTable('comments') || !Schema::hasTable('reactions') || !Schema::hasTable('media') || !Schema::hasTable('post_photos') || !Schema::hasTable('writer_applications') || !Schema::hasColumn('posts','is_slider') || !Schema::hasTable('menus') || !Schema::hasTable('polls') || !Schema::hasColumn('posts','deleted_at'))
+   if (!Schema::hasTable('sliders') || !Schema::hasTable('comments') || !Schema::hasTable('reactions') || !Schema::hasTable('media') || !Schema::hasTable('post_photos') || !Schema::hasTable('writer_applications') || !Schema::hasColumn('posts','is_slider') || !Schema::hasTable('menus') || !Schema::hasTable('polls') || !Schema::hasTable('albums') || !Schema::hasColumn('posts','deleted_at')
+     || (Schema::hasTable('services') && (!Schema::hasColumn('services','slug') || !Schema::hasColumn('services','content'))))
     Artisan::call('migrate',['--force'=>true]);
    \App\Support\HomepageDefaults::ensureSeeded();
    \App\Models\Menu::ensureDefaults();
    \App\Models\Widget::ensureDefaults();
    \App\Models\Post::publishDue();
    \App\Models\Post::ensureBreakingSeeded();
+   // One-time (Joy): remove seeded default categories, keep admin-added ones.
+   if (Schema::hasTable('categories') && Schema::hasTable('settings')
+       && \App\Models\Setting::get('default_categories_cleared') === null) {
+    $seeded=['mobile-phones','mobile-phones-smartphones','mobile-phones-software','pc','pc-console','pc-hardware','pc-laptops','pc-linux','pc-mac','pc-software','pc-tablets','pc-windows','gadgets','gaming','automobiles','business','world-news','science-innovations','social','movie-tv-shows'];
+    \Illuminate\Support\Facades\DB::table('categories')->whereIn('slug',$seeded)->delete();
+    \App\Models\Setting::set('default_categories_cleared',now()->toDateTimeString());
+   }
+   // One-time: real photos for seeded sample posts/portfolio (Joy).
+   if (Schema::hasTable('settings') && \App\Models\Setting::get('real_photos_seeded') === null) {
+    $postPhotos=['samsung-galaxy-phones-get-a-big-software-update'=>'images/photos/phone-update.webp','how-to-fix-common-windows-11-problems'=>'images/photos/windows-fix.webp','best-free-ai-tools-for-students-in-2026'=>'images/photos/ai-tools.webp','best-gaming-phones-under-300-in-2026'=>'images/photos/gaming-phone.webp','why-good-web-design-wins-customers'=>'images/photos/web-design.webp','video-editing-tips-for-social-media-creators'=>'images/photos/video-editing.webp'];
+    foreach($postPhotos as $slug=>$img) \Illuminate\Support\Facades\DB::table('posts')->where('slug',$slug)->update(['featured_image'=>$img]);
+    $pf=['Brand Identity for a Local Restaurant'=>'images/photos/portfolio-restaurant.webp','YouTube Channel Editing Package'=>'images/photos/portfolio-youtube.webp','E-Commerce Website for Fashion Store'=>'images/photos/portfolio-ecommerce.webp','Delivery Tracking Mobile App'=>'images/photos/portfolio-delivery.webp','Social Media Campaign Creatives'=>'images/photos/portfolio-social.webp','Corporate Promo Film'=>'images/photos/portfolio-promo.webp'];
+    if(Schema::hasTable('portfolio_items')) foreach($pf as $t=>$img) \Illuminate\Support\Facades\DB::table('portfolio_items')->where('title',$t)->update(['image'=>$img]);
+    \App\Models\Setting::set('real_photos_seeded',now()->toDateTimeString());
+   }
    // One-time: remove seeded demo pageview counts, start real counting from 0.
    if (Schema::hasTable('page_views') && Schema::hasTable('settings')
        && \App\Models\Setting::get('real_views_started') === null) {
     \Illuminate\Support\Facades\DB::table('posts')->update(['pageviews'=>0]);
     \App\Models\Setting::set('real_views_started',now()->toDateTimeString());
    }
-   if (Schema::hasTable('permissions') && (!Permission::where('name','homepage.view')->exists() || !Permission::where('name','gallery.view')->exists() || !Permission::where('name','writer.view')->exists())) {
-    foreach (['homepage','comments','gallery','writer','writers'] as $m)
-     foreach (['view','create','edit','delete','manage'] as $a)
-      Permission::firstOrCreate(['name'=>"$m.$a",'guard_name'=>'web']);
-    $super = Role::where('name','Super Admin')->first();
-    if ($super) $super->syncPermissions(Permission::all());
-    $admin = Role::where('name','Admin')->first();
-    if ($admin) $admin->syncPermissions(Permission::all()->reject(fn($p)=>str_starts_with($p->name,'permissions.')));
-    $writer = Role::firstOrCreate(['name'=>'Writer','guard_name'=>'web']);
-    $writer->syncPermissions(['dashboard.view','profile.view','profile.edit','posts.view','posts.create','posts.edit','posts.delete','categories.view','gallery.view','gallery.create','writer.view','writer.create','writer.edit']);
+   if (Schema::hasTable('permissions') && Schema::hasTable('settings')
+       && \App\Models\Setting::get('permissions_matrix_v4') === null) {
+    \App\Support\PermissionMatrix::ensure();
+    \App\Models\Setting::set('permissions_matrix_v4',now()->toDateTimeString());
    }
   } catch (\Throwable) {}
  }

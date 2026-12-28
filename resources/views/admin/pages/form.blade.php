@@ -15,7 +15,7 @@
   <input name="sort_order" type="number" value="{{ old('sort_order',$page->sort_order ?? 0) }}" class="adm-input"></div>
  </div>
  <div><label class="adm-label">Content (HTML allowed)</label>
- <textarea name="content" rows="14" class="adm-input">{{ old('content',$page->content) }}</textarea></div>
+ <x-rich-editor name="content" :value="old('content',$page->content)" :rows="14" placeholder="Page content…" /></div>
  <label class="adm-check"><input type="checkbox" name="is_published" value="1" @checked(old('is_published',$page->is_published))> Published</label>
  <label class="adm-check"><input type="checkbox" name="show_in_footer" value="1" @checked(old('show_in_footer',$page->show_in_footer))> Show link in footer</label>
  <div><button class="btn btn-primary">{{ $page->exists?'Save Page':'Create Page' }}</button></div>

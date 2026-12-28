@@ -13,7 +13,7 @@
 </div>
 @unless($isWriter)
 <div class="card" style="overflow-x:auto;margin-bottom:1.2rem">
- <div class="card-body"><h2 class="adm-section-title">Writer Earnings</h2></div>
+ <div class="card-body"><h2 class="adm-section-title"><span id="earnings">Writer Earnings</span></h2></div>
  @if($writers->isEmpty())<div class="adm-empty">No writers yet. Approve applications in Writer Applications.</div>@else
  <table class="adm-table"><thead><tr><th>Writer</th><th>Posts</th><th>Pageviews</th><th>Earned</th><th>Paid</th><th>Balance</th><th>Record Payout</th></tr></thead>
  <tbody>@foreach($writers as $w)<tr>
@@ -40,7 +40,7 @@
 </div></div>
 @endunless
 <div class="card" style="overflow-x:auto">
- <div class="card-body"><h2 class="adm-section-title">Payout History</h2></div>
+ <div class="card-body"><h2 class="adm-section-title"><span id="payouts">Payout History</span></h2></div>
  @if($payouts->isEmpty())<div class="adm-empty">No payouts yet.</div>@else
  <table class="adm-table"><thead><tr><th>Writer</th><th>Amount</th><th>Status</th><th>Note</th><th>Date</th></tr></thead>
  <tbody>@foreach($payouts as $p)<tr>

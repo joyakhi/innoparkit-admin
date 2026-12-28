@@ -7,23 +7,13 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\{Permission, Role};
 use Spatie\Permission\PermissionRegistrar;
 class DatabaseSeeder extends Seeder {
- public static array $modules = ['dashboard','users','roles','permissions','settings','profile','reports','activity-logs','posts','categories','ads','messages','portfolio','testimonials','newsletter','seo','homepage','comments','gallery','writer','writers'];
+ public static array $modules = ['dashboard','users','roles','permissions','settings','profile','reports','activity-logs','posts','categories','ads','messages','portfolio','testimonials','newsletter','seo','homepage','sliders','services','faqs','pages','navigation','widgets','polls','theme','comments','gallery','albums','writer','writers','rewards','system'];
  public static array $actions = ['view','create','edit','delete','manage'];
  public function run(): void {
   app(PermissionRegistrar::class)->forgetCachedPermissions();
   foreach (self::$modules as $m) foreach (self::$actions as $a)
    Permission::firstOrCreate(['name'=>"$m.$a",'guard_name'=>'web']);
-  $all = Permission::all();
-  $super = Role::firstOrCreate(['name'=>'Super Admin']);
-  $super->syncPermissions($all);
-  $admin = Role::firstOrCreate(['name'=>'Admin']);
-  $admin->syncPermissions($all->reject(fn($p)=>str_starts_with($p->name,'permissions.'))); // Admin: all except permission management
-  $editor = Role::firstOrCreate(['name'=>'Editor']);
-  $editor->syncPermissions(['dashboard.view','users.view','profile.view','profile.edit','reports.view','activity-logs.view','posts.view','posts.create','posts.edit','posts.delete','categories.view','messages.view','homepage.view','homepage.create','homepage.edit','comments.view','comments.edit','gallery.view','gallery.create','gallery.edit']);
-  $writer = Role::firstOrCreate(['name'=>'Writer']);
-  $writer->syncPermissions(['dashboard.view','profile.view','profile.edit','posts.view','posts.create','posts.edit','posts.delete','categories.view','gallery.view','gallery.create','writer.view','writer.create','writer.edit']);
-  $viewer = Role::firstOrCreate(['name'=>'Viewer']);
-  $viewer->syncPermissions(['dashboard.view','profile.view']);
+  \App\Support\PermissionMatrix::ensure();
   $sa = User::updateOrCreate(['email'=>env('SUPER_ADMIN_EMAIL','admin@innoparkit.com')],[
    'name'=>env('SUPER_ADMIN_NAME','Super Admin'),
    'password'=>Hash::make(env('SUPER_ADMIN_PASSWORD','password')),'is_active'=>true]);
@@ -44,7 +34,7 @@ class DatabaseSeeder extends Seeder {
    'maintenance_mode'=>'0','maintenance_title'=>'We will be back soon','maintenance_description'=>'Our site is undergoing scheduled maintenance. Please check back shortly.',
    'contact_address'=>'Kishoreganj, Dhaka, Bangladesh','contact_phone'=>'+8801712-916848','contact_phone_2'=>'',
    'contact_short_description'=>'Graphics design, video editing, web & app development from Kishoreganj, Bangladesh.',
-   'show_contact_in_footer'=>'1','footer_logo'=>null,
+   'show_contact_in_footer'=>'1','show_contact_map'=>'1','contact_map_embed'=>'','footer_logo'=>null,
    'social_facebook'=>'','social_x'=>'','social_instagram'=>'','social_linkedin'=>'','social_youtube'=>'',
    'social_pinterest'=>'','social_telegram'=>'','social_whatsapp'=>'','social_reddit'=>'','social_discord'=>'',
    'social_tiktok'=>'','social_github'=>'',
@@ -65,20 +55,8 @@ class DatabaseSeeder extends Seeder {
  }
 
  private function seedBlog(User $sa): void {
-  $tree = [
-   'Mobile Phones'=>['Smartphones','Software'],
-   'Pc'=>['Console','Hardware','Laptops','Linux','Mac','Software','Tablets','Windows'],
-   'Gadgets'=>[],'Gaming'=>[],'Automobiles'=>[],'Business'=>[],
-   'World News'=>[],'Science & Innovations'=>[],'Social'=>[],'Movie & Tv Shows'=>[],
-  ];
-  $cats = []; $sort = 0;
-  foreach ($tree as $name=>$subs) {
-   $cat = Category::firstOrCreate(['slug'=>Str::slug($name)],['name'=>$name,'sort_order'=>$sort++]);
-   $cats[$name] = $cat;
-   foreach ($subs as $i=>$sub)
-    $cats["$name/$sub"] = Category::firstOrCreate(['slug'=>Str::slug("$name $sub")],
-     ['name'=>$sub,'parent_id'=>$cat->id,'sort_order'=>$i]);
-  }
+  // No default categories (Joy): admin adds own via Categories CRUD.
+  $cats = [];
   if (Post::count() > 0) return;
   $authors = User::whereIn('email',['joy@innoparkit.com','nahid@innoparkit.com','christine@innoparkit.com','benet@innoparkit.com'])
    ->get()->keyBy('email');
@@ -89,18 +67,18 @@ class DatabaseSeeder extends Seeder {
    ."<p>Our team at InnoPark IT tests these updates on real devices and shares honest results — no sponsored scores, no copied press releases.</p>"
    ."<h2>What happens next</h2><p>Rollouts usually reach everyone within two to four weeks. Keep an eye on our blog for the full eligibility list, known issues and step-by-step fixes if something goes wrong.</p>";
   $samples = [
-   ['Samsung Galaxy Phones Get a Big Software Update','Mobile Phones','Mobile Phones/Software','nahid@innoparkit.com','images/posts/phone-update.svg','Smartphone showing a software update screen','Samsung update, One UI, Android update','421'],
-   ['How to Fix Common Windows 11 Problems','Pc','Pc/Windows','benet@innoparkit.com','images/posts/windows-fix.svg','Windows laptop on a desk','Windows 11 fix, PC problems, how to','356'],
-   ['Best Free AI Tools for Students in 2026','Science & Innovations',null,'christine@innoparkit.com','images/posts/ai-tools.svg','Student using AI tools on a laptop','AI tools, students, free AI','351'],
-   ['Best Gaming Phones Under $300 in 2026','Gadgets',null,'nahid@innoparkit.com','images/posts/gaming-phone.svg','Gaming phone with controller','gaming phones, budget phones','330'],
-   ['Why Good Web Design Wins Customers','Business',null,'joy@innoparkit.com','images/posts/web-design.svg','Web designer working on a website layout','web design, business website','120'],
-   ['Video Editing Tips for Social Media Creators','Social',null,'christine@innoparkit.com','images/posts/video-editing.svg','Video editing timeline on a monitor','video editing, social media, creators','98'],
+   ['Samsung Galaxy Phones Get a Big Software Update','Mobile Phones','Mobile Phones/Software','nahid@innoparkit.com','images/photos/phone-update.webp','Smartphone showing a software update screen','Samsung update, One UI, Android update','421'],
+   ['How to Fix Common Windows 11 Problems','Pc','Pc/Windows','benet@innoparkit.com','images/photos/windows-fix.webp','Windows laptop on a desk','Windows 11 fix, PC problems, how to','356'],
+   ['Best Free AI Tools for Students in 2026','Science & Innovations',null,'christine@innoparkit.com','images/photos/ai-tools.webp','Student using AI tools on a laptop','AI tools, students, free AI','351'],
+   ['Best Gaming Phones Under $300 in 2026','Gadgets',null,'nahid@innoparkit.com','images/photos/gaming-phone.webp','Gaming phone with controller','gaming phones, budget phones','330'],
+   ['Why Good Web Design Wins Customers','Business',null,'joy@innoparkit.com','images/photos/web-design.webp','Web designer working on a website layout','web design, business website','120'],
+   ['Video Editing Tips for Social Media Creators','Social',null,'christine@innoparkit.com','images/photos/video-editing.webp','Video editing timeline on a monitor','video editing, social media, creators','98'],
   ];
   foreach ($samples as $i=>[$title,$cat,$sub,$email,$img,$imgDesc,$keywords,$views]) {
    $post = Post::create(['title'=>$title,'slug'=>Str::slug($title),
     'summary'=>Str::limit(strip_tags($body($title)),155,''),
-    'content'=>$body($title),'category_id'=>$cats[$cat]->id,
-    'subcategory_id'=>$sub ? $cats[$sub]->id : null,
+    'content'=>$body($title),'category_id'=>null,
+    'subcategory_id'=>null,
     'author_id'=>($authors[$email] ?? $sa)->id,
     'featured_image'=>$img,'image_description'=>$imgDesc,'keywords'=>$keywords,
     'status'=>'published','pageviews'=>0,'published_at'=>now()->subDays($i+1),
@@ -127,12 +105,12 @@ class DatabaseSeeder extends Seeder {
  private function seedPortfolioTestimonials(): void {
   if (PortfolioItem::count() === 0) {
    $items = [
-    ['Brand Identity for a Local Restaurant','Graphics','Logo, menu and social media kit for a Kishoreganj restaurant.','images/posts/web-design.svg'],
-    ['YouTube Channel Editing Package','Video','Weekly edited videos with captions, thumbnails and shorts.','images/posts/video-editing.svg'],
-    ['E-Commerce Website for Fashion Store','Web','Online store with payments, inventory and order tracking.','images/posts/ai-tools.svg'],
-    ['Delivery Tracking Mobile App','App','Android app with live order tracking and push notifications.','images/posts/gaming-phone.svg'],
-    ['Social Media Campaign Creatives','Graphics','30-day Facebook and Instagram creative pack.','images/posts/phone-update.svg'],
-    ['Corporate Promo Film','Video','60-second brand film shot and edited for a tech startup.','images/posts/windows-fix.svg'],
+    ['Brand Identity for a Local Restaurant','Graphics','Logo, menu and social media kit for a Kishoreganj restaurant.','images/photos/portfolio-restaurant.webp'],
+    ['YouTube Channel Editing Package','Video','Weekly edited videos with captions, thumbnails and shorts.','images/photos/portfolio-youtube.webp'],
+    ['E-Commerce Website for Fashion Store','Web','Online store with payments, inventory and order tracking.','images/photos/portfolio-ecommerce.webp'],
+    ['Delivery Tracking Mobile App','App','Android app with live order tracking and push notifications.','images/photos/portfolio-delivery.webp'],
+    ['Social Media Campaign Creatives','Graphics','30-day Facebook and Instagram creative pack.','images/photos/portfolio-social.webp'],
+    ['Corporate Promo Film','Video','60-second brand film shot and edited for a tech startup.','images/photos/portfolio-promo.webp'],
    ];
    foreach ($items as $i=>[$title,$cat,$desc,$img])
     PortfolioItem::create(['title'=>$title,'category'=>$cat,'description'=>$desc,'image'=>$img,'sort_order'=>$i]);

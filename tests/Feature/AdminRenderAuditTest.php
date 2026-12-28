@@ -87,7 +87,7 @@ class AdminRenderAuditTest extends TestCase {
    'html:not(.dark) .btn-ghost','background:#ffffff!important',
    'html.dark .card','html.dark .adm-main',
    // no-JS: server toggle link + checkbox sidebar
-   'onclick="admToggleSidebar()"','body.adm-sidebar-open #sidebar',
+   'data-adm-toggle','body.adm-sidebar-open #sidebar',
   ] as $needle) $this->assertStringContainsString($needle, $html, $needle);
   // Cookie dark renders dark even if DB says light.
   $admin->update(['theme' => 'light']);

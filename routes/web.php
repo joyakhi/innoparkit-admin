@@ -1,17 +1,26 @@
 <?php
-use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, CommentController, DashboardController, FaqController, GalleryController, HomepageController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SeoToolsController, ServiceController, SettingsController, SliderController, TestimonialController, UserController, WriterApplicationController, NavigationController, PageController, WidgetController, PollController, SystemToolsController, RewardController};
+use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, CommentController, DashboardController, FaqController, GalleryController, HomepageController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SeoToolsController, ServiceController, SettingsController, SliderController, TestimonialController, UserController, WriterApplicationController, NavigationController, PageController, WidgetController, PollController, SystemToolsController, RewardController, ThemeController, AlbumController, GalleryCategoryController, PreferencesController, AiImageController};
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Frontend\{BlogController, HomeController};
 use App\Http\Controllers\WriterController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\PublicStorageController;
 use Illuminate\Support\Facades\Route;
+
+// Uploaded files (ads, posts, gallery, logo): flattened deploy has no
+// public/storage symlink, so Laravel serves storage/app/public here.
+Route::get('/storage/{path}',[PublicStorageController::class,'show'])
+ ->where('path','.+')->name('public-storage');
 
 // Public frontend: tech solution company + blog
 Route::get('/',[HomeController::class,'home'])->name('home');
 Route::get('/services',[HomeController::class,'services'])->name('services');
+Route::get('/services/{slug}',[HomeController::class,'service'])->name('services.show');
 Route::get('/about',[HomeController::class,'about'])->name('about');
 Route::get('/contact',[HomeController::class,'contact'])->name('contact');
 Route::post('/contact',[HomeController::class,'sendMessage'])->name('contact.send')->middleware('throttle:10,1');
+Route::post('/ai-image/generate',[AiImageController::class,'guestGenerate'])->name('ai-image.guest-generate')->middleware('throttle:5,1');
+Route::get('/ai-image/{media}/download',[AiImageController::class,'guestDownload'])->name('ai-image.guest-download');
 Route::post('/newsletter',[HomeController::class,'subscribe'])->name('newsletter.subscribe')->middleware('throttle:10,1');
 Route::get('/blog',[BlogController::class,'index'])->name('blog.index');
 Route::get('/blog/category/{category:slug}',[BlogController::class,'category'])->name('blog.category');
@@ -73,6 +82,16 @@ Route::middleware('auth')->group(function () {
   Route::post('writer-applications/{application}/approve',[WriterApplicationController::class,'approve'])->name('writer-applications.approve');
   Route::post('writer-applications/{application}/reject',[WriterApplicationController::class,'reject'])->name('writer-applications.reject');
   Route::resource('gallery',GalleryController::class)->only(['index','store','destroy']);
+  Route::resource('albums',AlbumController::class)->except(['create','edit']);
+  Route::post('albums/{album}/attach',[AlbumController::class,'attach'])->name('albums.attach');
+  Route::resource('gallery-categories',GalleryCategoryController::class)->only(['index','store','update','destroy']);
+  Route::get('preferences',[PreferencesController::class,'index'])->name('preferences.index');
+  Route::put('preferences',[PreferencesController::class,'update'])->name('preferences.update');
+  Route::get('ai-image',[AiImageController::class,'index'])->name('ai-image.index');
+  Route::post('ai-image/generate',[AiImageController::class,'generate'])->name('ai-image.generate')->middleware('throttle:10,1');
+  Route::get('ai-image/{media}/download',[AiImageController::class,'download'])->name('ai-image.download');
+  Route::post('ai-image/{media}/featured',[AiImageController::class,'useFeatured'])->name('ai-image.featured');
+  Route::delete('ai-image/{media}',[AiImageController::class,'destroy'])->name('ai-image.destroy');
   Route::get('gallery-picker',[GalleryController::class,'picker'])->name('gallery.picker');
   Route::resource('categories',CategoryController::class)->except('show');
   Route::get('ad-spaces',[AdSpaceController::class,'index'])->name('ad-spaces.index');
@@ -106,6 +125,9 @@ Route::middleware('auth')->group(function () {
   Route::post('seo-tools/sitemap-refresh',[SeoToolsController::class,'refreshSitemap'])->name('seo-tools.sitemap-refresh');
   Route::get('seo-tools/sitemap-download',[SeoToolsController::class,'downloadSitemap'])->name('seo-tools.sitemap-download');
   Route::delete('seo-tools/sitemap-delete',[SeoToolsController::class,'deleteSitemap'])->name('seo-tools.sitemap-delete');
+  Route::get('theme-control',[ThemeController::class,'index'])->name('theme-control.index');
+  Route::put('theme-control',[ThemeController::class,'update'])->name('theme-control.update');
+  Route::post('theme-control/reset',[ThemeController::class,'reset'])->name('theme-control.reset');
   Route::get('settings',[SettingsController::class,'index'])->name('settings.index');
   Route::put('settings',[SettingsController::class,'update'])->name('settings.update');
   Route::get('activity-logs',[ActivityLogController::class,'index'])->name('activity.index');

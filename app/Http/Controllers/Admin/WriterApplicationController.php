@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 class WriterApplicationController extends Controller {
  public function index(Request $request) {
+  abort_unless(auth()->user()->can('writers.view'),403);
   $status=$request->query('status','pending');
   $q=WriterApplication::latest();
   if (in_array($status,['pending','approved','rejected'])) $q->where('status',$status);
@@ -22,9 +23,11 @@ class WriterApplicationController extends Controller {
   ]);
  }
  public function show(WriterApplication $application) {
+  abort_unless(auth()->user()->can('writers.view'),403);
   return view('admin.writer-applications.show',compact('application'));
  }
  public function approve(Request $request, WriterApplication $application) {
+  abort_unless(auth()->user()->can('writers.edit'),403);
   $existing=User::where('email',$application->email)->first();
   if ($existing) {
    $user=$existing;
@@ -51,6 +54,7 @@ class WriterApplicationController extends Controller {
    ->with('status',$note);
  }
  public function reject(Request $request, WriterApplication $application) {
+  abort_unless(auth()->user()->can('writers.edit'),403);
   $application->update(['status'=>'rejected','review_note'=>$request->input('review_note')]);
   return redirect()->route('admin.writer-applications.index')
    ->with('status','Application rejected.');

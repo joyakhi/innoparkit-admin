@@ -13,6 +13,8 @@
  </div>
  @if($selected)
  <p class="text-sm text-slate-600 dark:text-slate-400">For each banner choose <strong>one</strong> option only: <strong>Option A</strong> — paste Ad Code, <em>or</em> <strong>Option B</strong> — Ad URL + image. Saving one option automatically clears the other. Choose <strong>None</strong> to show no ad.</p>
+ @if($errors->any())<div role="alert" style="background:#fff1f2;border:1px solid #fda4af;color:#9f1239;border-radius:.8rem;padding:.8rem 1rem;font-weight:600">
+  Ad not saved: {{ $errors->first() }}</div>@endif
  <form method="POST" novalidate enctype="multipart/form-data" action="{{ route('admin.ad-spaces.update',$selected) }}" class="space-y-6">
   @csrf @method('PUT')
   @foreach([['desktop','Desktop Banner (displayed on screens larger than 992px)'],['mobile','Mobile Banner (displayed on screens smaller than 992px)']] as [$device,$heading])
@@ -26,7 +28,7 @@
      <input type="number" name="{{ $device }}_height" value="{{ old($device.'_height',$selected->{$device.'_height'}) }}" class="input" placeholder="Height" data-ad-height>
     </div>
    </div>
-   @php $mode = trim((string)$selected->{$device.'_code'})!=='' ? 'code' : ($selected->{$device.'_image'} ? 'image' : 'none'); @endphp
+   @php $mode = old($device.'_mode', trim((string)$selected->{$device.'_code'})!=='' ? 'code' : ($selected->{$device.'_image'} ? 'image' : 'none')); @endphp
    <div class="adm-mode" data-mode-box="code">
     <label class="adm-mode-head"><input type="radio" name="{{ $device }}_mode" value="code" data-mode-radio @checked($mode==='code')>
      Option A — Only Ad Code <span class="badge">image + URL will be cleared</span></label>
@@ -52,14 +54,14 @@
     <div>
      <p class="label">Final banner preview — drag image to position, zoom to crop</p>
      <div class="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-[repeating-conic-gradient(#e2e8f0_0%_25%,#f8fafc_0%_50%)] bg-[length:16px_16px] p-2 overflow-hidden">
-      <canvas data-ad-canvas @if($selected->{$device.'_image'}) data-existing="{{ str_starts_with($selected->{$device.'_image'},'images/') ? asset($selected->{$device.'_image'}) : asset('storage/'.$selected->{$device.'_image'}) }}" @endif
+      <canvas data-ad-canvas @if($selected->{$device.'_image'}) data-existing="{{ \App\Models\AdSpace::imageUrl($selected->{$device.'_image'}) }}" @endif
        style="display:block;margin:0 auto;max-width:100%;height:auto;touch-action:none;cursor:grab;background:#fff"></canvas>
       <p class="text-xs text-center text-slate-500 mt-1" data-ad-preview-note>No image yet — choose an image to preview the exact banner.</p>
      </div>
     </div>
     @if($selected->{$device.'_image'})
     <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
-     <img src="{{ str_starts_with($selected->{$device.'_image'},'images/') ? asset($selected->{$device.'_image'}) : asset('storage/'.$selected->{$device.'_image'}) }}" alt="Current ad image" style="max-width:220px;max-height:90px;object-fit:contain;border:1px solid var(--adm-line);border-radius:.6rem">
+     <img src="{{ \App\Models\AdSpace::imageUrl($selected->{$device.'_image'}) }}" alt="Current ad image" style="max-width:220px;max-height:90px;object-fit:contain;border:1px solid var(--adm-line);border-radius:.6rem">
      <label class="adm-check" style="color:#e11d48"><input type="checkbox" name="{{ $device }}_remove_image" value="1" data-remove-image> Remove image</label>
     </div>
     @endif

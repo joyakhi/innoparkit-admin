@@ -23,8 +23,17 @@ class HomeController extends Controller {
    $rows = Service::where('is_active',true)->orderBy('sort_order')->get();
    if ($rows->isNotEmpty()) return $rows;
   }
-  return collect(self::$services)->map(fn($s,$i)=>new Service([
-   'title'=>$s[0],'description'=>$s[1],'icon'=>array_keys(Service::$icons)[$i] ?? 'code','sort_order'=>$i]));
+  $details = HomepageDefaults::serviceDetails();
+  return collect(self::$services)->map(function($s,$i) use ($details) {
+   $d = $details[$s[0]] ?? [];
+   return new Service(['title'=>$s[0],'description'=>$s[1],
+    'icon'=>array_keys(Service::$icons)[$i] ?? 'code','sort_order'=>$i,'is_active'=>true,
+    'slug'=>$d['slug'] ?? \Illuminate\Support\Str::slug($s[0]),
+    'content'=>$d['content'] ?? null,'features'=>$d['features'] ?? null,
+    'price_from'=>$d['price_from'] ?? null,'cta_text'=>'Get a Free Quote',
+    'cta_link'=>'/contact?subject='.urlencode($s[0]),
+    'seo_title'=>$s[0],'seo_description'=>$s[1]]);
+  });
  }
  public function home() {
   HomepageDefaults::ensureSeeded();
@@ -52,7 +61,22 @@ class HomeController extends Controller {
    'sections'=>$sections,'latest'=>$latest,'portfolio'=>$portfolio,'testimonials'=>$testimonials,
    'settings'=>Setting::allKeyed()]);
  }
- public function services() { return view('frontend.services',['services'=>$this->dbServices()]); }
+ public function services() {
+  HomepageDefaults::ensureSeeded();
+  return view('frontend.services',['services'=>$this->dbServices()]);
+ }
+ public function service(string $slug) {
+  HomepageDefaults::ensureSeeded();
+  $all = $this->dbServices();
+  // Live DBs from before the detail migration may have no slug column/value
+  // yet (boot migrate + backfill fixes them); match the title slug too so
+  // Learn More never 404s in the meantime.
+  $slug = \Illuminate\Support\Str::slug($slug);
+  $service = $all->first(fn($x)=> ($x->slug ?: \Illuminate\Support\Str::slug($x->title)) === $slug);
+  abort_if(!$service,404);
+  $related = $all->reject(fn($x)=>$x->title===$service->title)->take(3)->values();
+  return view('frontend.service-detail',['service'=>$service,'related'=>$related]);
+ }
  public function about() { return view('frontend.about'); }
  public function contact(Request $request) {
   return view('frontend.contact',['prefillSubject'=>$request->query('subject',''),
