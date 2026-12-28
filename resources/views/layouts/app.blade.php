@@ -1,5 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="{{ auth()->user()?->theme === 'dark' ? 'dark' : '' }}">
+@php
+ /* Single theme source of truth: the theme cookie (set on every toggle)
+    wins; the saved DB preference is only the first-visit fallback. */
+ $admTheme = in_array(request()->cookie('theme'), ['dark','light'], true)
+  ? request()->cookie('theme')
+  : (auth()->user()?->theme === 'dark' ? 'dark' : 'light');
+@endphp
+<html lang="en" class="{{ $admTheme === 'dark' ? 'dark' : '' }}" data-theme="{{ $admTheme }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -7,13 +14,15 @@
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
 <script>
 /* Pre-paint theme only. All interaction lives in admin-chrome-js. */
-(function(){try{var t=localStorage.getItem('theme')||(document.cookie.match(/(?:^|; )theme=(dark|light)/)||[])[1]||'{{ auth()->user()?->theme ?? 'light' }}';
-if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();
+(function(){try{var t=(document.cookie.match(/(?:^|; )theme=(dark|light)/)||[])[1]||localStorage.getItem('theme')||'{{ $admTheme }}';
+/* Toggle BOTH ways: a light choice must remove a server-rendered dark class. */
+document.documentElement.classList.toggle('dark',t==='dark');
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 @vite(['resources/css/app.css','resources/js/app.js'])
 @include('layouts.admin-css')
 </head>
-<body class="{{ auth()->user()?->theme === 'dark' ? 'dark' : '' }}" data-theme-url="{{ route('admin.theme') }}" data-csrf-token="{{ csrf_token() }}">
+<body class="{{ $admTheme === 'dark' ? 'dark' : '' }}" data-theme="{{ $admTheme }}" data-theme-url="{{ route('admin.theme') }}" data-csrf-token="{{ csrf_token() }}">
 <div id="sidebarOverlay" data-adm-action="sidebar-close" aria-hidden="true"></div>
 <aside id="sidebar">
  <a href="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:.7rem;padding:0 1.25rem;min-height:64px;border-bottom:1px solid var(--adm-line);text-decoration:none;color:var(--adm-ink);flex:none">

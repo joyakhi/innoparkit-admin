@@ -121,7 +121,7 @@ textarea.adm-input{min-height:auto;line-height:1.55}
 .adm-table th{padding:.8rem 1rem;text-align:left;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--adm-mut);background:var(--adm-soft);white-space:nowrap}
 .adm-table td{padding:.8rem 1rem;font-size:.9rem;color:var(--adm-ink);vertical-align:middle}
 .adm-table tbody tr{border-top:1px solid var(--adm-line)}
-.settings-panel{display:none}.settings-panel.active{display:block}
+.settings-panel{display:block}.settings-panel.hidden{display:none!important}.settings-panel.active{display:block}
 .settings-tab{cursor:pointer}
 .badge-blue{background:#e0f2fe;color:#0369a1}.badge-red{background:#ffe4e6;color:#9f1239}
 .aspect-video{aspect-ratio:16/9}.capitalize{text-transform:capitalize}.break-all{word-break:break-all}
@@ -274,4 +274,52 @@ body.adm-sidebar-open #sidebarOverlay{display:block;pointer-events:auto}
  #sidebar{visibility:visible}
  body.adm-collapsed #sidebar{transform:translateX(-105%)!important;visibility:hidden}
 }
+
+/* ===== Theme final word: light AND dark forced !important on EVERY surface =====
+   Compiled Tailwind dark: utilities / stale bundles can never keep the
+   dashboard dark in light mode (or light in dark mode) again. */
+html:not(.dark){color-scheme:light;--adm-bg:#f1f5f9;--adm-card:#ffffff;--adm-ink:#0f172a;--adm-mut:#52637a;--adm-line:#dbe4ef;--adm-soft:#eef6fd}
+html:not(.dark) body{background:#f1f5f9!important;color:#0f172a!important}
+html:not(.dark) .adm-main,html:not(.dark) .adm-main-wrap{background:#f1f5f9!important;color:#0f172a!important}
+html:not(.dark) .card,html:not(.dark) .adm-card,html:not(.dark) #sidebar,html:not(.dark) .adm-topbar,
+html:not(.dark) .dropdown-menu,html:not(.dark) .settings-panel,html:not(.dark) .adm-mode{
+ background:#ffffff!important;color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) .bg-white,html:not(.dark) .bg-slate-50,html:not(.dark) .bg-slate-100,
+html:not(.dark) .bg-slate-200,html:not(.dark) .dark\:bg-slate-700,html:not(.dark) .dark\:bg-slate-800,
+html:not(.dark) .dark\:bg-slate-900,html:not(.dark) .dark\:bg-slate-900\/60,
+html:not(.dark) .dark\:bg-slate-950,html:not(.dark) .dark\:bg-sky-900{background:#ffffff!important}
+html:not(.dark) .dark\:bg-amber-950{background:#fffbeb!important}
+html:not(.dark) .input,html:not(.dark) .adm-input,html:not(.dark) .adm-main input,
+html:not(.dark) .adm-main select,html:not(.dark) .adm-main textarea{
+ background:#ffffff!important;color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) .th,html:not(.dark) .adm-table th,html:not(.dark) table th{
+ background:#eef6fd!important;color:#52637a!important;border-color:#dbe4ef!important}
+html:not(.dark) .td,html:not(.dark) .adm-table td,html:not(.dark) table td{
+ color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) tbody tr{border-top-color:#dbe4ef!important}
+html:not(.dark) tbody tr:hover{background:#eef6fd!important}
+html:not(.dark) .text-slate-700,html:not(.dark) .text-slate-800,html:not(.dark) .text-slate-900,
+html:not(.dark) .dark\:text-slate-100,html:not(.dark) .dark\:text-slate-200,
+html:not(.dark) .dark\:text-slate-300,html:not(.dark) .dark\:text-white{color:#0f172a!important}
+html:not(.dark) .text-slate-400,html:not(.dark) .text-slate-500,html:not(.dark) .text-slate-600,
+html:not(.dark) .dark\:text-slate-400{color:#52637a!important}
+html:not(.dark) .dark\:text-sky-300,html:not(.dark) .dark\:text-sky-400{color:#0369a1!important}
+html:not(.dark) .dark\:text-amber-300{color:#b45309!important}
+html:not(.dark) .border-slate-100,html:not(.dark) .border-slate-200,html:not(.dark) .border-slate-300,
+html:not(.dark) .dark\:border-slate-700,html:not(.dark) .dark\:border-slate-800,
+html:not(.dark) .dark\:border-slate-800\/60{border-color:#dbe4ef!important}
+html:not(.dark) .btn-ghost{background:#eef6fd!important;color:#0f172a!important;border-color:#dbe4ef!important}
+html:not(.dark) .navlink{color:#52637a!important}
+html:not(.dark) .navlink:hover{background:#eef6fd!important;color:#0f172a!important}
+html:not(.dark) .navlink.active{background:linear-gradient(135deg,#0284c7,#2563eb)!important;color:#fff!important}
+html:not(.dark) .adm-group,html:not(.dark) .adm-hint,html:not(.dark) .adm-empty{color:#52637a!important}
+html:not(.dark) .adm-head h1,html:not(.dark) .adm-section-title,html:not(.dark) .label,
+html:not(.dark) .adm-label{color:#0f172a!important}
+html:not(.dark) select option{color:#0f172a!important;background:#fff!important}
+html:not(.dark) input::placeholder,html:not(.dark) textarea::placeholder{color:#64748b!important;opacity:1}
+html.dark .adm-main,html.dark .adm-main-wrap{background:#020617!important;color:#f1f5f9!important}
+html.dark .adm-card,html.dark .settings-panel,html.dark .adm-mode{
+ background:#0f172a!important;color:#f1f5f9!important;border-color:#1e293b!important}
+html.dark table th{background:#0b1e33!important;color:#a8b6c8!important;border-color:#1e293b!important}
+html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
 </style>

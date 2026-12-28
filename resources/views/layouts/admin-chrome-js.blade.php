@@ -59,6 +59,47 @@
       important(el, 'border-color', dark ? '#1e293b' : '#dbe4ef');
     });
 
+    /* Repaint EVERY surface inline: cards/tables/inputs/buttons can never
+       stay dark in light mode (or light in dark) whatever the CSS does. */
+    var surface = dark ? '#0f172a' : '#ffffff';
+    var ink = dark ? '#f1f5f9' : '#0f172a';
+    var muted = dark ? '#a8b6c8' : '#52637a';
+    var line = dark ? '#1e293b' : '#dbe4ef';
+    document.querySelectorAll(
+      '.card,.adm-card,.dropdown-menu,.settings-panel,.adm-mode,table,.adm-table'
+    ).forEach(function (el) {
+      important(el, 'background-color', surface);
+      important(el, 'color', ink);
+      important(el, 'border-color', line);
+    });
+    document.querySelectorAll('input,select,textarea').forEach(function (el) {
+      if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'hidden') return;
+      important(el, 'background-color', dark ? '#0b1220' : '#ffffff');
+      important(el, 'color', ink);
+      important(el, 'border-color', line);
+    });
+    document.querySelectorAll('.btn-ghost').forEach(function (el) {
+      important(el, 'background-color', dark ? '#0b1e33' : '#eef6fd');
+      important(el, 'color', ink);
+      important(el, 'border-color', line);
+    });
+    document.querySelectorAll('th,.th').forEach(function (el) {
+      important(el, 'background-color', dark ? '#0b1e33' : '#eef6fd');
+      important(el, 'color', muted);
+      important(el, 'border-color', line);
+    });
+    document.querySelectorAll('td,.td').forEach(function (el) {
+      important(el, 'color', ink);
+      important(el, 'border-color', line);
+    });
+    /* Slate/dark: text utilities get the matching ink/muted colour inline. */
+    document.querySelectorAll(
+      '.text-slate-700,.text-slate-800,.text-slate-900'
+    ).forEach(function (el) { important(el, 'color', ink); });
+    document.querySelectorAll(
+      '.text-slate-400,.text-slate-500,.text-slate-600'
+    ).forEach(function (el) { important(el, 'color', muted); });
+
     var button = byId('themeToggle');
     if (button) {
       button.setAttribute('aria-pressed', dark ? 'true' : 'false');
@@ -189,7 +230,17 @@
     applySidebar(desktop);
   });
 
-  applyTheme(document.documentElement.classList.contains('dark'), false);
+  /* Init from the single source of truth (cookie, then localStorage, then
+     the server-rendered class) so reload can never flip the icon while
+     the visual theme stays behind. */
+  var initialTheme = null;
+  try {
+    initialTheme = (document.cookie.match(/(?:^|; )theme=(dark|light)/) || [])[1]
+      || localStorage.getItem('theme');
+  } catch (e) {}
+  applyTheme(initialTheme
+    ? initialTheme === 'dark'
+    : document.documentElement.classList.contains('dark'), false);
   applySidebar(sidebarOpen);
   closeDropdowns(null);
 

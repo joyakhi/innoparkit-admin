@@ -20,7 +20,7 @@
 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="card p-6 max-w-3xl">
  @csrf @method('PUT')
 
- <div data-panel="general" class="settings-panel space-y-4">
+ <div data-panel="general" class="settings-panel active space-y-4">
   <div><h2 class="font-bold text-lg">General Settings</h2><p class="text-sm text-slate-600 dark:text-slate-400">Site name, timezone and footer text.</p></div>
   <div><label class="label">Application Name *</label><input name="app_name" value="{{ old('app_name',$settings['app_name']??'') }}" required class="input">
    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Shown in the header, footer and browser title.</p>@error('app_name')<p class="text-rose-600 text-sm">{{ $message }}</p>@enderror</div>
@@ -160,10 +160,28 @@
  </div>
 </form>
 <script>
-document.querySelectorAll('.settings-tab').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('.settings-tab').forEach(b=>b.className='settings-tab btn btn-ghost !py-2');
- btn.className='settings-tab btn btn-primary !py-2';
- document.querySelectorAll('.settings-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==btn.dataset.tab));
-}));
+/* Settings tabs: one click shows exactly that panel (class + inline display
+   fallback, so no stylesheet can hide every panel again). */
+(function(){
+ var last=0;
+ function show(key){
+  document.querySelectorAll('.settings-panel').forEach(function(p){
+   var on=p.dataset.panel===key;
+   p.classList.toggle('hidden',!on);
+   p.classList.toggle('active',on);
+   p.style.setProperty('display',on?'block':'none','important');
+  });
+  document.querySelectorAll('.settings-tab').forEach(function(b){
+   b.className='settings-tab btn '+(b.dataset.tab===key?'btn-primary':'btn-ghost')+' !py-2';
+  });
+ }
+ document.addEventListener('click',function(e){
+  var btn=e.target.closest?e.target.closest('.settings-tab'):null;
+  if(!btn)return;
+  var now=Date.now(); if(now-last<300)return; last=now;
+  e.preventDefault(); show(btn.dataset.tab);
+ });
+ show('general');
+})();
 </script>
 @endsection
