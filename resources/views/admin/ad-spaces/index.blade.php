@@ -12,28 +12,52 @@
    </select></div>
  </div>
  @if($selected)
+ <p class="text-sm text-slate-600 dark:text-slate-400">For each banner choose <strong>one</strong> option: <strong>Option A</strong> — paste Ad Code, <em>or</em> <strong>Option B</strong> — Ad URL + image (cropped to the Ad Size below). You never need both.</p>
  <form method="POST" novalidate enctype="multipart/form-data" action="{{ route('admin.ad-spaces.update',$selected) }}" class="space-y-6">
   @csrf @method('PUT')
   @foreach([['desktop','Desktop Banner (displayed on screens larger than 992px)'],['mobile','Mobile Banner (displayed on screens smaller than 992px)']] as [$device,$heading])
-  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4" data-ad-banner="{{ $device }}">
    <legend class="font-bold px-2">{{ $heading }}</legend>
    <div>
-    <label class="label">Ad Size</label>
+    <label class="label">Ad Size (image will be cropped/resized to exactly this)</label>
     <div class="flex items-center gap-2 max-w-xs">
-     <input type="number" name="{{ $device }}_width" value="{{ old($device.'_width',$selected->{$device.'_width'}) }}" class="input" placeholder="Width">
+     <input type="number" name="{{ $device }}_width" value="{{ old($device.'_width',$selected->{$device.'_width'}) }}" class="input" placeholder="Width" data-ad-width>
      <span class="text-slate-400">×</span>
-     <input type="number" name="{{ $device }}_height" value="{{ old($device.'_height',$selected->{$device.'_height'}) }}" class="input" placeholder="Height">
+     <input type="number" name="{{ $device }}_height" value="{{ old($device.'_height',$selected->{$device.'_height'}) }}" class="input" placeholder="Height" data-ad-height>
     </div>
    </div>
-   <div><label class="label" for="{{ $device }}_code">Ad Code</label>
-    <textarea id="{{ $device }}_code" name="{{ $device }}_code" rows="5" class="input font-mono text-xs" placeholder="Paste ad script / HTML code here">{{ old($device.'_code',$selected->{$device.'_code'}) }}</textarea></div>
-   <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-    <p class="font-semibold text-sm">Create Ad Code <span class="font-normal text-slate-500">(optional — only if you don't have an ad code above; Ad URL + image)</span></p>
+   <div class="rounded-xl border-2 border-sky-200 dark:border-sky-900 p-4 space-y-2">
+    <p class="font-bold text-sm">Option A — Paste Ad Code</p>
+    <label class="label" for="{{ $device }}_code">Ad Code</label>
+    <textarea id="{{ $device }}_code" name="{{ $device }}_code" rows="5" class="input font-mono text-xs" placeholder="Paste ad script / HTML code here — no URL or image needed">{{ old($device.'_code',$selected->{$device.'_code'}) }}</textarea>
+   </div>
+   <div class="rounded-xl border-2 border-emerald-200 dark:border-emerald-900 p-4 space-y-3">
+    <p class="font-bold text-sm">Option B — Ad URL + Image <span class="font-normal text-slate-500">(Create Ad Code — no code needed)</span></p>
     <div><label class="label" for="{{ $device }}_url">Ad URL</label>
      <input id="{{ $device }}_url" type="text" inputmode="url" name="{{ $device }}_url" value="{{ old($device.'_url',$selected->{$device.'_url'}) }}" class="input" placeholder="https://example.com"></div>
     <div><label class="label" for="{{ $device }}_image">Select Image</label>
-     @if($selected->{$device.'_image'})<img src="{{ str_starts_with($selected->{$device.'_image'},'images/') ? asset($selected->{$device.'_image'}) : asset('storage/'.$selected->{$device.'_image'}) }}" alt="" class="max-h-24 rounded-lg mb-2">@endif
-     <input id="{{ $device }}_image" type="file" name="{{ $device }}_image" accept="image/*" class="input"></div>
+     <input id="{{ $device }}_image" type="file" name="{{ $device }}_image" accept="image/*" class="input" data-ad-file></div>
+    <div class="grid sm:grid-cols-2 gap-3">
+     <div><label class="label" for="{{ $device }}_fit">Image Fit</label>
+      <select id="{{ $device }}_fit" name="{{ $device }}_fit" class="input" data-ad-fit>
+       <option value="crop" selected>Crop to fill (centre / drag to position)</option>
+       <option value="contain">Contain whole image (pad empty space)</option>
+      </select></div>
+     <div><label class="label" for="{{ $device }}_zoom">Zoom</label>
+      <input id="{{ $device }}_zoom" type="range" min="1" max="3" step="0.01" value="1" class="w-full" data-ad-zoom></div>
+    </div>
+    <div>
+     <p class="label">Final banner preview — drag image to position, zoom to crop</p>
+     <div class="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-[repeating-conic-gradient(#e2e8f0_0%_25%,#f8fafc_0%_50%)] bg-[length:16px_16px] p-2 overflow-hidden">
+      <canvas data-ad-canvas @if($selected->{$device.'_image'}) data-existing="{{ str_starts_with($selected->{$device.'_image'},'images/') ? asset($selected->{$device.'_image'}) : asset('storage/'.$selected->{$device.'_image'}) }}" @endif
+       style="display:block;margin:0 auto;max-width:100%;height:auto;touch-action:none;cursor:grab;background:#fff"></canvas>
+      <p class="text-xs text-center text-slate-500 mt-1" data-ad-preview-note>No image yet — choose an image to preview the exact banner.</p>
+     </div>
+    </div>
+    <input type="hidden" name="{{ $device }}_crop_x" value="" data-ad-crop-x>
+    <input type="hidden" name="{{ $device }}_crop_y" value="" data-ad-crop-y>
+    <input type="hidden" name="{{ $device }}_crop_w" value="" data-ad-crop-w>
+    <input type="hidden" name="{{ $device }}_crop_h" value="" data-ad-crop-h>
    </div>
   </fieldset>
   @endforeach
@@ -50,4 +74,49 @@
   <button class="btn btn-primary !px-6 !py-3">Save Changes</button>
  </form>
 </div>
+<script>
+document.querySelectorAll('[data-ad-banner]').forEach(function(root){
+ var file=root.querySelector('[data-ad-file]'),canvas=root.querySelector('[data-ad-canvas]'),
+     fit=root.querySelector('[data-ad-fit]'),zoom=root.querySelector('[data-ad-zoom]'),
+     wIn=root.querySelector('[data-ad-width]'),hIn=root.querySelector('[data-ad-height]'),
+     note=root.querySelector('[data-ad-preview-note]'),
+     hx=root.querySelector('[data-ad-crop-x]'),hy=root.querySelector('[data-ad-crop-y]'),
+     hw=root.querySelector('[data-ad-crop-w]'),hh=root.querySelector('[data-ad-crop-h]'),
+     img=new Image(),loaded=false,panX=0,panY=0,drag=null;
+ function size(){return{w:Math.max(1,parseInt(wIn.value)||728),h:Math.max(1,parseInt(hIn.value)||90)};}
+ function draw(){
+  var s=size();canvas.width=s.w;canvas.height=s.h;
+  var ctx=canvas.getContext('2d');ctx.clearRect(0,0,s.w,s.h);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,s.w,s.h);
+  if(!loaded){hx.value=hy.value=hw.value=hh.value='';return;}
+  var z=parseFloat(zoom.value)||1,base,scale,dw,dh,dx,dy;
+  if(fit.value==='contain'){
+   base=Math.min(s.w/img.naturalWidth,s.h/img.naturalHeight);scale=base*z;
+   dw=img.naturalWidth*scale;dh=img.naturalHeight*scale;
+   dx=(s.w-dw)/2+panX;dy=(s.h-dh)/2+panY;
+   hx.value=0;hy.value=0;hw.value=1;hh.value=1;
+  }else{
+   base=Math.max(s.w/img.naturalWidth,s.h/img.naturalHeight);scale=base*z;
+   dw=img.naturalWidth*scale;dh=img.naturalHeight*scale;
+   dx=Math.min(0,Math.max(s.w-dw,(s.w-dw)/2+panX));
+   dy=Math.min(0,Math.max(s.h-dh,(s.h-dh)/2+panY));
+   panX=dx-(s.w-dw)/2;panY=dy-(s.h-dh)/2;
+   hx.value=(-dx/scale/img.naturalWidth).toFixed(6);
+   hy.value=(-dy/scale/img.naturalHeight).toFixed(6);
+   hw.value=(s.w/scale/img.naturalWidth).toFixed(6);
+   hh.value=(s.h/scale/img.naturalHeight).toFixed(6);
+  }
+  ctx.drawImage(img,dx,dy,dw,dh);
+  note.textContent='Preview at exact size '+s.w+' × '+s.h+' px'+(fit.value==='crop'?' — drag to reposition.':' — whole image contained.');
+ }
+ function load(src){img.onload=function(){loaded=true;panX=panY=0;zoom.value=1;draw();};img.src=src;}
+ file.addEventListener('change',function(){if(file.files[0])load(URL.createObjectURL(file.files[0]));});
+ [fit,zoom,wIn,hIn].forEach(function(el){el.addEventListener('input',draw);el.addEventListener('change',draw);});
+ canvas.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,px:panX,py:panY};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
+ canvas.addEventListener('pointermove',function(e){if(!drag)return;var r=canvas.getBoundingClientRect(),k=canvas.width/Math.max(1,r.width);
+  panX=drag.px+(e.clientX-drag.x)*k;panY=drag.py+(e.clientY-drag.y)*k;draw();});
+ ['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(){drag=null;canvas.style.cursor='grab';});});
+ if(canvas.dataset.existing)load(canvas.dataset.existing);else draw();
+});
+</script>
 @endsection

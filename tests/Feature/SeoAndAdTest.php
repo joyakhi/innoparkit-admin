@@ -31,6 +31,36 @@ class SeoAndAdTest extends TestCase {
   $this->assertSame('https://example.com/landing',$space->desktop_url);
   $this->assertNotNull($space->desktop_image);
  }
+ public function test_ad_image_cropped_to_exact_configured_size(): void {
+  Storage::fake('public');
+  $space = AdSpace::byKey('header'); // 728x90 desktop, 468x60 mobile
+  $this->actingAs($this->admin())->put('/admin/ad-spaces/'.$space->id,[
+   'desktop_code'=>'','desktop_url'=>'example.com','desktop_width'=>728,'desktop_height'=>90,
+   'desktop_fit'=>'crop','desktop_image'=>UploadedFile::fake()->image('big.jpg',1600,1200),
+   'mobile_code'=>'','mobile_url'=>'example.com','mobile_width'=>468,'mobile_height'=>60,
+   'mobile_fit'=>'crop','mobile_crop_x'=>0.1,'mobile_crop_y'=>0.2,'mobile_crop_w'=>0.8,'mobile_crop_h'=>0.1026,
+   'mobile_image'=>UploadedFile::fake()->image('big2.png',1200,900),
+  ])->assertRedirect()->assertSessionHasNoErrors();
+  $space->refresh();
+  foreach ([['desktop_image',728,90],['mobile_image',468,60]] as [$f,$w,$h]) {
+   $info = getimagesizefromstring(Storage::disk('public')->get($space->$f));
+   $this->assertSame([$w,$h],[$info[0],$info[1]],$f);
+  }
+ }
+ public function test_ad_image_contain_exact_size_and_ui_options(): void {
+  Storage::fake('public');
+  $space = AdSpace::byKey('sidebar-1'); // 300x250
+  $this->actingAs($this->admin())->get('/admin/ad-spaces?space=header')->assertOk()
+   ->assertSee('Option A')->assertSee('Option B')->assertSee('Final banner preview')
+   ->assertSee('Crop to fill')->assertSee('Contain whole image');
+  $this->actingAs($this->admin())->put('/admin/ad-spaces/'.$space->id,[
+   'desktop_code'=>'','desktop_url'=>'example.com','desktop_width'=>300,'desktop_height'=>250,
+   'desktop_fit'=>'contain','desktop_image'=>UploadedFile::fake()->image('wide.jpg',1200,300),
+  ])->assertRedirect()->assertSessionHasNoErrors();
+  $space->refresh();
+  $info = getimagesizefromstring(Storage::disk('public')->get($space->desktop_image));
+  $this->assertSame([300,250],[$info[0],$info[1]]);
+ }
  public function test_seo_tools_page_and_settings_wire_into_head(): void {
   $this->actingAs($this->admin())->get('/admin/seo-tools')->assertOk()
    ->assertSee('SEO Tools')->assertSee('Site Title')->assertSee('Home Title')
@@ -91,5 +121,21 @@ class SeoAndAdTest extends TestCase {
   $this->get('/')->assertOk()->assertSee('ip-hero',false)->assertSee('ip-slide',false)
    ->assertSee('AI Solutions')->assertSee('Our Services')->assertSee('Instant Quote Calculator')
    ->assertSee('What Clients Say')->assertSee('Frequently Asked Questions');
+ }
+ public function test_header_footer_whatsapp_chrome(): void {
+  $html=$this->get('/')->assertOk()->getContent();
+  $this->assertStringContainsString('class="ip-header"',$html);
+  $this->assertStringContainsString('ip-mobile-menu',$html);
+  $this->assertStringContainsString('Get a Quote',$html);
+  $this->assertStringContainsString('class="ip-footer"',$html);
+  $this->assertStringContainsString('Quick Links',$html);
+  $this->assertStringContainsString('ip-footer-bottom',$html);
+  // WhatsApp floating bottom-right, self-contained CSS, wa.me link
+  $this->assertStringContainsString('class="ip-wa"',$html);
+  $this->assertStringContainsString('.ip-wa{position:fixed;right:18px;bottom:18px;z-index:999',$html);
+  $this->assertStringContainsString('https://wa.me/8801712916848',$html);
+  // WhatsApp not inside header
+  $header=substr($html,strpos($html,'<header'),strpos($html,'</header>')-strpos($html,'<header'));
+  $this->assertStringNotContainsString('wa.me',$header);
  }
 }
