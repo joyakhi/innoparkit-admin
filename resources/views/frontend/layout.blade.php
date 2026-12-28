@@ -2,12 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title','InnoPark IT') · InnoPark IT</title>
-<meta name="description" content="@yield('meta_description','InnoPark IT — transforming your digital dreams into reality. Graphics design, video editing, web & app development, custom software and IT consulting from Kishoreganj, Bangladesh.')">
-@if(!empty($metaKeywords))<meta name="keywords" content="{{ $metaKeywords }}">@endif
+@php
+ $seoSiteTitle=\App\Models\Setting::get('seo_site_title','InnoPark IT');
+ $seoHomeTitle=\App\Models\Setting::get('seo_home_title');
+ $seoDesc=\App\Models\Setting::get('seo_site_description','InnoPark IT — transforming your digital dreams into reality. Graphics design, video editing, web & app development, custom software and IT consulting from Kishoreganj, Bangladesh.');
+ $seoKeywords=\App\Models\Setting::get('seo_keywords');
+@endphp
+<title>@if(request()->routeIs('home') && $seoHomeTitle){{ $seoHomeTitle }}@else@yield('title',$seoSiteTitle) · {{ $seoSiteTitle }}@endif</title>
+<meta name="description" content="@yield('meta_description',$seoDesc)">
+@if(!empty($metaKeywords))<meta name="keywords" content="{{ $metaKeywords }}">@elseif($seoKeywords)<meta name="keywords" content="{{ $seoKeywords }}">@endif
+<meta property="og:site_name" content="{{ $seoSiteTitle }}">
+<meta property="og:type" content="@yield('og_type','website')">
+<meta property="og:title" content="@yield('title',$seoSiteTitle)">
+<meta property="og:description" content="@yield('meta_description',$seoDesc)">
+<meta property="og:url" content="{{ url()->current() }}">
+@if(\App\Models\Setting::get('seo_og_image'))<meta property="og:image" content="{{ \App\Models\Setting::get('seo_og_image') }}">@endif
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{ url()->current() }}">
+@if(\App\Models\Setting::get('seo_gsc_verification'))<meta name="google-site-verification" content="{{ \App\Models\Setting::get('seo_gsc_verification') }}">@endif
+{!! \App\Models\Setting::get('seo_ga_code','') !!}
 <link rel="icon" href="{{ \App\Models\Setting::get('favicon') ? asset('storage/'.\App\Models\Setting::get('favicon')) : asset('favicon.svg') }}">
 <script>(function(){if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');})();</script>
 @vite(['resources/css/app.css','resources/js/app.js'])
+<style>
+/* Critical chrome CSS: header/footer stay correct even if compiled CSS is stale */
+body{margin:0;background:#fff;color:#0f172a}
+.dark body{background:#020617;color:#f1f5f9}
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);border-bottom:1px solid #e2e8f0}
+.dark header{background:rgba(2,6,23,.94);border-bottom-color:#1e293b}
+footer{background:#020617;color:#cbd5e1;margin-top:4rem}
+footer a{color:#cbd5e1;text-decoration:none}
+footer a:hover{color:#38bdf8}
+img{max-width:100%}
+</style>
 {!! \App\Models\Setting::get('custom_code_before_head','') !!}
 </head>
 <body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors" style="font-family:'{{ \App\Models\Setting::get('font_primary','Inter') }}',ui-sans-system,system-ui,sans-serif;font-size:{{ (int) \App\Models\Setting::get('font_size','16') }}px">

@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, DashboardController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SettingsController, TestimonialController, UserController};
+use App\Http\Controllers\Admin\{ActivityLogController, AdSpaceController, CategoryController, DashboardController, MessageController, NewsletterController, PermissionController, PortfolioController, PostController, ProfileController, RoleController, SeoToolsController, SettingsController, TestimonialController, UserController};
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Frontend\{BlogController, HomeController};
 use Illuminate\Support\Facades\Route;
@@ -14,6 +14,8 @@ Route::post('/newsletter',[HomeController::class,'subscribe'])->name('newsletter
 Route::get('/blog',[BlogController::class,'index'])->name('blog.index');
 Route::get('/blog/category/{category:slug}',[BlogController::class,'category'])->name('blog.category');
 Route::get('/blog/tag/{tag:slug}',[BlogController::class,'tag'])->name('blog.tag');
+Route::get('/sitemap.xml',[SeoToolsController::class,'serveSitemap'])->name('sitemap');
+Route::get('/cron/update-sitemap',[SeoToolsController::class,'cronSitemap'])->name('cron.sitemap');
 Route::get('/blog/{post:slug}',[BlogController::class,'show'])->name('blog.show');
 
 Route::middleware('guest')->group(function () {
@@ -42,6 +44,15 @@ Route::middleware('auth')->group(function () {
   Route::post('users-bulk',[UserController::class,'bulk'])->name('users.bulk');
   Route::resource('roles',RoleController::class);
   Route::resource('permissions',PermissionController::class)->except('show');
+  Route::get('seo-tools',[SeoToolsController::class,'index'])->name('seo-tools.index');
+  Route::put('seo-tools/settings',[SeoToolsController::class,'updateSettings'])->name('seo-tools.settings');
+  Route::put('seo-tools/indexing',[SeoToolsController::class,'updateIndexing'])->name('seo-tools.indexing');
+  Route::post('seo-tools/indexing-test',[SeoToolsController::class,'testIndexing'])->name('seo-tools.indexing-test');
+  Route::put('seo-tools/analytics',[SeoToolsController::class,'updateAnalytics'])->name('seo-tools.analytics');
+  Route::put('seo-tools/sitemap-settings',[SeoToolsController::class,'updateSitemapSettings'])->name('seo-tools.sitemap-settings');
+  Route::post('seo-tools/sitemap-refresh',[SeoToolsController::class,'refreshSitemap'])->name('seo-tools.sitemap-refresh');
+  Route::get('seo-tools/sitemap-download',[SeoToolsController::class,'downloadSitemap'])->name('seo-tools.sitemap-download');
+  Route::delete('seo-tools/sitemap-delete',[SeoToolsController::class,'deleteSitemap'])->name('seo-tools.sitemap-delete');
   Route::get('settings',[SettingsController::class,'index'])->name('settings.index');
   Route::put('settings',[SettingsController::class,'update'])->name('settings.update');
   Route::get('activity-logs',[ActivityLogController::class,'index'])->name('activity.index');

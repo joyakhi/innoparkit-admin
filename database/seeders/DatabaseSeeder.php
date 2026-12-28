@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\{Permission, Role};
 use Spatie\Permission\PermissionRegistrar;
 class DatabaseSeeder extends Seeder {
- public static array $modules = ['dashboard','users','roles','permissions','settings','profile','reports','activity-logs','posts','categories','ads','messages','portfolio','testimonials','newsletter'];
+ public static array $modules = ['dashboard','users','roles','permissions','settings','profile','reports','activity-logs','posts','categories','ads','messages','portfolio','testimonials','newsletter','seo'];
  public static array $actions = ['view','create','edit','delete','manage'];
  public function run(): void {
   app(PermissionRegistrar::class)->forgetCachedPermissions();

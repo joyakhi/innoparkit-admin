@@ -13,6 +13,16 @@ class AdSpaceController extends Controller {
  }
  public function update(Request $request, AdSpace $adSpace) {
   abort_unless(auth()->user()->can('ads.edit'),403);
+  // Ad Code alone must save: URL/image are only for "Create Ad Code".
+  // Normalise empty strings to null and add a scheme to bare domains so
+  // validation never forces an Ad URL when only code is pasted.
+  foreach (['desktop_url','mobile_url'] as $f) {
+   $v = trim((string) $request->input($f,''));
+   if ($v !== '' && !preg_match('#^https?://#i',$v)) $v = 'https://'.$v;
+   $request->merge([$f => $v === '' ? null : $v]);
+  }
+  foreach (['desktop_code','mobile_code'] as $f)
+   if (trim((string) $request->input($f,'')) === '') $request->merge([$f => null]);
   $data = $request->validate([
    'desktop_width'=>'nullable|integer|min:0|max:2000','desktop_height'=>'nullable|integer|min:0|max:2000',
    'mobile_width'=>'nullable|integer|min:0|max:2000','mobile_height'=>'nullable|integer|min:0|max:2000',
@@ -30,6 +40,16 @@ class AdSpaceController extends Controller {
  }
  public function updateAdsense(Request $request) {
   abort_unless(auth()->user()->can('ads.edit'),403);
+  // Ad Code alone must save: URL/image are only for "Create Ad Code".
+  // Normalise empty strings to null and add a scheme to bare domains so
+  // validation never forces an Ad URL when only code is pasted.
+  foreach (['desktop_url','mobile_url'] as $f) {
+   $v = trim((string) $request->input($f,''));
+   if ($v !== '' && !preg_match('#^https?://#i',$v)) $v = 'https://'.$v;
+   $request->merge([$f => $v === '' ? null : $v]);
+  }
+  foreach (['desktop_code','mobile_code'] as $f)
+   if (trim((string) $request->input($f,'')) === '') $request->merge([$f => null]);
   $data = $request->validate(['adsense_activation_code'=>'nullable|string']);
   Setting::set('adsense_activation_code',$data['adsense_activation_code'] ?? '');
   ActivityLog::create(['user_id'=>auth()->id(),'action'=>'ads.adsense','description'=>'AdSense activation code updated']);

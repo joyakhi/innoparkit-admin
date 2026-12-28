@@ -12,7 +12,7 @@
    </select></div>
  </div>
  @if($selected)
- <form method="POST" enctype="multipart/form-data" action="{{ route('admin.ad-spaces.update',$selected) }}" class="space-y-6">
+ <form method="POST" novalidate enctype="multipart/form-data" action="{{ route('admin.ad-spaces.update',$selected) }}" class="space-y-6">
   @csrf @method('PUT')
   @foreach([['desktop','Desktop Banner (displayed on screens larger than 992px)'],['mobile','Mobile Banner (displayed on screens smaller than 992px)']] as [$device,$heading])
   <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
@@ -28,9 +28,9 @@
    <div><label class="label" for="{{ $device }}_code">Ad Code</label>
     <textarea id="{{ $device }}_code" name="{{ $device }}_code" rows="5" class="input font-mono text-xs" placeholder="Paste ad script / HTML code here">{{ old($device.'_code',$selected->{$device.'_code'}) }}</textarea></div>
    <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-    <p class="font-semibold text-sm">Create Ad Code</p>
+    <p class="font-semibold text-sm">Create Ad Code <span class="font-normal text-slate-500">(optional — only if you don't have an ad code above; Ad URL + image)</span></p>
     <div><label class="label" for="{{ $device }}_url">Ad URL</label>
-     <input id="{{ $device }}_url" type="url" name="{{ $device }}_url" value="{{ old($device.'_url',$selected->{$device.'_url'}) }}" class="input" placeholder="https://example.com"></div>
+     <input id="{{ $device }}_url" type="text" inputmode="url" name="{{ $device }}_url" value="{{ old($device.'_url',$selected->{$device.'_url'}) }}" class="input" placeholder="https://example.com"></div>
     <div><label class="label" for="{{ $device }}_image">Select Image</label>
      @if($selected->{$device.'_image'})<img src="{{ str_starts_with($selected->{$device.'_image'},'images/') ? asset($selected->{$device.'_image'}) : asset('storage/'.$selected->{$device.'_image'}) }}" alt="" class="max-h-24 rounded-lg mb-2">@endif
      <input id="{{ $device }}_image" type="file" name="{{ $device }}_image" accept="image/*" class="input"></div>
