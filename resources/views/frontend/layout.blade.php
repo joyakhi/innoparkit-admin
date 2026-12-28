@@ -62,7 +62,7 @@ img{max-width:100%}
 .ip-mobile-menu a{display:block;padding:.7rem .8rem;border-radius:.6rem;text-decoration:none;color:inherit;font-weight:600}
 .ip-mobile-menu a:hover{background:#f1f5f9}.dark .ip-mobile-menu a:hover{background:#1e293b}
 .ip-mobile-menu .ip-quote{display:block;text-align:center;margin-top:.5rem}
-@media(max-width:820px){.ip-nav{display:none}.ip-burger{display:flex}.ip-admin-link{display:none}}
+@media(max-width:820px){.ip-nav{display:none}.ip-burger{display:flex}}
 @media(max-width:480px){.ip-quote-head{display:none}.ip-brand-name{font-size:1rem}.ip-header-in{padding:0 .75rem;gap:.5rem}}
 .ip-footer{background:#020617;color:#cbd5e1;margin-top:4rem}
 .ip-footer-in{max-width:80rem;margin:0 auto;padding:3.2rem 1rem 2rem;display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:2.2rem}
@@ -229,7 +229,7 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    <button class="ip-icon-btn" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')" aria-label="Toggle dark mode">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
    <a href="{{ route('contact') }}" class="ip-quote ip-quote-head">Get a Quote</a>
-   <a href="{{ route('login') }}" class="ip-admin-link">Admin Login</a>
+   @include('frontend.user-status')
    <button id="mobileMenuBtn" class="ip-icon-btn ip-burger" aria-label="Menu" aria-expanded="false">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
@@ -242,7 +242,17 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    <a href="{{ route($r) }}">{{ $l }}</a>
    @endforeach
   @endif
-  <a href="{{ route('login') }}">Admin Login</a>
+  @auth
+   <a href="{{ route('admin.dashboard') }}">📊 Dashboard — {{ auth()->user()->name }} ({{ auth()->user()->getRoleNames()->first() ?? 'User' }})</a>
+   @role('Writer')<a href="{{ route('admin.posts.index') }}">✍️ My Posts</a>@endrole
+   <a href="{{ route('admin.profile') }}">👤 Profile</a>
+   <form method="POST" action="{{ route('logout') }}" style="margin:0">@csrf
+    <button type="submit" style="display:block;width:100%;text-align:left;padding:.7rem .8rem;border-radius:.6rem;background:transparent;border:0;color:inherit;font:inherit;font-weight:600;cursor:pointer">🚪 Logout</button></form>
+  @endauth
+  @guest
+   <a href="{{ route('login') }}">Login</a>
+   <a href="{{ route('writer.apply') }}">Become a Writer</a>
+  @endguest
   <a href="{{ route('contact') }}" class="ip-quote">Get a Quote</a>
  </nav>
 </header>
@@ -267,7 +277,8 @@ nav[role="navigation"]>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:cen
    <ul><li><a href="{{ route('home') }}">Home</a></li><li><a href="{{ route('services') }}">Services</a></li><li><a href="{{ route('about') }}">About Us</a></li>
    <li><a href="{{ route('blog.index') }}">Blog</a></li>
    <li><a href="{{ route('contact') }}">Contact</a></li>
-   <li><a href="{{ route('login') }}">Admin Login</a></li>
+   @auth<li><a href="{{ route('admin.dashboard') }}">Dashboard ({{ auth()->user()->name }})</a></li>@endauth
+   @guest<li><a href="{{ route('login') }}">Login</a></li>@endguest
    @php try { $footerPages=\App\Models\Page::where('is_published',true)->where('show_in_footer',true)->orderBy('sort_order')->get(); } catch (\Throwable) { $footerPages=collect(); } @endphp
    @foreach($footerPages as $fp)<li><a href="{{ route('page.show',$fp->slug) }}">{{ $fp->title }}</a></li>@endforeach
    </ul></div>

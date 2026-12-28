@@ -27,7 +27,8 @@
 .ipb-nav .links a{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:.88rem;padding:.7rem .65rem;white-space:nowrap;border-bottom:3px solid transparent}
 .ipb-nav .links a:hover,.ipb-nav .links a.on{color:#fff;border-bottom-color:#38bdf8}
 .ipb-nav .links a.hot{color:#fca5a5}
-.ipb-nav form{display:flex;align-items:center;gap:.3rem;flex:none;margin-left:auto;order:2}
+.ipb-nav form{display:flex;align-items:center;gap:.3rem;flex:none;order:2}
+.ipb-nav .ip-user,.ipb-nav .ip-guest-links{order:2;margin-left:auto}
 .ipb-nav input{background:#1e293b;border:1px solid #334155;color:#fff;border-radius:999px;padding:.35rem .8rem;font-size:.85rem;width:9rem}
 .ipb-nav input::placeholder{color:#94a3b8}
 .ipb-nav button{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:.4rem .8rem;cursor:pointer;font-weight:700}
@@ -64,6 +65,7 @@
    @endunless
   @endforeach
  </nav>
+ @include('frontend.user-status')
  @if(\App\Models\Setting::get('blog_nav_search','1')!=='0')
  <form method="GET" action="{{ route('blog.index') }}">
   <input name="search" value="{{ request('search') }}" placeholder="Search…" aria-label="Search posts">
