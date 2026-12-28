@@ -27,10 +27,15 @@ class AdSpace extends Model {
   $image = $this->{$device.'_image'}; $url = $this->{$device.'_url'};
   if (!$image) return '';
   $src = str_starts_with($image,'images/') ? asset($image) : asset('storage/'.$image);
-  $w = $this->{$device.'_width'}; $h = $this->{$device.'_height'};
-  $img = '<img src="'.e($src).'" alt="'.e($this->name).'" style="max-width:100%;height:auto"'
-   .($w ? ' width="'.(int)$w.'"' : '').($h ? ' height="'.(int)$h.'"' : '').' loading="lazy">';
-  return $url ? '<a href="'.e($url).'" target="_blank" rel="sponsored nofollow noopener">'.$img.'</a>' : $img;
+  $w = (int) $this->{$device.'_width'}; $h = (int) $this->{$device.'_height'};
+  // Configured Ad Size is a maximum, never a forced crop: the image
+  // scales down to fit the screen/container keeping its full aspect.
+  $style = 'display:block;margin:0 auto;max-width:'.($w ? 'min(100%,'.$w.'px)' : '100%')
+   .';width:auto;height:auto;object-fit:contain'
+   .($h ? ';max-height:'.$h.'px' : '');
+  $img = '<img src="'.e($src).'" alt="'.e($this->name).'" style="'.$style.'"'
+   .($w ? ' width="'.$w.'"' : '').($h ? ' height="'.$h.'"' : '').' loading="lazy">';
+  return $url ? '<a href="'.e($url).'" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;max-width:100%;line-height:0">'.$img.'</a>' : $img;
  }
  public function hasAd(): bool {
   return trim((string)$this->desktop_code) !== '' || trim((string)$this->mobile_code) !== ''

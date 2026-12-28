@@ -71,6 +71,22 @@ class SeoAndAdTest extends TestCase {
   $this->get('/')->assertSee('<title>Tech Solutions, Graphics, Video, Web &amp; App Development · InnoPark IT</title>',false);
   $this->get('/services')->assertSee('<title>Our Services · InnoPark IT</title>',false);
  }
+ public function test_ad_image_never_cropped_css(): void {
+  $space = AdSpace::byKey('header');
+  $space->update(['desktop_code'=>null,'mobile_code'=>null,
+   'desktop_image'=>'images/logo.svg','desktop_url'=>'https://example.com',
+   'mobile_image'=>'images/logo.svg','mobile_url'=>'https://example.com']);
+  $html = $this->get('/')->assertOk()->getContent();
+  // Self-contained ad CSS: no utility dependence, no clipping
+  $this->assertStringContainsString('.ip-ad img{max-width:100%!important;height:auto!important;object-fit:contain',$html);
+  $this->assertStringContainsString('@media (min-width:993px)',$html);
+  $this->assertStringContainsString('ip-ad-desktop',$html);
+  $this->assertStringContainsString('ip-ad-mobile',$html);
+  // Configured size is a max, not a forced crop
+  $this->assertStringContainsString('max-width:min(100%,728px)',$html);
+  $this->assertStringContainsString('max-width:min(100%,468px)',$html);
+  $this->assertStringContainsString('object-fit:contain',$html);
+ }
  public function test_homepage_premium_slider_present(): void {
   $this->get('/')->assertOk()->assertSee('ip-hero',false)->assertSee('ip-slide',false)
    ->assertSee('AI Solutions')->assertSee('Our Services')->assertSee('Instant Quote Calculator')
