@@ -104,13 +104,24 @@
 .ip-work-in{padding:1.4rem}
 .ip-tag{display:inline-block;padding:.25rem .75rem;border-radius:999px;background:rgba(14,165,233,.13);color:#0369a1;font-size:.78rem;font-weight:700}
 .dark .ip-tag{color:#7dd3fc}
-.ip-post{overflow:hidden;padding:0;display:flex;flex-direction:column}
-.ip-post img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.ip-post-in{padding:1.4rem;display:flex;flex-direction:column;gap:.6rem;flex:1}
-.ip-post h3{font-size:1.08rem;line-height:1.4}
-.ip-post h3 a{color:var(--ink);text-decoration:none}
-.ip-post h3 a:hover{color:#0284c7}
-.ip-meta{margin-top:auto;padding-top:.6rem;font-size:.82rem;color:var(--mut)}
+/* Homepage Latest Blog: same compact card system as blog page (post-card) */
+.ip-home-blog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;align-items:stretch}
+@media(min-width:1024px){.ip-home-blog{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ip-home-blog>*{min-width:0}
+/* Equal-height, clamped homepage cards (services/about/AI/portfolio/testimonials) */
+.ip-grid{align-items:stretch}
+.ip-grid>.ip-card,.ip-grid>.ip-glass{height:100%;box-sizing:border-box;min-width:0;display:flex;flex-direction:column}
+.ip-grid .ip-card h3,.ip-grid .ip-glass h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ip-grid .ip-card p,.ip-grid .ip-glass p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ip-grid .ip-more,.ip-grid .ip-glass a{margin-top:auto;padding-top:.8rem}
+.ip-work{display:flex;flex-direction:column}
+.ip-work img,.ip-work-ph{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;flex:none}
+.ip-work-ph{background:linear-gradient(135deg,#0f2f5f,#2563eb 58%,#0ea5e9);color:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ip-work-in{flex:1;display:flex;flex-direction:column}
+.ip-work-in p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ip-tcard{display:flex;flex-direction:column}
+.ip-tcard .ip-quote-txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ip-tcard .ip-who{margin-top:auto;padding-top:1rem}
 .ip-cta-band{border-radius:1.8rem;padding:3rem 1.5rem;text-align:center;color:#fff;background:linear-gradient(120deg,#0284c7,#4f46e5);box-shadow:0 30px 60px -24px rgba(37,99,235,.6)}
 .ip-cta-band h2{font-size:2rem;font-weight:800;margin:0;color:#fff}
 .ip-cta-band p{color:#dbeafe;margin:.7rem 0 0}
@@ -177,9 +188,11 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  .ip-quote-out{padding:.9rem}.ip-quote-out b{font-size:1.35rem}
  .ip-filters{gap:.45rem;margin:1.4rem 0 1.2rem}
  .ip-filter{padding:.5rem 1rem;font-size:.86rem;min-height:40px}
- .ip-work-in{padding:.9rem}.ip-tag{font-size:.7rem;padding:.2rem .6rem}
- .ip-post-in{padding:.95rem;gap:.45rem}.ip-post h3{font-size:.98rem}
- .ip-meta{font-size:.75rem}
+ .ip-tag{font-size:.7rem;padding:.2rem .6rem}
+ .ip-home-blog{gap:.65rem}
+ .ip-grid .ip-card p,.ip-grid .ip-glass p{-webkit-line-clamp:3}
+ .ip-tcard .ip-quote-txt{-webkit-line-clamp:4;font-size:.86rem;line-height:1.5}
+ .ip-work-in{padding:.75rem}
  .ip-cta-band{border-radius:1.3rem;padding:1.9rem 1.1rem}
  .ip-cta-band h2{font-size:1.45rem}.ip-cta-band p{font-size:.92rem}
  .ip-cta-band .ip-cta .ip-btn{flex:1 1 100%}
@@ -193,6 +206,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
 @media(max-width:380px){
  .ip-slide h1,.ip-slide h2{font-size:1.5rem}
  .ip-card h3{font-size:.9rem}.ip-card p{font-size:.79rem}
+ .ip-home-blog{gap:.55rem}
 }
 @media(prefers-reduced-motion:reduce){.ip-slide *{animation:none!important;opacity:1!important;transform:none!important}html.ip-anim .ip-reveal{opacity:1;transform:none;transition:none}}
 </style>
@@ -324,7 +338,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  <div class="ip-grid ip-grid-3" style="margin-top:0">
   @foreach($portfolio as $item)
   <article class="ip-card ip-work portfolio-item ip-reveal" data-category="{{ $item->category }}">
-   @if($item->imageUrl())<img src="{{ $item->imageUrl() }}" alt="{{ $item->title }}" loading="lazy">@endif
+   @if($item->imageUrl())<img src="{{ $item->imageUrl() }}" alt="{{ $item->title }}" loading="lazy">@else<div class="ip-work-ph" aria-hidden="true">InnoPark IT</div>@endif
    <div class="ip-work-in"><span class="ip-tag">{{ $item->category }}</span>
     <h3 style="margin-top:.7rem">{{ $item->title }}</h3><p>{{ $item->description }}</p></div>
   </article>
@@ -341,18 +355,8 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   @if($sections['blog']['subheading'])<p class="ip-sub" style="margin-left:0">{{ $sections['blog']['subheading'] }}</p>@endif</div>
   <a href="{{ route('blog.index') }}" class="ip-btn ip-btn-o">View All Posts</a>
  </div>
- <div class="ip-grid ip-grid-3">
-  @foreach($latest as $post)
-  <article class="ip-card ip-post ip-reveal">
-   @if($post->imageUrl())<a href="{{ route('blog.show',$post->slug) }}"><img src="{{ $post->imageUrl() }}" alt="{{ $post->image_description ?? $post->title }}" loading="lazy"></a>@endif
-   <div class="ip-post-in">
-    @if($post->category)<a href="{{ route('blog.category',$post->category->slug) }}" class="ip-tag" style="align-self:flex-start;text-decoration:none">{{ $post->subcategory?->name ?? $post->category->name }}</a>@endif
-    <h3><a href="{{ route('blog.show',$post->slug) }}">{{ $post->title }}</a></h3>
-    @if($post->summary)<p>{{ \Illuminate\Support\Str::limit($post->summary,130) }}</p>@endif
-    <p class="ip-meta">By <b>{{ $post->author?->name ?? 'InnoPark IT' }}</b> · {{ optional($post->published_at)->format('M j, Y') }} · {{ number_format($post->pageviews) }} views</p>
-   </div>
-  </article>
-  @endforeach
+ <div class="ip-grid ip-home-blog">
+  @foreach($latest as $post)@include('frontend.post-card',['cardClass'=>'ip-reveal'])@endforeach
  </div>
 </div></section>
 @endif
@@ -377,7 +381,7 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   <h2 class="ip-h2">{{ $sections['testimonials']['heading'] }}</h2></div>
  <div class="ip-grid ip-grid-3">
   @foreach($testimonials as $t)
-  <figure class="ip-card ip-reveal" style="margin:0">
+  <figure class="ip-card ip-tcard ip-reveal" style="margin:0">
    <div class="ip-stars">{{ str_repeat('★',$t->rating) }}</div>
    <blockquote class="ip-quote-txt" style="margin-left:0;margin-right:0">“{{ $t->quote }}”</blockquote>
    <figcaption class="ip-who">{{ $t->name }}@if($t->role)<span>{{ $t->role }}</span>@endif</figcaption>

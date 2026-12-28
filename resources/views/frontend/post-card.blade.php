@@ -1,4 +1,4 @@
-<article class="ip-pcard ip-pcard-post">
+<article class="ip-pcard ip-pcard-post {{ $cardClass ?? '' }}">
  <a class="ip-card-media" href="{{ route('blog.show',$post->slug) }}" aria-label="{{ $post->title }}">
   @if($post->imageUrl())<img src="{{ $post->imageUrl() }}" alt="{{ $post->image_description ?? $post->title }}" loading="lazy">
   @else<span class="ip-card-placeholder" aria-hidden="true">InnoPark News</span>@endif
