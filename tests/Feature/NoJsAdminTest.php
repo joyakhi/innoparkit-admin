@@ -51,4 +51,24 @@ class NoJsAdminTest extends TestCase {
    ->assertOk()->getContent();
   $this->assertStringContainsString('Application Name',$html);
  }
+ public function test_topbar_tap_targets_nothing_covers_them(): void {
+  $this->seed();
+  $admin = User::where('email','admin@innoparkit.com')->firstOrFail();
+  $html = $this->actingAs($admin)->withCookie('theme','dark')
+   ->get(route('admin.dashboard'))->assertOk()->getContent();
+  // Visible text labels make big, unambiguous targets.
+  $this->assertStringContainsString('>Menu</span>',$html);
+  $this->assertStringContainsString('>Light</span>',$html);
+  foreach (['.adm-topbar{position:sticky!important;top:0;z-index:9999!important',
+   '#sidebar{z-index:9000!important}',
+   '#sidebarOverlay{pointer-events:none!important;z-index:8999!important}',
+   '#admSidebarToggle:checked ~ #sidebarOverlay{pointer-events:auto!important',
+   'min-width:52px!important;min-height:52px!important',
+   'touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important',
+   '#sidebarToggle svg,#themeToggle svg,#sidebarToggle span,#themeToggle span{pointer-events:none!important}'] as $n)
+   $this->assertStringContainsString($n,$html,$n);
+  $html = $this->actingAs($admin)->withCookie('theme','light')
+   ->get(route('admin.dashboard'))->assertOk()->getContent();
+  $this->assertStringContainsString('>Dark</span>',$html);
+ }
 }

@@ -350,4 +350,28 @@ html.dark table td{color:#f1f5f9!important;border-color:#1e293b!important}
  .adm-sidebar-close{display:none!important}
 }
 .settings-panel{display:block}
+
+/* ===== TAP-FIRST-TIME final word (Joy phone: first 2-3 taps did nothing) =====
+   Nothing may cover the topbar: it sits above sidebar AND overlay.
+   Overlay only receives taps while the mobile sidebar is open.
+   Theme/hamburger are big 52px targets with visible text labels. */
+.adm-main-wrap{position:relative;z-index:1}
+.adm-topbar{position:sticky!important;top:0;z-index:9999!important;pointer-events:auto!important}
+#sidebar{z-index:9000!important}
+#sidebarOverlay{pointer-events:none!important;z-index:8999!important}
+@media(max-width:1023px){
+ #admSidebarToggle:checked ~ #sidebarOverlay{pointer-events:auto!important;z-index:8999!important}
+ #sidebar{pointer-events:none!important}
+ #admSidebarToggle:checked ~ #sidebar{pointer-events:auto!important}
+}
+@media(min-width:1024px){#sidebarOverlay{pointer-events:none!important}}
+#sidebarToggle,#themeToggle{
+ min-width:52px!important;min-height:52px!important;width:auto!important;height:52px!important;
+ padding:0 .9rem!important;display:inline-flex!important;align-items:center!important;
+ justify-content:center!important;gap:.45rem;position:relative;z-index:10000!important;
+ pointer-events:auto!important;cursor:pointer!important;flex:none;
+ touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+ user-select:none;-webkit-user-select:none}
+#sidebarToggle svg,#themeToggle svg,#sidebarToggle span,#themeToggle span{pointer-events:none!important}
+.adm-profile-details summary{min-height:52px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>

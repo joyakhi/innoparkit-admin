@@ -107,7 +107,7 @@
 <div class="adm-main-wrap">
  <header class="adm-topbar">
   <label for="admSidebarToggle" id="sidebarToggle" class="btn btn-ghost adm-chrome-btn" aria-label="Toggle sidebar" title="Menu">
-   <svg style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></label>
+   <svg style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span style="pointer-events:none;font-weight:700;font-size:.9rem">Menu</span></label>
   <nav style="font-size:.9rem;color:var(--adm-mut)" class="hidden sm:block">
    <a href="{{ route('admin.dashboard') }}" style="color:inherit;text-decoration:none">Home</a>
    <span style="margin:0 .3rem">/</span>
@@ -125,7 +125,7 @@
    <svg class="adm-icon-sun" style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
    @else
    <svg class="adm-icon-moon" style="width:24px;height:24px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-   @endif</a>
+   @endif<span style="pointer-events:none;font-weight:700;font-size:.9rem">{{ $admTheme==='dark' ? 'Light' : 'Dark' }}</span></a>
   <details class="relative adm-profile-details">
    <summary style="display:flex;align-items:center;gap:.55rem;cursor:pointer;color:var(--adm-ink);padding:.25rem;list-style:none;min-height:48px">
     <span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span>
