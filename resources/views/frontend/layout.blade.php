@@ -8,13 +8,19 @@
  $seoDesc=\App\Models\Setting::get('seo_site_description','InnoPark IT — transforming your digital dreams into reality. Graphics design, video editing, web & app development, custom software and IT consulting from Kishoreganj, Bangladesh.');
  $seoKeywords=\App\Models\Setting::get('seo_keywords');
 @endphp
-<title>@if(request()->routeIs('home') && $seoHomeTitle){{ $seoHomeTitle }}@else@yield('title',$seoSiteTitle) · {{ $seoSiteTitle }}@endif</title>
-<meta name="description" content="@yield('meta_description',$seoDesc)">
+@php
+ $pageTitle=html_entity_decode(trim($__env->yieldContent('title')),ENT_QUOTES,'UTF-8');
+ $pageDesc=html_entity_decode(trim($__env->yieldContent('meta_description')),ENT_QUOTES,'UTF-8');
+ $fullTitle=(request()->routeIs('home') && $seoHomeTitle) ? $seoHomeTitle : (($pageTitle!=='' && $pageTitle!==$seoSiteTitle) ? $pageTitle.' · '.$seoSiteTitle : $seoSiteTitle);
+ $metaDesc=$pageDesc!=='' ? $pageDesc : $seoDesc;
+@endphp
+<title>{{ $fullTitle }}</title>
+<meta name="description" content="{{ $metaDesc }}">
 @if(!empty($metaKeywords))<meta name="keywords" content="{{ $metaKeywords }}">@elseif($seoKeywords)<meta name="keywords" content="{{ $seoKeywords }}">@endif
 <meta property="og:site_name" content="{{ $seoSiteTitle }}">
 <meta property="og:type" content="@yield('og_type','website')">
-<meta property="og:title" content="@yield('title',$seoSiteTitle)">
-<meta property="og:description" content="@yield('meta_description',$seoDesc)">
+<meta property="og:title" content="{{ $pageTitle!=='' ? $pageTitle : $seoSiteTitle }}">
+<meta property="og:description" content="{{ $metaDesc }}">
 <meta property="og:url" content="{{ url()->current() }}">
 @if(\App\Models\Setting::get('seo_og_image'))<meta property="og:image" content="{{ \App\Models\Setting::get('seo_og_image') }}">@endif
 <meta name="twitter:card" content="summary_large_image">

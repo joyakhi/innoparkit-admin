@@ -62,6 +62,15 @@ class SeoAndAdTest extends TestCase {
   $this->assertFileExists(public_path('sitemap.xml'));
   @unlink(public_path('sitemap.xml'));
  }
+ public function test_frontend_titles_render_not_raw_blade(): void {
+  foreach (['/','/services','/about','/contact','/blog'] as $url) {
+   $html=$this->get($url)->assertOk()->getContent();
+   $this->assertStringNotContainsString("@yield('title'",$html,$url);
+   $this->assertMatchesRegularExpression('/<title>[^<]*InnoPark IT<\/title>/',$html,$url);
+  }
+  $this->get('/')->assertSee('<title>Tech Solutions, Graphics, Video, Web &amp; App Development · InnoPark IT</title>',false);
+  $this->get('/services')->assertSee('<title>Our Services · InnoPark IT</title>',false);
+ }
  public function test_homepage_premium_slider_present(): void {
   $this->get('/')->assertOk()->assertSee('ip-hero',false)->assertSee('ip-slide',false)
    ->assertSee('AI Solutions')->assertSee('Our Services')->assertSee('Instant Quote Calculator')

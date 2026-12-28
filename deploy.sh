@@ -47,6 +47,17 @@ open(path,'w').write(s)
 PY
 # Seeded SQLite database ships with the app
 [ -f database/database.sqlite ] && cp database/database.sqlite "$STAGE/database/database.sqlite"
+# Guarantee no stray test text ships in custom-code / ad-code fields
+# (a stray 'joy' once rendered above the header from custom_code_header)
+python3 - "$STAGE/database/database.sqlite" <<'PY'
+import sqlite3,sys,os
+p=sys.argv[1]
+if os.path.exists(p):
+    c=sqlite3.connect(p)
+    c.execute("update settings set value='' where key in ('custom_code_before_head','custom_code_header','custom_code_footer','adsense_activation_code','seo_ga_code')")
+    c.execute("update ad_spaces set desktop_code=null, mobile_code=null")
+    c.commit(); c.close()
+PY
 
 echo "==> Setting permissions (folders 755, files 644, storage/cache 775, sqlite 664)"
 find "$STAGE" -type d -exec chmod 755 {} +
