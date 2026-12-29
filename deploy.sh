@@ -39,10 +39,12 @@ RewriteRule ^(app|bootstrap|config|database|resources|routes|vendor)/ - [F,L]
 # only the private/framework/log internals stay blocked.
 RewriteRule ^storage/(framework|logs|app)/ - [F,L]
 HT
-# Production .env (fresh APP_KEY unless provided)
-cp .env.example "$STAGE/.env"
+# Production env ships as .env.seed only: extract-overwrite must not replace
+# the live .env (fresh APP_KEY each deploy broke encrypted API keys).
+# AppServiceProvider copies seed -> .env only when .env is missing.
+cp .env.example "$STAGE/.env.seed"
 APP_KEY="${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)}"
-python3 - "$STAGE/.env" "$APP_URL" "$APP_KEY" <<'PY'
+python3 - "$STAGE/.env.seed" "$APP_URL" "$APP_KEY" <<'PY'
 import re,sys
 path,url,key=sys.argv[1],sys.argv[2],sys.argv[3]
 s=open(path).read()
@@ -55,11 +57,15 @@ for k,v in {'APP_NAME':'"InnoPark IT"','APP_ENV':'production','APP_KEY':key,'APP
     s=re.sub(rf'^{k}=.*$',f'{k}={v}',s,flags=re.M) if re.search(rf'^{k}=',s,re.M) else s+f'\n{k}={v}\n'
 open(path,'w').write(s)
 PY
-# Seeded SQLite database ships with the app
-[ -f database/database.sqlite ] && cp database/database.sqlite "$STAGE/database/database.sqlite"
+# Ship the seeded DB only as a first-install seed. It must NOT be named
+# database.sqlite in the zip: extract-overwrite would replace the live DB
+# and wipe real pageviews, settings and saved API keys on every deploy.
+# AppServiceProvider copies the seed into place only when no live DB exists.
+[ -f database/database.sqlite ] && cp database/database.sqlite "$STAGE/database/database.seed.sqlite"
+rm -f "$STAGE/database/database.sqlite"
 # Guarantee no stray test text ships in custom-code / ad-code fields
 # (a stray 'joy' once rendered above the header from custom_code_header)
-python3 - "$STAGE/database/database.sqlite" <<'PY'
+python3 - "$STAGE/database/database.seed.sqlite" <<'PY'
 import sqlite3,sys,os
 p=sys.argv[1]
 if os.path.exists(p):
@@ -73,7 +79,7 @@ echo "==> Setting permissions (folders 755, files 644, storage/cache 775, sqlite
 find "$STAGE" -type d -exec chmod 755 {} +
 find "$STAGE" -type f -exec chmod 644 {} +
 chmod -R 775 "$STAGE/storage" "$STAGE/bootstrap/cache"
-[ -f "$STAGE/database/database.sqlite" ] && chmod 664 "$STAGE/database/database.sqlite"
+[ -f "$STAGE/database/database.seed.sqlite" ] && chmod 664 "$STAGE/database/database.seed.sqlite"
 
 echo "==> Zipping to $OUT"
 rm -f "$OUT"

@@ -50,7 +50,7 @@
     </div></div>
    @endif
    @elseif($w->key==='writer_cta')
-   <div class="ip-pcard" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff">
+   <div class="ip-pcard ip-writer-cta" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff">
     <h3 style="color:#fff">{{ $w->title }} ✍️</h3>
     <p style="color:#dbeafe;font-size:.92rem">Write for InnoPark IT and earn rewards from your readers.</p>
     <a href="{{ route('writer.apply') }}" style="background:#fff;color:#1e3a8a;font-weight:800;padding:.55rem 1.1rem;border-radius:.6rem;text-decoration:none;display:inline-block">Apply Now</a>

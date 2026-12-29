@@ -2,7 +2,7 @@
 @section('title','AI Image Generator')
 @section('content')
 <div class="adm-head"><div><h1>AI Image Generator</h1>
-<p>Describe an image and Gemini creates it. Generated images are saved to the Gallery — download them or set one as a post's featured image. Model: {{ $model }}.</p></div></div>
+<p>Describe an image and AI creates it. Provider: <strong>{{ $providerLabel }}</strong> (change in Settings → AI). Generated images are saved to the Gallery — download them or set one as a post's featured image.@if($provider==='pollinations') Free Pollinations: about one image every 45 seconds, small logo.@elseif($provider==='cloudflare') Cloudflare FLUX output is square.@endif</p></div></div>
 
 @if(!$enabled)
 <div class="card p-5" style="margin-bottom:1.2rem;border:1px solid #fda4af;background:#fff1f2;color:#9f1239">
@@ -11,12 +11,8 @@
 @endif
 @if(!$hasKey)
 <div class="card p-5" style="margin-bottom:1.2rem;border:1px solid #fcd34d;background:#fffbeb;color:#92400e">
- <strong>No Gemini API key saved yet — generation is off.</strong>
- <ol style="margin:.6rem 0 0;padding-left:1.2rem;line-height:1.7">
-  <li>Get a free key (no card needed): <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#92400e;font-weight:700;text-decoration:underline">aistudio.google.com/apikey</a></li>
-  <li>Paste it in <a href="{{ route('admin.settings.index',['tab'=>'ai']) }}" style="color:#92400e;font-weight:700;text-decoration:underline">Settings → AI</a> and save.</li>
-  <li>Come back here and generate.</li>
- </ol>
+ <strong>{{ $setupMessage }}</strong>
+ <p style="margin:.6rem 0 0">Open <a href="{{ route('admin.settings.index',['tab'=>'ai']) }}" style="color:#92400e;font-weight:700;text-decoration:underline">Settings → AI</a> to fix the provider.</p>
 </div>
 @endif
 

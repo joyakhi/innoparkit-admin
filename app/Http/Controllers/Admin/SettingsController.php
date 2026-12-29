@@ -9,10 +9,10 @@ class SettingsController extends Controller {
   abort_unless(auth()->user()->can('settings.view')
    || (request('tab')==='contact' && auth()->user()->can('contact.view')),403);
   $settings = Setting::allKeyed();
-  unset($settings['smtp_password'],$settings['recaptcha_secret_key'],$settings['social_login_facebook_secret'],$settings['social_login_google_secret'],$settings['gemini_api_key']); // never expose stored secrets back
+  unset($settings['smtp_password'],$settings['recaptcha_secret_key'],$settings['social_login_facebook_secret'],$settings['social_login_google_secret'],$settings['gemini_api_key'],$settings['cloudflare_api_token']); // never expose stored secrets back
   $tabs=['general','logo','contact','social','codes','ads','email','font','maintenance','integrations','language','social-login','route','ai'];
   $tab=in_array(request('tab'),$tabs,true)?request('tab'):'general';
-  return view('admin.settings.index',['settings'=>$settings,'activeTab'=>$tab,'geminiKeySaved'=>\App\Services\GeminiImage::hasKey()]);
+  return view('admin.settings.index',['settings'=>$settings,'activeTab'=>$tab,'geminiKeySaved'=>\App\Services\GeminiImage::hasKey(),'cloudflareTokenSaved'=>\App\Services\GeminiImage::hasCloudflare()]);
  }
  public function update(SettingsRequest $request) {
   abort_unless(auth()->user()->can('settings.edit')
@@ -30,7 +30,7 @@ class SettingsController extends Controller {
    'social_pinterest','social_telegram','social_whatsapp','social_reddit','social_discord',
    'social_tiktok','social_github',
    'smtp_host','smtp_port','smtp_username','mail_title','mail_from','font_primary','font_size',
-   'recaptcha_site_key','facebook_app_id','language_name','language_code','language_direction','social_login_facebook_id','social_login_google_id','gemini_image_model','ai_image_home_heading','ai_image_home_subheading','ai_image_home_button','ai_image_daily_limit','route_admin','route_blog','route_login','route_register','route_search','route_tag','route_author','cookies_text','cookies_button_text','cookies_button_url'];
+   'recaptcha_site_key','facebook_app_id','language_name','language_code','language_direction','social_login_facebook_id','social_login_google_id','gemini_image_model','ai_image_provider','cloudflare_account_id','ai_image_home_heading','ai_image_home_subheading','ai_image_home_button','ai_image_daily_limit','route_admin','route_blog','route_login','route_register','route_search','route_tag','route_author','cookies_text','cookies_button_text','cookies_button_url'];
   foreach ($fields as $k) if ($request->has($k)) Setting::set($k,$request->input($k));
   /* Only the submitted tab's checkboxes are authoritative (other panels
      are not rendered server-side, so absent != unchecked). */
@@ -46,10 +46,13 @@ class SettingsController extends Controller {
   if($tab==='ai' || $tab===null){
    if ($request->boolean('clear_gemini_api_key')) \App\Services\GeminiImage::clearKey();
    elseif ($request->filled('gemini_api_key')) \App\Services\GeminiImage::saveKey($request->input('gemini_api_key'));
+   if ($request->boolean('clear_cloudflare_api_token')) \App\Services\GeminiImage::clearCloudflareToken();
+   elseif ($request->filled('cloudflare_api_token')) \App\Services\GeminiImage::saveCloudflareToken($request->input('cloudflare_api_token'));
    if($tab==='ai'){
     Setting::set('show_ai_image_home',$request->boolean('show_ai_image_home') ? '1' : '0');
     Setting::set('ai_image_enabled',$request->boolean('ai_image_enabled') ? '1' : '0');
     Setting::set('ai_image_guest_allowed',$request->boolean('ai_image_guest_allowed') ? '1' : '0');
+    Setting::set('ai_gallery_public',$request->boolean('ai_gallery_public') ? '1' : '0');
    }
   }
   if ($request->filled('smtp_password')) Setting::set('smtp_password',$request->input('smtp_password'));

@@ -277,6 +277,62 @@ html body .ip-sd-quote a.ip-sd-btn,html body .ip-sd-hero a.ip-sd-btn-g,
 html body .ip-gallery-arrow,html body .ip-gallery-count,
 html body .ipb-arrow{color:#ffffff!important}
 html body .ip-sd-hero a.ip-sd-btn-p,html body .ipb-writer a{color:#075985!important}
+/* Writer CTA cards are always gradient-dark in BOTH modes. The generic
+   light/dark card guard above (html:not(.dark)/html.dark .ip-pcard,
+   !important) was repainting the sidebar card white in light mode while
+   its inline pale text (#dbeafe) stayed — invisible (Joy screenshot).
+   These selectors carry html body + .ip-side (≥0,3,x) so they beat the
+   card guard and the body-end dark-card style in the frontend layout. */
+html body .ip-side .ip-writer-cta,html body .ipb-writer,html body .ip-cta-band{
+ background:linear-gradient(135deg,#1e3a8a,#7c3aed)!important;color:#ffffff!important;border-color:transparent!important}
+html body .ip-cta-band{background:linear-gradient(120deg,#0284c7,#4f46e5)!important}
+/* Homepage AI Image section is always gradient-dark in BOTH modes.
+   Light guard html:not(.dark) .ip-h2/.ip-sub !important painted its
+   heading dark-on-dark (Joy screenshot); html body + .ip-ai-cta beats it. */
+html body .ip-ai-cta{background:linear-gradient(150deg,var(--theme-hero-start),var(--theme-hero-end))!important;
+ background:radial-gradient(50rem 24rem at 90% -20%,color-mix(in srgb,var(--theme-accent) 45%,transparent),transparent 60%),radial-gradient(40rem 22rem at -10% 115%,color-mix(in srgb,var(--theme-gradient-end) 35%,transparent),transparent 60%),linear-gradient(150deg,var(--theme-hero-start),var(--theme-hero-end))!important;color:#ffffff!important;border-radius:calc(var(--theme-radius)*1.6)!important}
+html body .ip-ai-cta .ip-h2{color:#ffffff!important}
+html body .ip-ai-cta .ip-sub{color:#cbd5e1!important}
+html body .ip-ai-cta .ip-badge{background:rgba(56,189,248,.18)!important;color:#bae6fd!important;border-color:rgba(125,211,252,.35)!important}
+html body .ip-ai-cta input{color:#ffffff!important;background:transparent!important}
+html body .ip-ai-cta input::placeholder{color:#94a3b8!important;opacity:1}
+html body .ip-ai-cta select{background:rgba(2,6,23,.55)!important;color:#ffffff!important;border-color:rgba(255,255,255,.3)!important}
+html body .ip-ai-cta .ai-chip{background:rgba(255,255,255,.1)!important;color:#e2e8f0!important;border-color:rgba(255,255,255,.3)!important}
+html body .ip-ai-cta p{color:#cbd5e1!important}
+/* Section surface/spacing guard: in light mode the AI panel must sit on a
+   light band with clear space below the previous dark section, never flush
+   against / overlapping it. */
+html:not(.dark) body .ip-ai-sec{background:var(--theme-section-alt)!important}
+html.dark body .ip-ai-sec{background:var(--theme-bg-dark)!important}
+/* spacing follows Theme density, with a floor so it never sits flush
+   against the hero slider above it */
+html body .ip-ai-sec{padding-top:max(2.2rem,var(--theme-section-pad))!important}
+/* Generate button follows Theme button_style, readable on the dark panel */
+@if($th['button_style']==='gradient')
+html body .ip-ai-cta .ai-gen-btn{background:linear-gradient(135deg,var(--theme-gradient-start),var(--theme-gradient-end))!important;color:#ffffff!important;border-color:transparent!important}
+@elseif($th['button_style']==='solid')
+html body .ip-ai-cta .ai-gen-btn{background:var(--theme-primary)!important;color:#ffffff!important;border-color:transparent!important}
+@else
+html body .ip-ai-cta .ai-gen-btn{background:transparent!important;color:#ffffff!important;border:2px solid color-mix(in srgb,var(--theme-accent) 70%,#ffffff)!important;box-shadow:none!important}
+@endif
+html body .ip-ai-cta .ip-btn-g{color:#ffffff!important;border-color:rgba(255,255,255,.4)!important}
+/* AI Gallery page: cards/buttons/eyebrow already use theme vars; keep
+   heading/muted readable in both modes under every preset */
+html:not(.dark) body .ip-ai-gallery h1{color:var(--theme-text)!important}
+html.dark body .ip-ai-gallery h1{color:#f1f5f9!important}
+html.dark body .ip-ai-gallery .ip-pcard{background:#0f172a!important;border-color:#1e293b!important}
+html.dark body .ip-ai-gallery .ip-pcard span{color:#cbd5e1!important}
+html body .ip-side .ip-writer-cta h3{color:#ffffff!important}
+html body .ip-side .ip-writer-cta p{color:#dbeafe!important}
+html body .ip-side .ip-writer-cta a,html body .ipb-writer a{
+ background:#ffffff!important;color:#1e3a8a!important}
+/* Sidebar card body text (newsletter etc.): inline #64748b is unreadable
+   on the dark card; the muted guard only covered .ip-card p. */
+html.dark .ip-side .ip-pcard:not(.ip-writer-cta) p{color:#b6c4d6!important}
+html:not(.dark) .ip-side .ip-pcard:not(.ip-writer-cta) p{color:var(--theme-muted)!important}
+/* Author card inline slate/blue text is unreadable on the dark card. */
+html.dark .ip-author-card p{color:#b6c4d6!important}
+html.dark .ip-author-card h1{color:#f1f5f9!important}
 @if($th['button_style']!=='outline')
 html body a.btn-primary,html body button.btn-primary,html body a.ip-btn2-p,
 html body button.ip-btn2-p,html body a.ip-quote,html body a.ip-footer-cta,

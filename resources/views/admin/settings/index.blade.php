@@ -6,7 +6,7 @@
 @php
  $tabs = ['general'=>'1. General','logo'=>'2. Logo & Branding','contact'=>'3. Contact','social'=>'4. Social Media',
   'codes'=>'5. Custom Codes','ads'=>'6. Ads / AdSense','email'=>'7. Email / SMTP','font'=>'8. Font & Appearance',
-  'maintenance'=>'9. Maintenance Mode','integrations'=>'10. Integrations','language'=>'11. Language','social-login'=>'12. Social Login','route'=>'13. Route Settings','ai'=>'14. AI / Gemini'];
+  'maintenance'=>'9. Maintenance Mode','integrations'=>'10. Integrations','language'=>'11. Language','social-login'=>'12. Social Login','route'=>'13. Route Settings','ai'=>'14. AI Image'];
  $socialFields = ['social_facebook'=>'Facebook','social_x'=>'X','social_instagram'=>'Instagram','social_linkedin'=>'LinkedIn',
   'social_youtube'=>'YouTube','social_pinterest'=>'Pinterest','social_telegram'=>'Telegram','social_whatsapp'=>'WhatsApp',
   'social_reddit'=>'Reddit','social_discord'=>'Discord','social_tiktok'=>'TikTok','social_github'=>'GitHub'];
@@ -217,8 +217,35 @@
 
  @if(($activeTab??'general')==='ai')
  <div data-panel="ai" class="settings-panel active space-y-5">
-  <div><h2 class="font-bold text-lg">AI Image Generator (Gemini)</h2>
-   <p class="text-sm text-slate-600 dark:text-slate-400">Full control of the AI image tool and its homepage section. The API key is stored encrypted and never shown again.</p></div>
+  <div><h2 class="font-bold text-lg">AI Image Generator</h2>
+   <p class="text-sm text-slate-600 dark:text-slate-400">Full control of the AI image tool and its homepage section. Keys/tokens are stored encrypted and never shown again.</p></div>
+  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+   <legend class="font-bold px-2">Provider</legend>
+   <div><label class="label">Image Provider</label>
+    <select name="ai_image_provider" class="input">
+     @foreach(['pollinations'=>'Pollinations — FREE, no key/account (default; ~1 image/45s, small logo)','cloudflare'=>'Cloudflare Workers AI FLUX — FREE daily quota, no card (best quality/volume)','gemini'=>'Gemini — needs billing (no free image quota)'] as $pv=>$pl)
+     <option value="{{ $pv }}" @selected(old('ai_image_provider',$settings['ai_image_provider']??'pollinations')===$pv)>{{ $pl }}</option>@endforeach
+    </select>
+    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Pollinations works immediately with nothing to set up. Cloudflare gives ~57–170 free FLUX images/day after a free account (below) and no logo. Gemini image generation has no free tier.</p></div>
+  </fieldset>
+  <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+   <legend class="font-bold px-2">Cloudflare Workers AI (free)</legend>
+   @if($cloudflareTokenSaved ?? false)
+   <p class="text-sm font-semibold" style="color:#047857">✓ Cloudflare Account ID + token saved (token encrypted).</p>
+   @else
+   <p class="text-sm">Free, no card: sign up at <a href="https://dash.cloudflare.com" target="_blank" rel="noopener" class="underline font-semibold">dash.cloudflare.com</a> → Workers AI → <strong>Use REST API</strong> → create token, copy Account ID + token below.</p>
+   @endif
+   <div><label class="label">Cloudflare Account ID</label>
+    <input name="cloudflare_account_id" value="{{ old('cloudflare_account_id',$settings['cloudflare_account_id']??'') }}" class="input" placeholder="e.g. 1234567890abcdef1234567890abcdef">
+    @error('cloudflare_account_id')<p class="text-rose-600 text-sm">{{ $message }}</p>@enderror</div>
+   <div><label class="label">Cloudflare API Token</label>
+    <input type="password" name="cloudflare_api_token" value="" class="input" autocomplete="new-password"
+     placeholder="{{ ($cloudflareTokenSaved ?? false) ? 'Leave blank to keep current token' : 'Paste your Cloudflare API token' }}"></div>
+   @if($cloudflareTokenSaved ?? false)
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="clear_cloudflare_api_token" value="1" class="w-4 h-4"> Remove saved token</label>
+   @endif
+  </fieldset>
   <fieldset class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
    <legend class="font-bold px-2">Gemini API Key</legend>
    @if($geminiKeySaved ?? false)
@@ -237,7 +264,7 @@
    @endif
    <div><label class="label">Image Model</label>
     <select name="gemini_image_model" class="input">
-     @foreach(['gemini-2.5-flash-image'=>'Gemini 2.5 Flash Image (Nano Banana — fast, free tier)','gemini-3-pro-image-preview'=>'Gemini 3 Pro Image (higher quality)'] as $mv=>$ml)
+     @foreach(['gemini-2.5-flash-image'=>'Gemini 2.5 Flash Image (Nano Banana — billing required)','gemini-3-pro-image-preview'=>'Gemini 3 Pro Image (higher quality)'] as $mv=>$ml)
      <option value="{{ $mv }}" @selected(old('gemini_image_model',$settings['gemini_image_model']??'gemini-2.5-flash-image')===$mv)>{{ $ml }}</option>@endforeach
     </select></div>
   </fieldset>
@@ -249,6 +276,9 @@
    <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
     <input type="checkbox" name="ai_image_guest_allowed" value="1" @checked(($settings['ai_image_guest_allowed']??'0')==='1') class="w-4 h-4">
     Allow guests (not logged in) to generate from the homepage</label>
+   <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+    <input type="checkbox" name="ai_gallery_public" value="1" @checked(($settings['ai_gallery_public']??'1')==='1') class="w-4 h-4">
+    AI Gallery page is public (off = only users with AI Image permission can open it)</label>
    <div><label class="label">Daily Limit per User (0 = unlimited)</label>
     <input type="number" name="ai_image_daily_limit" min="0" max="1000" value="{{ old('ai_image_daily_limit',$settings['ai_image_daily_limit']??'20') }}" class="input">
     <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Applies per logged-in user, and per guest IP when guests are allowed. Protects your free quota.</p>

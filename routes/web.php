@@ -19,6 +19,7 @@ Route::get('/services/{slug}',[HomeController::class,'service'])->name('services
 Route::get('/about',[HomeController::class,'about'])->name('about');
 Route::get('/contact',[HomeController::class,'contact'])->name('contact');
 Route::post('/contact',[HomeController::class,'sendMessage'])->name('contact.send')->middleware('throttle:10,1');
+Route::get('/ai-gallery',[AiImageController::class,'gallery'])->name('ai-gallery');
 Route::post('/ai-image/generate',[AiImageController::class,'guestGenerate'])->name('ai-image.guest-generate')->middleware('throttle:5,1');
 Route::get('/ai-image/{media}/download',[AiImageController::class,'guestDownload'])->name('ai-image.guest-download');
 Route::post('/newsletter',[HomeController::class,'subscribe'])->name('newsletter.subscribe')->middleware('throttle:10,1');

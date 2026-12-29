@@ -15,7 +15,7 @@ class Setting extends Model {
  }
  public static function allKeyed(): array {
   // Secrets never leave the server in a settings array (frontend included).
-  return static::whereNotIn('key',['gemini_api_key','smtp_password','recaptcha_secret_key',
+  return static::whereNotIn('key',['gemini_api_key','cloudflare_api_token','smtp_password','recaptcha_secret_key',
    'social_login_facebook_secret','social_login_google_secret'])->pluck('value','key')->all();
  }
 }

@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
-use App\Models\{ActivityLog, Media, Post};
+use App\Models\{ActivityLog, Media, Post, Setting};
 use App\Services\GeminiImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +12,10 @@ class AiImageController extends Controller {
   $generated = $request->integer('generated')
    ? Media::where('path','like','ai-images/%')->find($request->integer('generated')) : null;
   return view('admin.ai-image.index', [
-   'hasKey' => GeminiImage::hasKey(),
+   'hasKey' => GeminiImage::ready(),
+   'provider' => GeminiImage::provider(),
+   'providerLabel' => GeminiImage::providerLabel(),
+   'setupMessage' => GeminiImage::setupMessage(),
    'enabled' => GeminiImage::enabled(),
    'dailyLimit' => GeminiImage::dailyLimit(),
    'usedToday' => GeminiImage::usedToday('user:'.auth()->id()),
@@ -21,7 +24,7 @@ class AiImageController extends Controller {
    'aspects' => GeminiImage::ASPECTS,
    'sizes' => GeminiImage::SIZES,
    'generated' => $generated,
-   'recent' => Media::where('path','like','ai-images/%')->latest()->take(24)->get(),
+   'recent' => Media::where('path','like','ai-images/%')->latest('id')->take(24)->get(),
    'posts' => Post::latest()->take(50)->get(['id','title','status']),
   ]);
  }
@@ -34,9 +37,8 @@ class AiImageController extends Controller {
   ]);
   if (!GeminiImage::enabled())
    return back()->withInput()->with('error','AI Image Generator is disabled in Settings → AI.');
-  if (!GeminiImage::hasKey())
-   return back()->withInput()->with('error',
-    'No Gemini API key saved yet — image generation is off. Get a free key at aistudio.google.com/apikey, then paste it in Settings → AI.');
+  if (!GeminiImage::ready())
+   return back()->withInput()->with('error', GeminiImage::setupMessage());
   $who = 'user:'.auth()->id();
   if (GeminiImage::limitReached($who))
    return back()->withInput()->with('error','Daily limit reached ('.GeminiImage::dailyLimit().' images today). Try again tomorrow or raise the limit in Settings → AI.');
@@ -73,6 +75,19 @@ class AiImageController extends Controller {
   $media->delete();
   return back()->with('success', 'AI image deleted.');
  }
+ /** AI Gallery page: public when Settings -> AI allows it, otherwise
+     only users with ai-image.view (admin/editor/writer). */
+ public function gallery() {
+  $public = Setting::get('ai_gallery_public','1') === '1';
+  if (!$public && !(auth()->check() && auth()->user()->can('ai-image.view'))) {
+   if (!auth()->check()) return redirect()->route('login');
+   abort(403);
+  }
+  return view('frontend.ai-gallery', [
+   'images' => Media::where('path','like','ai-images/%')->latest('id')->paginate(24),
+   'public' => $public,
+  ]);
+ }
  /** Public homepage generation — only when Settings → AI allows guests. */
  public function guestGenerate(Request $request) {
   abort_unless(GeminiImage::guestAllowed(), 403);
@@ -82,7 +97,7 @@ class AiImageController extends Controller {
    'size' => ['nullable', Rule::in(GeminiImage::SIZES)],
   ]);
   $back = redirect()->to(url('/').'#ai-image-generator');
-  if (!GeminiImage::hasKey())
+  if (!GeminiImage::ready())
    return $back->with('error','AI image generation is not set up yet. Please try again later.');
   $who = auth()->check() ? 'user:'.auth()->id() : 'guest:'.$request->ip();
   if (GeminiImage::limitReached($who))
@@ -98,7 +113,7 @@ class AiImageController extends Controller {
    ->with('ai_generated_id', $media->id);
  }
  public function guestDownload(Media $media) {
-  abort_unless(GeminiImage::guestAllowed() || auth()->check(), 403);
+  abort_unless(GeminiImage::guestAllowed() || Setting::get('ai_gallery_public','1') === '1' || (auth()->check() && auth()->user()->can('ai-image.view')), 403);
   abort_unless(str_starts_with($media->path, 'ai-images/')
    && Storage::disk('public')->exists($media->path), 404);
   return Storage::disk('public')->download($media->path, $media->name ?: basename($media->path));

@@ -54,6 +54,7 @@ function admCloseSidebar(){document.body.classList.remove('adm-sidebar-open');}
      ['admin.categories.index','Categories','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','categories.view'],
      ['admin.gallery.index','Gallery','M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M9 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z','gallery.view'],
      ['admin.ai-image.index','AI Image Generator','M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z','ai-image.view'],
+     ['ai-gallery','AI Gallery','M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M9 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z','ai-image.view'],
      ['admin.albums.index','Albums','M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4','albums.view'],
      ['admin.gallery-categories.index','Gallery Categories','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','gallery-categories.view'],
      ['admin.homepage.index','Homepage Sections','M3 5h18v4H3zM3 12h18v3H3zM3 18h18v1H3z','homepage.view'],

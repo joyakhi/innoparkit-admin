@@ -60,4 +60,23 @@ class FrontendPolishTest extends TestCase {
    $this->assertStringContainsString($n,$html,$n);
   $this->assertStringNotContainsString('data-adm-action',$html);
  }
+
+ public function test_writer_cta_card_gradient_wins_over_card_guard_both_modes(): void {
+  // Joy screenshot: light-mode card guard repainted the gradient writer
+  // card white, leaving pale #dbeafe text invisible.
+  $html = $this->get('/blog')->assertOk()->getContent();
+  foreach (['ip-pcard ip-writer-cta',
+   'html body .ip-side .ip-writer-cta,html body .ipb-writer,html body .ip-cta-band{',
+   'background:linear-gradient(135deg,#1e3a8a,#7c3aed)!important;color:#ffffff!important',
+   'html body .ip-side .ip-writer-cta h3{color:#ffffff!important}',
+   'html body .ip-side .ip-writer-cta p{color:#dbeafe!important}',
+   'background:#ffffff!important;color:#1e3a8a!important',
+   'html.dark .ip-side .ip-pcard:not(.ip-writer-cta) p{color:#b6c4d6!important}',
+   'html.dark .ip-author-card p{color:#b6c4d6!important}'] as $n)
+   $this->assertStringContainsString($n,$html,$n);
+  // Writer guard must come after the generic light card guard it beats.
+  $this->assertGreaterThan(
+   strpos($html,'html:not(.dark) .ip-card,html:not(.dark) .ip-pcard'),
+   strpos($html,'html body .ip-side .ip-writer-cta'));
+ }
 }

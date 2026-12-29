@@ -3,7 +3,7 @@
 @section('content')
 @include('frontend.blog.nav')
 <div class="ip-page"><section class="ip-page-wrap">
- <div class="ip-pcard" style="display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.6rem">
+ <div class="ip-pcard ip-author-card" style="display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.6rem">
   <div style="width:4.5rem;height:4.5rem;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:1.8rem;display:flex;align-items:center;justify-content:center;flex:none">{{ strtoupper(substr($user->name,0,1)) }}</div>
   <div style="flex:1;min-width:220px">
    <span class="ip-eyebrow2">Author</span>

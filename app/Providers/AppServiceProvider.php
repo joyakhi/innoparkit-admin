@@ -58,8 +58,18 @@ class AppServiceProvider extends ServiceProvider {
   */
  private function ensureHomepageSchema(): void {
   try {
+   // First install only: deploy zip ships database.seed.sqlite (never
+   // database.sqlite, so deploys cannot wipe live views/settings/keys).
+   if (!is_file(base_path('.env')) && is_file(base_path('.env.seed')))
+    @copy(base_path('.env.seed'), base_path('.env'));
+   $dbFile = database_path('database.sqlite');
+   $seedFile = database_path('database.seed.sqlite');
+   if ((!is_file($dbFile) || filesize($dbFile) === 0) && is_file($seedFile)) {
+    @copy($seedFile, $dbFile);
+    try { \Illuminate\Support\Facades\DB::purge(); } catch (\Throwable) {}
+   }
    if (!Schema::hasTable('users')) return; // fresh/test DB: normal migrations handle it
-   if (!Schema::hasTable('sliders') || !Schema::hasTable('comments') || !Schema::hasTable('reactions') || !Schema::hasTable('media') || !Schema::hasTable('post_photos') || !Schema::hasTable('writer_applications') || !Schema::hasColumn('posts','is_slider') || !Schema::hasTable('menus') || !Schema::hasTable('polls') || !Schema::hasTable('albums') || !Schema::hasColumn('posts','deleted_at')
+   if (!Schema::hasTable('sliders') || !Schema::hasTable('comments') || !Schema::hasTable('reactions') || !Schema::hasTable('media') || !Schema::hasTable('post_photos') || !Schema::hasTable('writer_applications') || !Schema::hasColumn('posts','is_slider') || !Schema::hasTable('page_views') || !Schema::hasTable('menus') || !Schema::hasTable('polls') || !Schema::hasTable('albums') || !Schema::hasColumn('posts','deleted_at')
      || (Schema::hasTable('services') && (!Schema::hasColumn('services','slug') || !Schema::hasColumn('services','content'))))
     Artisan::call('migrate',['--force'=>true]);
    \App\Support\HomepageDefaults::ensureSeeded();
@@ -88,6 +98,8 @@ class AppServiceProvider extends ServiceProvider {
     \Illuminate\Support\Facades\DB::table('posts')->update(['pageviews'=>0]);
     \App\Models\Setting::set('real_views_started',now()->toDateTimeString());
    }
+   // Keep displayed counters at least the recorded real views.
+   \App\Models\PageView::reconcileCounters();
    if (Schema::hasTable('permissions') && Schema::hasTable('settings')
        && \App\Models\Setting::get('permissions_matrix_v4') === null) {
     \App\Support\PermissionMatrix::ensure();

@@ -11,16 +11,37 @@ class PageView extends Model {
   * Record a real view: one count per visitor (IP+UA hash) per post per day.
   * Returns true when this was a new counted view.
   */
- public static function record(Post $post, ?string $ip, ?string $ua): bool {
+ public static function record(Post $post, ?string $ip, ?string $ua, ?string $visitorToken=null): bool {
   try {
+   // Bots/crawlers are not real readers.
+   if ($ua && preg_match('/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegram|preview|headless|lighthouse|pingdom|uptimerobot/i',$ua)) return false;
    if (!Schema::hasTable('page_views')) { $post->increment('pageviews'); return true; }
-   $hash=hash('sha256',($ip ?? '').'|'.($ua ?? ''));
+   // Identity: the visitor cookie when present, so real readers sharing one
+   // IP (mobile NAT, office, proxy) are not collapsed into a single view.
+   // IP+UA is only the fallback for cookie-less first hits.
+   $identity = $visitorToken ? 'token|'.$visitorToken : ($ip ?? '').'|'.($ua ?? '');
+   $hash=hash('sha256',$identity);
    $inserted=DB::table('page_views')->insertOrIgnore([
     'post_id'=>$post->id,'visitor_hash'=>$hash,'viewed_on'=>now()->toDateString(),
     'created_at'=>now(),'updated_at'=>now()]);
-   if ($inserted) { $post->increment('pageviews'); return true; }
+   if ($inserted) {
+    // Self-heal the cached counter from the real rows (a deploy that reset
+    // posts.pageviews must not hide views that were really recorded).
+    $real=static::where('post_id',$post->id)->count();
+    DB::table('posts')->where('id',$post->id)
+     ->update(['pageviews'=>max($real,(int)$post->pageviews+1)]);
+    $post->refresh();
+    return true;
+   }
    return false;
   } catch (\Throwable) { return false; }
+ }
+ /** Reconcile every cached counter up to its recorded real views. */
+ public static function reconcileCounters(): void {
+  try {
+   if (!Schema::hasTable('page_views') || !Schema::hasTable('posts')) return;
+   DB::statement("UPDATE posts SET pageviews = (SELECT COUNT(*) FROM page_views WHERE page_views.post_id = posts.id) WHERE pageviews < (SELECT COUNT(*) FROM page_views WHERE page_views.post_id = posts.id)");
+  } catch (\Throwable) {}
  }
  public static function countSince($from): int {
   try {

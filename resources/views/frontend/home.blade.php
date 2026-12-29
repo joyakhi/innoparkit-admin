@@ -78,6 +78,12 @@
 @media(min-width:1024px){.ip-split{grid-template-columns:1fr 1fr}}
 .ip-dark{background:linear-gradient(160deg,#020617,#082f49 55%,#0b1226);color:#fff}
 .ip-dark .ip-h2{color:#fff}.ip-dark .ip-sub{color:#b6c6da}
+/* AI generator sits AFTER the dark AI-services band: give it its own
+   light surface + real top spacing so the dark panel never looks like
+   it is pushed up into / overlapping the previous section (Joy, white mode). */
+.ip-ai-sec{position:relative;isolation:isolate;background:var(--soft);border-top:1px solid var(--line);margin-top:0}
+.ip-ai-sec .ip-ai-cta{margin-top:0;transform:none}
+
 .ip-glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:1.4rem;padding:1.7rem;transition:transform .3s,background .3s}
 .ip-glass:hover{transform:translateY(-6px);background:rgba(255,255,255,.1)}
 .ip-glass h3{color:#fff;font-size:1.12rem;font-weight:800;margin:0}
@@ -273,6 +279,96 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
  <div class="ip-progress" id="ipProgress"></div>
 </section>
 
+{{-- ===== AI Image Generator (Joy's explicit request; Settings -> AI controls it) ===== --}}
+@if(\App\Services\GeminiImage::enabled() && ($settings['show_ai_image_home'] ?? '1') === '1')
+@php
+ $aiGuest = \App\Services\GeminiImage::guestAllowed();
+ $aiCanUse = auth()->check() && auth()->user()->can('ai-image.create');
+ $aiGenerated = session('ai_generated_id')
+  ? \App\Models\Media::where('path','like','ai-images/%')->find(session('ai_generated_id')) : null;
+ $aiLatest = $aiGenerated ?: \App\Models\Media::where('path','like','ai-images/%')->latest('id')->first();
+@endphp
+<section class="ip-sec ip-ai-sec" id="ai-image-generator"><div class="ip-wrap">
+ <div class="ip-reveal ip-ai-cta" style="position:relative;overflow:hidden;border-radius:calc(var(--theme-radius,16px)*1.6);padding:2.6rem 1.4rem;color:#fff;box-shadow:var(--theme-shadow,0 30px 60px -25px rgba(2,6,23,.7))">
+  <div class="ip-center" style="position:relative;z-index:2">
+   <span class="ip-badge">✨ NEW · AI IMAGE GENERATOR</span>
+   <h2 class="ip-h2" style="color:#fff">{{ $settings['ai_image_home_heading'] ?? 'Create Stunning Images with AI' }}</h2>
+   <p class="ip-sub" style="color:#cbd5e1">{{ $settings['ai_image_home_subheading'] ?? 'Describe it in words — our AI turns your idea into a ready-to-use image in seconds. Perfect for blog covers, social posts and product visuals.' }}</p>
+  </div>
+  @if(session('error'))<p style="position:relative;z-index:2;max-width:44rem;margin:1.2rem auto 0;background:rgba(244,63,94,.16);border:1px solid rgba(253,164,175,.5);color:#fecdd3;border-radius:.9rem;padding:.8rem 1rem;font-weight:600;text-align:center">{{ session('error') }}</p>@endif
+  <div style="position:relative;z-index:2;max-width:44rem;margin:1.8rem auto 0">
+   @if($aiGuest)
+   <form method="POST" action="{{ route('ai-image.guest-generate') }}" id="aiHomeForm">
+    @csrf
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
+     <input name="prompt" id="aiHomePrompt" required maxlength="2000" value="{{ old('prompt') }}"
+      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
+      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
+     <select name="aspect" aria-label="Aspect ratio" style="background:rgba(2,6,23,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:.8rem;padding:.6rem">
+      <option value="16:9">16:9</option><option value="1:1">1:1</option><option value="4:3">4:3</option>
+      <option value="3:4">3:4</option><option value="9:16">9:16</option>
+     </select>
+     <button class="ip-btn ip-btn-p ai-gen-btn" id="aiHomeBtn" style="border:none">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</button>
+    </div>
+   </form>
+   @elseif($aiCanUse)
+   <form method="GET" action="{{ route('admin.ai-image.index') }}">
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
+     <input name="prompt" id="aiHomePrompt" maxlength="2000"
+      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
+      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
+     <button class="ip-btn ip-btn-p ai-gen-btn">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</button>
+    </div>
+   </form>
+   @else
+   <div style="text-align:center">
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
+     <input id="aiHomePrompt" maxlength="2000"
+      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
+      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
+     <a href="{{ route('login') }}" class="ip-btn ip-btn-p ai-gen-btn">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</a>
+    </div>
+    <p style="color:#94a3b8;font-size:.88rem;margin:.8rem 0 0">Log in to generate — it takes a minute.</p>
+   </div>
+   @endif
+   <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">
+    @foreach(['A modern smartphone with a glowing software update screen, realistic photo','A cozy tea stall in Kishoreganj at golden hour, cinematic','A futuristic AI robot helping a student study, digital illustration'] as $chip)
+    <button type="button" class="ai-chip" data-prompt="{{ $chip }}"
+     style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:999px;padding:.45rem .9rem;font-size:.82rem;cursor:pointer">{{ \Illuminate\Support\Str::limit($chip,42) }}</button>
+    @endforeach
+   </div>
+  </div>
+  {{-- Only the LATEST generated image here; all of them live on the AI Gallery page. --}}
+  <div style="position:relative;z-index:2;max-width:44rem;margin:2rem auto 0;text-align:center">
+   @if($aiLatest)
+   <p style="color:#7dd3fc;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 .7rem">Latest AI Creation</p>
+   <img src="{{ $aiLatest->url() }}" alt="{{ $aiLatest->caption ?? 'Latest AI generated image' }}" loading="lazy"
+    style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1.1rem;display:block;border:1px solid rgba(255,255,255,.25);box-shadow:0 24px 50px -20px rgba(0,0,0,.8)">
+   @if($aiLatest->caption)<p style="color:#cbd5e1;font-size:.9rem;margin:.8rem 0 0">{{ \Illuminate\Support\Str::limit($aiLatest->caption,120) }}</p>@endif
+   @else
+   <img src="{{ asset('images/photos/ai-tools.webp') }}" alt="AI image example" loading="lazy"
+    style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1.1rem;display:block;border:1px solid rgba(255,255,255,.25)">
+   @endif
+   <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1.1rem">
+    @if($aiGenerated)<a href="{{ route('ai-image.guest-download',$aiGenerated) }}" class="ip-btn ip-btn-p ai-gen-btn">⬇ Download Image</a>@endif
+    <a href="{{ route('ai-gallery') }}" class="ip-btn ip-btn-g">🖼 View AI Gallery</a>
+    @auth<a href="{{ route('admin.ai-image.index') }}" class="ip-btn ip-btn-g">Open AI Image Tool</a>@endauth
+   </div>
+  </div>
+ </div>
+</div></section>
+<script>
+(function(){
+ var input=document.getElementById('aiHomePrompt');
+ document.querySelectorAll('.ai-chip').forEach(function(c){
+  c.addEventListener('click',function(){ if(input){input.value=c.getAttribute('data-prompt'); input.focus();} });
+ });
+ var form=document.getElementById('aiHomeForm'), btn=document.getElementById('aiHomeBtn');
+ if(form&&btn) form.addEventListener('submit',function(){ btn.disabled=true; btn.textContent='Generating… please wait'; });
+})();
+</script>
+@endif
+
 {{-- ===== Services ===== --}}
 @if($sections['services']['enabled'])<section class="ip-sec"><div class="ip-wrap">
  <div class="ip-center ip-reveal">@if($sections['services']['eyebrow'])<span class="ip-eyebrow">{{ $sections['services']['eyebrow'] }}</span>@endif
@@ -319,99 +415,6 @@ html.ip-anim .ip-reveal.in{opacity:1;transform:none}
   @endfor
  </div>
 </div></section>@endif
-
-{{-- ===== AI Image Generator (Joy's explicit request; Settings -> AI controls it) ===== --}}
-@if(\App\Services\GeminiImage::enabled() && ($settings['show_ai_image_home'] ?? '1') === '1')
-@php
- $aiGuest = \App\Services\GeminiImage::guestAllowed();
- $aiCanUse = auth()->check() && auth()->user()->can('ai-image.create');
- $aiGenerated = session('ai_generated_id')
-  ? \App\Models\Media::where('path','like','ai-images/%')->find(session('ai_generated_id')) : null;
- $aiSamples = \App\Models\Media::where('path','like','ai-images/%')->latest()->take(3)->get();
-@endphp
-<section class="ip-sec" id="ai-image-generator" style="padding-top:0"><div class="ip-wrap">
- <div class="ip-reveal" style="position:relative;overflow:hidden;border-radius:1.6rem;padding:2.6rem 1.4rem;color:#fff;background:radial-gradient(50rem 24rem at 90% -20%,rgba(56,189,248,.45),transparent 60%),radial-gradient(40rem 22rem at -10% 115%,rgba(217,70,239,.35),transparent 60%),linear-gradient(150deg,#020617,#1e1b4b 55%,#082f49);box-shadow:0 30px 60px -25px rgba(2,6,23,.7)">
-  <div class="ip-center" style="position:relative;z-index:2">
-   <span class="ip-badge">✨ NEW · AI IMAGE GENERATOR</span>
-   <h2 class="ip-h2" style="color:#fff">{{ $settings['ai_image_home_heading'] ?? 'Create Stunning Images with AI' }}</h2>
-   <p class="ip-sub" style="color:#cbd5e1">{{ $settings['ai_image_home_subheading'] ?? 'Describe it in words — our AI turns your idea into a ready-to-use image in seconds. Perfect for blog covers, social posts and product visuals.' }}</p>
-  </div>
-  @if(session('error'))<p style="position:relative;z-index:2;max-width:44rem;margin:1.2rem auto 0;background:rgba(244,63,94,.16);border:1px solid rgba(253,164,175,.5);color:#fecdd3;border-radius:.9rem;padding:.8rem 1rem;font-weight:600;text-align:center">{{ session('error') }}</p>@endif
-  @if($aiGenerated)
-  <div style="position:relative;z-index:2;max-width:44rem;margin:1.6rem auto 0;text-align:center">
-   <img src="{{ $aiGenerated->url() }}" alt="{{ $aiGenerated->caption }}" style="width:100%;border-radius:1.1rem;display:block;box-shadow:0 24px 50px -20px rgba(0,0,0,.8)">
-   <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
-    <a href="{{ route('ai-image.guest-download',$aiGenerated) }}" class="ip-btn ip-btn-p">⬇ Download Image</a>
-    @auth<a href="{{ route('admin.ai-image.index') }}" class="ip-btn ip-btn-g">Open AI Image Tool</a>@endauth
-   </div>
-  </div>
-  @endif
-  <div style="position:relative;z-index:2;max-width:44rem;margin:1.8rem auto 0">
-   @if($aiGuest)
-   <form method="POST" action="{{ route('ai-image.guest-generate') }}" id="aiHomeForm">
-    @csrf
-    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
-     <input name="prompt" id="aiHomePrompt" required maxlength="2000" value="{{ old('prompt') }}"
-      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
-      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
-     <select name="aspect" aria-label="Aspect ratio" style="background:rgba(2,6,23,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:.8rem;padding:.6rem">
-      <option value="16:9">16:9</option><option value="1:1">1:1</option><option value="4:3">4:3</option>
-      <option value="3:4">3:4</option><option value="9:16">9:16</option>
-     </select>
-     <button class="ip-btn ip-btn-p" id="aiHomeBtn" style="border:none">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</button>
-    </div>
-   </form>
-   @elseif($aiCanUse)
-   <form method="GET" action="{{ route('admin.ai-image.index') }}">
-    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
-     <input name="prompt" id="aiHomePrompt" maxlength="2000"
-      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
-      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
-     <button class="ip-btn ip-btn-p" style="border:none">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</button>
-    </div>
-   </form>
-   @else
-   <div style="text-align:center">
-    <div style="display:flex;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:1.1rem;padding:.55rem;backdrop-filter:blur(8px)">
-     <input id="aiHomePrompt" maxlength="2000"
-      placeholder="Describe your image… e.g. a futuristic smartphone floating over Dhaka at sunset, realistic photo"
-      style="flex:1;min-width:min(100%,260px);background:transparent;border:none;outline:none;color:#fff;font-size:1rem;padding:.7rem .8rem">
-     <a href="{{ route('login') }}" class="ip-btn ip-btn-p">{{ $settings['ai_image_home_button'] ?? '✨ Generate Image' }}</a>
-    </div>
-    <p style="color:#94a3b8;font-size:.88rem;margin:.8rem 0 0">Log in to generate — it takes a minute.</p>
-   </div>
-   @endif
-   <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">
-    @foreach(['A modern smartphone with a glowing software update screen, realistic photo','A cozy tea stall in Kishoreganj at golden hour, cinematic','A futuristic AI robot helping a student study, digital illustration'] as $chip)
-    <button type="button" class="ai-chip" data-prompt="{{ $chip }}"
-     style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:999px;padding:.45rem .9rem;font-size:.82rem;cursor:pointer">{{ \Illuminate\Support\Str::limit($chip,42) }}</button>
-    @endforeach
-   </div>
-  </div>
-  <div style="position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem;max-width:56rem;margin:2rem auto 0">
-   @forelse($aiSamples as $sample)
-   <img src="{{ $sample->url() }}" alt="{{ $sample->caption ?? 'AI generated image' }}" loading="lazy"
-    style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1rem;display:block;border:1px solid rgba(255,255,255,.25)">
-   @empty
-   @foreach(['images/photos/ai-tools.webp','images/photos/gaming-phone.webp','images/photos/video-editing.webp'] as $ph)
-   <img src="{{ asset($ph) }}" alt="AI image example" loading="lazy"
-    style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1rem;display:block;border:1px solid rgba(255,255,255,.25)">
-   @endforeach
-   @endforelse
-  </div>
- </div>
-</div></section>
-<script>
-(function(){
- var input=document.getElementById('aiHomePrompt');
- document.querySelectorAll('.ai-chip').forEach(function(c){
-  c.addEventListener('click',function(){ if(input){input.value=c.getAttribute('data-prompt'); input.focus();} });
- });
- var form=document.getElementById('aiHomeForm'), btn=document.getElementById('aiHomeBtn');
- if(form&&btn) form.addEventListener('submit',function(){ btn.disabled=true; btn.textContent='Generating… please wait'; });
-})();
-</script>
-@endif
 
 {{-- ===== Quote calculator + counters ===== --}}
 @if($sections['quote']['enabled'])<section class="ip-sec" id="quote"><div class="ip-wrap ip-split" style="align-items:start">

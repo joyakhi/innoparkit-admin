@@ -72,9 +72,14 @@ class BlogController extends Controller {
  }
  public function show(Request $request, Post $post) {
   abort_unless($post->status==='published',404);
-  // Real pageviews: unique per visitor/day; signed-in staff views excluded.
-  if (!auth()->check())
-   \App\Models\PageView::record($post,$request->ip(),$request->userAgent());
+  // Real pageviews: unique per visitor/day. Only staff roles are excluded —
+  // guests, readers and writers count (previously ANY signed-in user was
+  // excluded, so views looked stuck at 0 while testing signed in).
+  $visitorToken = $request->cookie('visitor_token') ?: session('visitor_token') ?: Str::random(40);
+  session(['visitor_token'=>$visitorToken]);
+  $isStaff = auth()->check() && auth()->user()->hasAnyRole(['Super Admin','Admin','Editor']);
+  if (!$isStaff)
+   \App\Models\PageView::record($post,$request->ip(),$request->userAgent(),$visitorToken);
   $post->load(['category','subcategory','author','tags','photos']);
   $related = Post::published()->where('id','!=',$post->id)
    ->where('category_id',$post->category_id)->latest('published_at')->take(3)->get();
@@ -98,11 +103,11 @@ class BlogController extends Controller {
   $reactionCounts = Schema::hasTable('reactions')
    ? $post->reactions()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total','type') : collect();
   $myReaction = null;
-  $visitorToken = $request->cookie('visitor_token') ?: session('visitor_token');
   if (Schema::hasTable('reactions') && $visitorToken)
    $myReaction = $post->reactions()->where('visitor_token',$visitorToken)->value('type');
-  return view('frontend.blog.show',compact('post','related','categories','popular','content',
-   'comments','commentCount','reactionCounts','myReaction','recommended'));
+  return response()->view('frontend.blog.show',compact('post','related','categories','popular','content',
+   'comments','commentCount','reactionCounts','myReaction','recommended'))
+   ->cookie('visitor_token',$visitorToken,60*24*365);
  }
  public function storeComment(Request $request, Post $post) {
   abort_unless($post->status==='published',404);
