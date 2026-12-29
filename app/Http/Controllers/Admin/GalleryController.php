@@ -35,7 +35,7 @@ class GalleryController extends Controller {
  }
  public function destroy(Media $media) {
   abort_unless(auth()->user()->can('gallery.delete'),403);
-  if (!str_starts_with($media->path,'images/')) Storage::disk('public')->delete($media->path);
+  if ($media->path && !str_starts_with($media->path,'images/')) Storage::disk('public')->delete($media->path);
   $media->delete();
   return back()->with('success','Image deleted from gallery.');
  }

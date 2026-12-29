@@ -82,7 +82,7 @@ Route::middleware('auth')->group(function () {
   Route::get('writer-applications/{application}',[WriterApplicationController::class,'show'])->name('writer-applications.show');
   Route::post('writer-applications/{application}/approve',[WriterApplicationController::class,'approve'])->name('writer-applications.approve');
   Route::post('writer-applications/{application}/reject',[WriterApplicationController::class,'reject'])->name('writer-applications.reject');
-  Route::resource('gallery',GalleryController::class)->only(['index','store','destroy']);
+  Route::resource('gallery',GalleryController::class)->only(['index','store','destroy'])->parameters(['gallery'=>'media']);
   Route::resource('albums',AlbumController::class)->except(['create','edit']);
   Route::post('albums/{album}/attach',[AlbumController::class,'attach'])->name('albums.attach');
   Route::resource('gallery-categories',GalleryCategoryController::class)->only(['index','store','update','destroy']);

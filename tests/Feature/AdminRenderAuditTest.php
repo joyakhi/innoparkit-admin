@@ -28,6 +28,8 @@ class AdminRenderAuditTest extends TestCase {
    'admin.roles.index' => 'Roles',
    'admin.permissions.index' => 'Permissions',
    'admin.gallery.index' => 'Gallery',
+   'admin.albums.index' => 'Gallery Albums',
+   'admin.gallery-categories.index' => 'Gallery Categories',
    'admin.homepage.index' => 'Homepage',
    'admin.sliders.index' => 'Slider',
    'admin.services.index' => 'Services',
@@ -49,6 +51,11 @@ class AdminRenderAuditTest extends TestCase {
    $html = $this->actingAs($admin)->get(route($route))->assertOk()->getContent();
    $this->assertStringContainsString($needle, $html, "$route missing '$needle'");
    $this->assertStringContainsString('id="sidebar"', $html, "$route missing sidebar");
+   // Uncompiled Blade directives must never reach the browser (the
+   // '@endforelse@endsection' adjacency bug printed '@endsection' and
+   // rendered the page above the admin header).
+   $this->assertStringNotContainsString('@endsection', $html, "$route leaks @endsection");
+   $this->assertStringNotContainsString('@endforelse', $html, "$route leaks @endforelse");
   }
  }
 
